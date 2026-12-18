@@ -1249,6 +1249,57 @@
         "minLength": 1
       },
       "maxItems": 3
+    },
+    "spelling_errors": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "object",
+            "properties": {
+              "paragraph_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quote": {
+                "type": "string",
+                "minLength": 1
+              },
+              "occurrence": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "paragraph_id",
+              "quote",
+              "occurrence"
+            ],
+            "additionalProperties": false
+          },
+          "correct": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string"
+          },
+          "meaning": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "correct",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
     }
   },
   "required": [
