@@ -84,6 +84,64 @@ header nav{gap:5px}header nav button{white-space:nowrap;padding-inline:7px}
 .library-sources .attach-label{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;margin-bottom:6px}.library-sources .attach-label.primary{background:var(--green);color:white;border-color:var(--green);width:100%}.library-sources .toolbar{flex-wrap:wrap}.sync-grid .essaytext{max-height:65vh;overflow-y:auto;overscroll-behavior:contain;padding-right:12px}
 @media(max-width:700px){.sync-grid .essaytext{max-height:none;overflow-y:visible}}
 
+/* RC2: reading tools, calm surfaces and responsive library controls */
+.reading-grid .essaytext{scroll-margin-top:160px}
+@media(min-width:901px){
+ .reading-grid.has-pair .essaytext{height:clamp(300px,54vh,660px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scroll-padding-block:22px;padding-inline-end:12px}
+ .reading-grid.has-pair .textpane{min-width:0}
+}
+@media(max-width:900px){.sync-control{display:none}.reading-grid .essaytext{height:auto;max-height:none;overflow:visible}}
+.library-context{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;border-left:3px solid var(--green)}
+.library-context p{margin:4px 0 0}
+.library-search{display:flex;gap:8px;align-items:center}
+.library-search input{flex:1;min-width:0}
+.library-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));align-items:end;gap:10px;padding:14px 0}
+.library-filters label{min-width:0;font-size:12px;color:var(--muted);font-weight:600}
+.library-filters select{display:block;width:100%;margin-top:4px}
+.library-results{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.library-page{justify-content:center;margin-top:16px}
+@media(max-width:700px){.library-context{align-items:flex-start;flex-direction:column}.library-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.library-results{flex-wrap:wrap}}
+.rewrite-comparison>section{min-width:0;border:1px solid var(--line);border-radius:8px;padding:12px}
+.rewrite-comparison .essaytext{max-height:55vh;overflow:auto}
+
+/* RC3: calmer reading surfaces, consistent spacing and accessible focus. */
+:root{--bg:#f6f7f4;--paper:#fff;--ink:#24372f;--muted:#586a60;--green:#38624e;--line:#dce4dd;--pale:#e7efe8}
+body{background:var(--bg)}
+header{background:rgba(255,255,255,.97);border-bottom:1px solid var(--line)}
+header .logo{background:#38624e;color:white}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,summary:focus-visible,[role=button]:focus-visible{outline:2px solid #487d62;outline-offset:3px}
+.card,.dashboard-panel,.dashboard-metric{border-radius:14px;box-shadow:0 2px 10px rgba(28,54,39,.025)}
+.dashboard-metric{transition:background .15s,border-color .15s}
+.dashboard-metric:hover{border-color:#9fb4a3}
+.knowledge-row{padding:15px 12px;border-radius:7px}
+.knowledge-row strong{color:var(--ink)}
+.library-sources .resource-row{display:flex;flex-direction:column;gap:4px}
+.library-filters label{margin:0}
+.library-results button,.library-page button{white-space:nowrap}
+#dialog blockquote{margin:14px 0;padding:16px 18px;background:#f1f5f1;border-left:3px solid #73917c;border-radius:0 10px 10px 0;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+#dialog p{overflow-wrap:anywhere}
+.reading-grid .textpane{border-top:3px solid #b4c8b8}
+.reading-grid .textpane:nth-child(2){border-top-color:#73917c}
+@media(max-width:700px){
+ header{position:relative;padding:12px;gap:8px}
+ header .brand{font-size:17px}header .brand small{font-size:9px}
+ header nav{justify-content:flex-start;padding-bottom:2px;max-width:100%}
+ header nav button{flex:none;padding:8px 10px;min-height:36px}
+ header nav button.active::after{bottom:0}
+ main,.detail-page main{padding:20px 12px 42px}
+ .dashboard-metrics{gap:7px}
+ .dashboard-metric{min-width:0;padding:12px 9px}
+ .dashboard-metric strong{font-size:24px}
+ .dashboard-metric span{font-size:11px}
+ .library-search input{min-width:0}
+ .library-filters{gap:9px}
+ .reading-tools{flex-wrap:wrap}
+ .workspace-nav{top:0}
+ .reading-grid .textpane{padding:16px}
+ .library-row,.essay-row{min-width:0}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
 /* Writing Lab 2.0: readable split workspace and import review. */
 .knowledge-workbench{display:grid;grid-template-columns:minmax(0,55fr) minmax(0,45fr);gap:18px;align-items:start;margin:16px 0}
 .sentence-pane,.match-pane{min-width:0;overflow-wrap:anywhere}

@@ -65,3 +65,38 @@ export function mergeBackup(current,incoming){
  relinkSources(s);
  return s
 }
+
+// Only provide a jump when the quoted evidence is unique in the immutable version.
+export function uniqueEvidence(text,evidence){
+ if(typeof evidence!=='string')return null;
+ const q=evidence.trim();
+ const quoted=[...q.matchAll(/“([^”]+)”|"([^"]+)"|‘([^’]+)’/g)].map(m=>m[1]||m[2]||m[3]);
+ for(const quote of [q,...quoted]){
+  if(!quote)continue;
+  const start=text.indexOf(quote);
+  if(start>=0&&text.indexOf(quote,start+1)<0)return {start,end:start+quote.length,quote};
+ }
+ return null;
+}
+export function scrollProgress(top,height,viewport){return height>viewport?Math.max(0,Math.min(1,top/(height-viewport))):0}
+export function scrollOffset(progress,height,viewport){return Math.max(0,height-viewport)*Math.max(0,Math.min(1,Number.isFinite(progress)?progress:0))}
+export function filterKnowledge(s,{query='',form='all',logic='all',part='all',kind='all',saved='all'}={}){
+ const terms=query.trim().toLowerCase().split(/\s+/).filter(Boolean),savedIds=new Set(s.knowledgeLinks.filter(l=>l.saved).map(l=>l.knowledgeId));
+ return s.knowledge.filter(k=>!k.deleted&&
+ (form==='all'||!k.forms.length||k.forms.includes(form))&&
+ (logic==='all'||!k.logic.length||k.logic.includes(logic))&&
+ (part==='all'||!k.parts.length||k.parts.includes(part))&&
+ (kind==='all'||k.kind===kind)&&
+ (saved==='all'||(saved==='yes')===savedIds.has(k.id))&&
+ terms.every(t=>[k.title,k.text,k.meaning,k.condition,k.kind,...k.keywords,...k.sources.map(x=>x.title+' '+x.file)].join(' ').toLowerCase().includes(t)));
+}
+export function linkPDFSources(s){
+ const byName=new Map();
+ for(const r of s.resources){const m=byName.get(r.name)||[];m.push(r.id);byName.set(r.name,m)}
+ for(const k of s.knowledge)for(const source of k.sources){
+  if(source.resourceId&&s.resources.some(r=>r.id===source.resourceId))continue;
+  const ids=byName.get(source.file);
+  if(ids?.length===1)source.resourceId=ids[0];
+ }
+ return s;
+}
