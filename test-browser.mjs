@@ -30,9 +30,11 @@ try{
  await page.locator('[data-action="tab"][data-tab="question"]').click();await click('contextLibrary');
  await page.locator('.library-context').waitFor();
  const fixture={format:'writing-lab-corpus-1',title:'Synthetic',items:[{id:'test-source',title:'Trend',text:'rose steadily',meaning:'上升',condition:'增长',kind:'功能句式',file:'synthetic.pdf',page:1}]};
- await page.locator('#library-import').setInputFiles({name:'synthetic.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))});
+ // Local-only synthetic PDF with a valid PDF header; browser native viewer is a separate manual test.
+ const pdf=Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Count 0 /Kids [] >>\nendobj\n%%EOF\n');
+ await page.locator('#library-import').setInputFiles([{name:'synthetic.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))},{name:'synthetic.pdf',mimeType:'application/pdf',buffer:pdf}]);
  await waitSaved();await page.getByText('1 条知识',{exact:true}).waitFor();
- await click('knowledgeOpen');await click('knowledgeSave');await waitSaved();
+ await click('knowledgeOpen');await page.locator('#dialog [data-action=pdfView]').waitFor();await click('knowledgeSave');await waitSaved();
  await page.locator('#lib-saved').selectOption('yes');await page.getByText('1 条知识',{exact:true}).waitFor();
  await click('backToEssay');await page.locator('[data-action="tab"][data-tab="summary"]').click();
  await page.locator('[data-action="rewrite"]').last().click();
@@ -43,10 +45,10 @@ try{
  await page.locator('[data-action="tab"][data-tab="summary"]').click();await click('compareRewrite');await page.locator('.rewrite-comparison').waitFor();await click('close',page.locator('#dialog'));
  await page.locator('[data-action="nav"][data-page="settings"]').click();
  const downloadEvent=page.waitForEvent('download');await click('backup');const download=await downloadEvent;const file=await download.path();assert.ok(file);
- await page.locator('#restore').setInputFiles(file);await page.locator('[data-action="restoreMerge"]').waitFor();await click('restoreMerge');await waitSaved();
- stored=await dbState();assert.equal(stored.essays.length,2);assert.equal(stored.knowledge.length,1);assert.equal(stored.knowledgeLinks.filter(x=>x.saved).length,1);
+ await page.locator('#restore').setInputFiles({name:'test-backup.zip',mimeType:'application/zip',buffer:await readFile(file)});await page.locator('[data-action="restoreMerge"]').waitFor();await click('restoreMerge');await waitSaved();
+ stored=await dbState();assert.equal(stored.essays.length,2);assert.equal(stored.resources.length,1);assert.equal(stored.resources[0].blob.size,pdf.length);assert.equal(stored.knowledge.length,1);assert.equal(stored.knowledgeLinks.filter(x=>x.saved).length,1);
  await page.reload();await nav('archive');await page.locator('[data-action="open"][data-id="'+id+'"]').first().click();await page.locator('[data-action="tab"][data-tab="compare"]').click();
- await page.setViewportSize({width:390,height:844});await page.locator('.reading-grid').waitFor();
+ await page.screenshot({path:'desktop-compare.png',fullPage:true});await page.setViewportSize({width:390,height:844});await page.locator('.reading-grid').waitFor();
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'mobile layout has horizontal overflow');
- assert.deepEqual(errors,[]);console.log('PASS: isolated Chromium legacy IndexedDB, knowledge import, rewrite, backup merge, reload and narrow layout');
+ await page.screenshot({path:'mobile-compare.png',fullPage:true});assert.deepEqual(errors,[]);console.log('PASS: isolated Chromium legacy IndexedDB, knowledge import, rewrite, backup merge, reload and narrow layout');
 }finally{await browser.close()}

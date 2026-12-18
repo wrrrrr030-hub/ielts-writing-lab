@@ -1,0 +1,32 @@
+name: Candidate browser regression
+on:
+  push:
+    branches: [v1.4.0-rc3]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test && node test-ui.mjs
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - name: Isolated browser regression
+        run: |
+          python3 -m http.server 8765 > /tmp/writing-lab-http.log 2>&1 &
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
+          node test-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: candidate-visual-regression
+          path: |
+            desktop-compare.png
+            mobile-compare.png
+          if-no-files-found: ignore
