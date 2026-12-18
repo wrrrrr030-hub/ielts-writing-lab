@@ -81,3 +81,23 @@ header nav{gap:5px}header nav button{white-space:nowrap;padding-inline:7px}
 .archive-search{flex-wrap:wrap}.archive-search select{max-width:180px}
 @media(max-width:1150px){header{height:auto;min-height:66px;flex-wrap:wrap}header nav{order:3;width:100%;justify-content:center;overflow:auto;gap:4px}.workspace-nav{top:110px}}
 @media(max-width:700px){.library-layout{grid-template-columns:1fr}.dashboard-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}.dashboard-metric{padding:10px}.dashboard-metric strong{font-size:24px}header nav{justify-content:flex-start}.workspace-nav{top:0}.archive-search select{max-width:100%}}
+
+/* RC2: reading tools, calm surfaces and responsive library controls */
+.reading-grid .essaytext{scroll-margin-top:160px}
+@media(min-width:901px){
+ .reading-grid.has-pair .essaytext{height:clamp(300px,54vh,660px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;scroll-padding-block:22px;padding-inline-end:12px}
+ .reading-grid.has-pair .textpane{min-width:0}
+}
+@media(max-width:900px){.sync-control{display:none}.reading-grid .essaytext{height:auto;max-height:none;overflow:visible}}
+.library-context{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px;border-left:3px solid var(--green)}
+.library-context p{margin:4px 0 0}
+.library-search{display:flex;gap:8px;align-items:center}
+.library-search input{flex:1;min-width:0}
+.library-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));align-items:end;gap:10px;padding:14px 0}
+.library-filters label{min-width:0;font-size:12px;color:var(--muted);font-weight:600}
+.library-filters select{display:block;width:100%;margin-top:4px}
+.library-results{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.library-page{justify-content:center;margin-top:16px}
+@media(max-width:700px){.library-context{align-items:flex-start;flex-direction:column}.library-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.library-results{flex-wrap:wrap}}
+.rewrite-comparison>section{min-width:0;border:1px solid var(--line);border-radius:8px;padding:12px}
+.rewrite-comparison .essaytext{max-height:55vh;overflow:auto}

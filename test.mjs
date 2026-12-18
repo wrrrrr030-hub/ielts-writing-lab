@@ -42,3 +42,19 @@ assert.equal(K.stats([{...e,review:{...e.review,original:{...e.review.original,a
 let enriched=structuredClone(review);enriched.essay.practice_type='rewrite';enriched.corpus_matches=[{knowledge_id:'test',quote:'the',occurrence:1,replacement:'a',reason:'synthetic',status:'improvement'}];validate(schema,enriched);
 assert.deepEqual(e.review.original,untouched);
 console.log('PASS: additive workspace, corpus validation and deduplication, conditional knowledge separation, exact quote anchoring, overlap rejection, score exclusion, old and enriched JSON');
+
+// RC2 regressions: exact anchors, constrained scroll ratios, contextual filters, source pairing.
+const rc2=await import('./knowledge.js');
+assert.deepEqual(rc2.uniqueEvidence('First. Second.','The text says “Second.”'),{start:7,end:14,quote:'Second.'});
+assert.equal(rc2.uniqueEvidence('same same','same'),null);
+assert.equal(rc2.uniqueEvidence('first','not present'),null);
+assert.equal(rc2.scrollProgress(250,1000,500),.5);
+assert.equal(rc2.scrollOffset(.5,600,200),200);
+assert.equal(rc2.scrollProgress(50,100,200),0);
+assert.equal(rc2.scrollOffset(2,1000,200),800);
+const lib={resources:[{id:'pdf-a',name:'guide.pdf'},{id:'pdf-b',name:'other.pdf'}],knowledge:[{id:'k1',title:'Trends',text:'rose steadily',meaning:'上升',condition:'时间变化',kind:'趋势',forms:['line'],logic:['dynamic'],parts:['body1'],keywords:['rise'],sources:[{file:'guide.pdf',resourceId:null}]},{id:'k2',title:'Comparison',text:'higher than',meaning:'比较',condition:'静态',kind:'对比',forms:['bar'],logic:['static'],parts:['overview'],keywords:[],sources:[{file:'missing.pdf',resourceId:null}]}],knowledgeLinks:[{knowledgeId:'k1',saved:true}]};
+assert.deepEqual(rc2.filterKnowledge(lib,{form:'line',logic:'dynamic',saved:'yes',query:'rose 上升'}).map(k=>k.id),['k1']);
+assert.equal(rc2.filterKnowledge(lib,{part:'overview',saved:'yes'}).length,0);
+rc2.linkPDFSources(lib);assert.equal(lib.knowledge[0].sources[0].resourceId,'pdf-a');assert.equal(lib.knowledge[1].sources[0].resourceId,null);
+lib.resources.push({id:'pdf-c',name:'missing.pdf'},{id:'pdf-d',name:'missing.pdf'});rc2.linkPDFSources(lib);assert.equal(lib.knowledge[1].sources[0].resourceId,null);
+console.log('PASS: RC2 evidence anchors, scroll math, library filtering, exact PDF association');

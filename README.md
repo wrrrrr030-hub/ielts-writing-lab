@@ -22,3 +22,32 @@ Initial V1.2 implementation. Word-level comparison is implemented; advanced hist
 - Candidate test commands: npm test; node test-ui.mjs. The UI test uses a DOM stub, not a browser.
 - Production release gate still requires actual browser layout, IndexedDB backup/restore and interactive regression tests. Not all frozen requirements are implemented (including full synchronized scroll, persistent resume position, linked independent rewrites, richer recall filters, source page preview and detailed score evidence jumps). Do not merge into main until verified.
 - Existing full backup limits: 50 MB and 200 ZIP entries; PDF increases size. Back up before testing. Use an isolated browser profile. Existing production main remains unchanged.
+
+## V1.4.0 RC2 — candidate (not deployed)
+This candidate extends RC1 without changing the IndexedDB name, store, database version,
+existing essay IDs, immutable originals or JSON schema version.
+- Desktop comparison: optional proportional scroll synchronization and per-version-pair reading progress.
+  Narrow layouts keep natural page scrolling. No semantic alignment of paragraphs is implied.
+- Linked same-topic rewrites create new unscored independent records with copied question assets;
+  review summary supports comparing the actual originals side by side.
+- Score evidence and corpus evidence jump only to uniquely/exactly verified quotes.
+- Source PDF preview opens the local PDF at its associated page using the browser's native viewer.
+  Download remains available when the browser does not support inline PDF viewing.
+- Library adds contextual return, form/logic/paragraph/kind/saved filters, 40-item pages, filtered export
+  and exact filename association when PDF is imported after JSON. Ambiguous filenames are not linked.
+- Review filter separates library recall and essay-note types. Imported thought text is escaped.
+- Corpus adoption and undo validate against immutable originals and save before updating the view.
+- The previously prepared personal corpus must be imported by its owner through the local library;
+  no private PDFs or corpus entries are included in this repository.
+
+### Test and release gate
+Run `npm test` and `node test-ui.mjs` (DOM stub). For actual browser checks,
+serve locally (`python -m http.server 8765`), install Playwright for development
+(`npm install --no-save playwright`, `npx playwright install chromium`),
+and run `node test-browser.mjs`. This uses an isolated browser and a synthetic legacy workspace.
+The real Chromium test is **not yet executed** in the development environment: no Chromium binary
+is installed. Native PDF viewing, long-text synchronized scrolling, replace/restore with actual
+images/PDF, desktop/narrow visual checks and the owner's existing-data compatibility still need
+browser verification. Do not merge to `main` or deploy to production until release gates are met.
+Before release, export a full local backup. A rollback is reverting the production merge/commit;
+do not clear browser storage. New additive fields remain in IndexedDB and should be backed up.
