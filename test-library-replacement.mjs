@@ -2,6 +2,7 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
+import {localMatches,resolveKnowledgeId} from './matching.js';
 import {zip} from './core.js';import {candidates} from './knowledge.js';
 const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});const context=await browser.newContext({acceptDownloads:true});let p=await context.newPage();let errors=[];p.on('pageerror',e=>errors.push(e.message));let dialogs=[];let accept=true;p.on('dialog',async d=>{dialogs.push(d.message());if(accept)await d.accept();else await d.dismiss()});
 const review=JSON.parse(await readFile('demo-review.json','utf8')),id=randomUUID(),oldId=randomUUID(),noteId=randomUUID(),resourceId=randomUUID();
@@ -42,7 +43,7 @@ const remove=async phrase=>{await second(phrase);await p.getByRole('button',{nam
 await p.getByRole('button',{name:'删除知识',exact:true}).click();await second('删除');await p.getByRole('button',{name:'取消',exact:true}).click();await count(156);
 await p.getByRole('button',{name:'删除知识',exact:true}).click();await remove('删除');await count(155);
 await trash();await p.locator('.lib-trash-list .trash-row').filter({hasText:'New test phrase 0'}).getByRole('button',{name:'恢复',exact:true}).click();await p.getByText('已恢复 1 条',{exact:true}).waitFor();await close();await count(156);
-await p.getByRole('button',{name:'批量选择'}).click();await p.locator('[data-lib-check]').nth(0).check();await p.locator('#lib-jump').selectOption('2');await p.locator('[data-lib-check]').nth(0).check();await p.getByText('已选 2 条（跨页保留）').waitFor();await p.getByRole('button',{name:'删除已选'}).click();await remove('删除');await count(154);
+await p.getByRole('button',{name:'批量选择'}).click();await p.getByRole('button',{name:'全选筛选结果（156）'}).click();await p.getByText('已选 156 条（跨页保留，含其他筛选）').waitFor();await p.locator('#lib-jump').selectOption('7');assert.equal(await p.locator('[data-lib-check]:checked').count(),12);await p.getByRole('button',{name:'取消全部选择'}).click();await p.locator('#lib-jump').selectOption('1');await p.locator('[data-lib-check]').nth(0).check();await p.locator('#lib-jump').selectOption('2');await p.locator('[data-lib-check]').nth(0).check();await p.getByText('已选 2 条（跨页保留，含其他筛选）').waitFor();await p.getByRole('button',{name:'删除已选'}).click();await remove('删除');await count(154);
 await manage();await p.locator('#delete-category').selectOption('功能句式');await p.getByRole('button',{name:'删除分类'}).click();await remove('删除');await count(0);
 await trash();await p.getByRole('button',{name:'恢复全部'}).click();await p.getByText('已恢复 563 条',{exact:true}).waitFor();await close();await count(563);
 await manage();await p.locator('#delete-source').selectOption('id:'+rid);await p.getByRole('button',{name:'删除来源知识'}).click();await remove('删除');await count(407);
@@ -54,7 +55,22 @@ assert.deepEqual(s.essays,old.essays);assert.deepEqual(s.notes,old.notes);assert
 assert.equal(await p.evaluate(async rid=>{let r=await new Promise(resolve=>{let q=indexedDB.open('ielts-writing-lab-v12',1);q.onsuccess=()=>{let d=q.result;let g=d.transaction('workspace').objectStore('workspace').get('state');g.onsuccess=()=>{d.close();resolve(g.result.resources.find(x=>x.id===rid))}}});return r.blob.text()},rid),'%PDF-1.4\n%%EOF');
 await p.reload();await p.locator('main h1').waitFor();await p.getByRole('button',{name:'学习资料库'}).click();await count(0);
 await trash();await p.getByRole('button',{name:'恢复全部'}).click();await p.getByText('已恢复 563 条',{exact:true}).waitFor();await close();await p.getByRole('button',{name:'清除筛选'}).click();await count(563);
+// Use only synthetic data for the public repository; exercise the new matching with all three versions.
+const matchId=randomUUID(),gId=randomUUID(),reviewCopy=structuredClone(review);
+const matchEntry={id:matchId,externalId:'synthetic-expression',kind:'核心词汇',title:'Trend vocabulary',text:'rise, decrease, fall',meaning:'Trend vocabulary',condition:'Time series only.',forms:['bar'],logic:['dynamic'],parts:[],keywords:[],sources:[{title:'Synthetic source',externalId:'synthetic-expression',page:4}]};
+const grammarEntry={...matchEntry,id:gId,externalId:'synthetic-grammar',kind:'语法规则',title:'数值介词',text:'at X; to X; by X; from X to Y',sources:[{title:'Synthetic grammar',page:5}]};
+let snap=await db();snap.knowledge.push(matchEntry,grammarEntry);
+snap.essays[0].review.corpus_matches=[{knowledge_id:'synthetic-expression',quote:'decreased',occurrence:1,status:'correct_use',replacement:'',reason:'synthetic imported reference'}];
+assert.equal(resolveKnowledgeId(snap,'synthetic-expression'),matchId);
+let local=localMatches(snap,snap.essays[0]);assert.ok(local.some(m=>m.knowledgeId===matchId&&m.version==='original'));assert.ok(local.some(m=>m.knowledgeId===gId&&m.status==='grammar_check'));
+for(const m of local){let v=[snap.essays[0].review.original,...snap.essays[0].versions].find(v=>(v.localId||'original')===m.version);assert.equal(v.text.slice(m.start,m.end),m.quote)}
+await p.evaluate(s=>new Promise((resolve,reject)=>{let r=indexedDB.open('ielts-writing-lab-v12',1);r.onsuccess=()=>{let d=r.result,tx=d.transaction('workspace','readwrite');tx.objectStore('workspace').put(s,'state');tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>reject(tx.error)}}),snap);
+await p.reload();await p.locator('main h1').waitFor();await p.getByRole('button',{name:'写作档案'}).click();await p.getByText(review.essay.title,{exact:true}).first().click();
+await p.locator('.knowledge-workbench').waitFor();assert.equal(await p.locator('.knowledge-version-group').count(),3);await p.locator('.knowledge-evidence').filter({hasText:'Trend vocabulary'}).first().getByRole('button',{name:'查看知识'}).click();await p.locator('dialog').getByText('Synthetic source',{exact:false}).first().waitFor();await p.locator('dialog').getByRole('button',{name:'定位作文原句'}).first().click();await p.locator('.essaytext .focus-change').first().waitFor();
+await p.getByRole('button',{name:'隐藏知识关联'}).click();assert.equal(await p.locator('.knowledge-workbench').count(),0);await p.getByRole('button',{name:'显示知识关联'}).click();
+await p.getByRole('button',{name:'学习资料库'}).click();await p.getByRole('button',{name:'清除筛选'}).click();await p.locator('#lib-search').fill('Trend vocabulary');await p.locator('#lib-search').press('Enter');await p.locator('#library-detail').getByRole('button',{name:'定位作文原句'}).first().click();await p.locator('.essaytext .focus-change').first().waitFor();
 assert.equal(errors.length,0);
+console.log('PASS Chromium: three versions, linked knowledge and reverse navigation, hide/show, external ID alias, cross-page select.');
 console.log('PASS Chromium: modal cancel/X/Escape, direct page jump, single/batch/category/source/all delete, double confirmation/cancel, restore, PDF/essay/note preservation, persistence and candidate index.');
 console.log('PASS Chromium: invalid file, cancel, replacement 407 to 156, priority/filter/detail/collapse/mobile, PDF links, old library archived, essay and note identity preserved, reload persistence.');
 }finally{await browser.close()}
