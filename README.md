@@ -14,3 +14,11 @@ Synthetic sample: `demo-review.json`. To regenerate the sample ZIP and validate 
 
 ## Current scope
 Initial V1.2 implementation. Word-level comparison is implemented; advanced historical version browsing, manual re-anchoring, cross-source candidate deduplication and longitudinal analytics remain follow-up work. No cloud sync. AI bands are estimates, not official IELTS results.
+
+## V1.4.0 RC1 — candidate, not production
+- Additive IndexedDB workspace fields: resources, knowledge, knowledgeLinks. Existing database/store/version unchanged; no original text or IDs migrated.
+- New optional review fields: essay.practice_type, question.forms diagram, corpus_matches; schema_version stays 1.2. Corpus JSON is separate (corpus-schema.json, corpus-prompt.txt).
+- PDF files stored locally, downloaded for viewing; external AI structures content. Candidate matching is rule-based, not semantic verification. Corpus matches require existing knowledge IDs and exact original anchors; overlapping edits rejected. Adopted text is a separate draft.
+- Candidate test commands: npm test; node test-ui.mjs. The UI test uses a DOM stub, not a browser.
+- Production release gate still requires actual browser layout, IndexedDB backup/restore and interactive regression tests. Not all frozen requirements are implemented (including full synchronized scroll, persistent resume position, linked independent rewrites, richer recall filters, source page preview and detailed score evidence jumps). Do not merge into main until verified.
+- Existing full backup limits: 50 MB and 200 ZIP entries; PDF increases size. Back up before testing. Use an isolated browser profile. Existing production main remains unchanged.

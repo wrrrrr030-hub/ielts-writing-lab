@@ -7,3 +7,7 @@
 6. 提炼个人错误、优化语料、原文优势；知识点关联版本与修改ID，优势可关联 original 且 change_ids=[]。提供6.5与7.0差距、重点总结、最多3个下次目标。不要批量制造无关语料。
 7. 导出前验证 Schema、原文逐字一致、数据、引用、ID唯一与引用完整性；仅使用真实附件文件名，不伪造图片编码或路径。支持文件处理时可将 review.json 与原图放入 ZIP，或在 question.images[] 中附带真实图片的 filename、mime_type 和 data_url（data:image/png;base64,...，也支持 JPEG、WebP；单图10MB）。如果无法读取真实图像字节，仅输出 filename 并提醒用户在网站补传截图，禁止伪造编码。
 8. 拼写专项：顶层 spelling_errors 为数组（无错词时 []）。逐次记录客观拼写错误，格式 {"source":{"paragraph_id":"p2","quote":"sligltly","occurrence":1},"correct":"slightly","reason":"字母顺序错误","meaning":"轻微地","hint":"slight + ly"}。source.quote 必须是原文中的错词，occurrence 为其在该段中第几次精确出现，从 1 开始。每次错拼独立记录，两个目标范文均应纠正；英美拼写变体、语法词形及同义替换不得当作错拼。在 revisions[].changes 中同步使用 category="拼写错误"、criteria=["LR"]、is_error=true 和 severity="required"，保留准确锚点。
+
+9. 日期：essay.written_at 必须为 YYYY-MM-DD；优先采用用户明确的作答日期；未提供时使用批改当日本地日期，不得将图表年份当作写作日期。标题使用“中文｜English”。essay.practice_type 可为 independent 或 rewrite；不要把 AI 优化视为独立重写。图表形式可含 diagram（示意图），混合题明确标记 mixed。
+10. 如果同时提供 Writing Lab 导出的 corpus-context.json，针对原文结合题图和实际数据选择适用的知识。顶层可选 corpus_matches 数组，每项包含 knowledge_id（必须直接使用语料包真实 ID）、quote（原文完全精确的片段）、occurrence（该片段在整篇原文中第几次出现，从1开始）、replacement（对应改写，不改变真实图表数据）、reason（中文适用理由）、status（correct_use / improvement / error / omission）。不虚构知识来源或替用户确认掌握；没有适用语料就输出 []；未提供语料包时省略该字段。不同改写建议不可直接相互覆盖，完整保留原文与 6.5/7.0 两个独立优化版本。继续使用 schema_version "1.2" 以兼容旧记录。
+11. 仅输出实际可下载的 JSON 文件，按 Schema 自检；保留原文拼写、标点及段落。若附件字节无法打包，不要生成假图片数据。
