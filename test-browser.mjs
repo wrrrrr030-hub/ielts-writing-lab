@@ -33,7 +33,7 @@ try{
  await nav(p2,'学习资料库');await p2.getByRole('button',{name:/Declining share/}).waitFor();
  await nav(p2,'写作档案');await p2.locator('.essay-row-copy').first().click();await btn(p2,'版本对比').click();await p2.locator('.question-thumb img').waitFor();
  for(let width of [390,1024,1440]){await p2.setViewportSize({width,height:900});await btn(p2,'知识联立').click();await p2.locator('.knowledge-workbench').waitFor({state:'visible'});assert(await p2.locator('.knowledge-workbench').isVisible());let overflow=await p2.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);assert(!overflow,'horizontal overflow at '+width)}
- await p2.getByRole('button',{name:'设置',exact:true}).click();await btn(p2,'切换深色').click();assert.equal(await p2.locator('html').getAttribute('data-theme'),'dark');await btn(p2,'切换浅色').click();
+ await p2.getByRole('button',{name:'设置',exact:true}).click();await btn(p2,'切换深色').click();await p2.locator('html[data-theme=dark]').waitFor();assert.equal(await p2.locator('html').getAttribute('data-theme'),'dark');await btn(p2,'切换浅色').click();await p2.locator('html[data-theme=light]').waitFor();
  assert.deepEqual(errors,[]);
  console.log('PASS real Chromium: staged PDF/JSON, reload, ZIP essay/image, candidate save, recall, ZIP restore in fresh context, 390/1024/1440 workbench, theme');
 }finally{await browser.close();fs.rmSync(tmp,{recursive:true,force:true})}

@@ -35,7 +35,7 @@ export function rankKnowledge(s,e,anchor,limit=12){
  if(!phrase&&!hits&&!funcs.length&&lex<2)return null;
  let template=/模板|范文|段落/.test(k.kind),score=(phrase?50:0)+Math.min(hits,4)*8+Math.min(lex,5)*2+funcs.length*12+(anchor?.part&&k.parts.includes(anchor.part)?6:0)+(k.forms.length?4:0)+(k.priority==='必背'?2:0);
  let l=links.get(k.id);if(l?.due&&l.due<=new Date().toISOString().slice(0,10))score+=3;
- return {knowledge:k,score,level:phrase?'L2 精确表达':funcs.length?template?'L5 段落结构':'L4 写作功能':hits?'L1/L2 词汇短语':'L1 词形',reason:phrase?'原句出现相同表达；正确性需人工确认':funcs.length?'共同写作功能：'+funcs.join('、'):'词汇或词形重合；需核对语境',functions:funcs}
+ return {knowledge:k,score,level:!anchor&&template?'L6 全文结构候选':phrase?'L2 精确表达':funcs.length?template?'L5 段落结构':!hits&&lex<2?'L3/L4 规则含义与功能':'L4 写作功能':hits?'L1/L2 词汇短语':'L1 词形',reason:phrase?'原句出现相同表达；正确性需人工确认':funcs.length?'共同写作功能：'+funcs.join('、'):'词汇或词形重合；需核对语境',functions:funcs}
  }).filter(Boolean).sort((a,b)=>b.score-a.score||a.knowledge.id.localeCompare(b.knowledge.id)).slice(0,limit)
 }
 export function logEvent(s,knowledgeId,type,extra={},idFactory=()=>crypto.randomUUID(),date=new Date().toISOString()){
