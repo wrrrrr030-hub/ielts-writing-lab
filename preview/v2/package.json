@@ -1,0 +1,9 @@
+{
+  "name": "ielts-writing-lab",
+  "version": "2.0.0-rc.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node test.mjs && node test-learning.mjs && node test-ui.mjs"
+  }
+}

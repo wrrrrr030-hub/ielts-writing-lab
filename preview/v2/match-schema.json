@@ -1,0 +1,15 @@
+{
+ "$schema":"https://json-schema.org/draft/2020-12/schema",
+ "type":"object",
+ "required":["schemaVersion","requestId","essayId","versionId","matches"],
+ "properties":{
+  "schemaVersion":{"const":"writing-lab-match-1"},
+  "requestId":{"type":"string"},
+  "essayId":{"type":"string"},
+  "versionId":{"const":"original"},
+  "matches":{"type":"array","maxItems":200,"items":{"type":"object","required":["knowledgeId","anchor","category","reason","suggestedText"],"properties":{
+    "knowledgeId":{"type":"string"},"anchor":{"type":"object","required":["start","end","quote"],"properties":{"start":{"type":"integer","minimum":0},"end":{"type":"integer","minimum":1},"quote":{"type":"string"}}},
+    "category":{"enum":["correct_use","improvement","error","omission"]},"reason":{"type":"string","maxLength":4000},"suggestedText":{"type":"string","maxLength":4000},"conditions":{"type":"string"}
+  }}}
+ }
+}

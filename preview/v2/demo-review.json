@@ -1,0 +1,305 @@
+{
+  "schema_version": "1.2",
+  "essay": {
+    "title": "Synthetic software test",
+    "source": "虚拟测试",
+    "written_at": "2026-12-18"
+  },
+  "question": {
+    "prompt": "Synthetic data, not an official IELTS task",
+    "forms": [
+      "bar"
+    ],
+    "logic": [
+      "dynamic"
+    ],
+    "images": [
+      {
+        "filename": "question.png"
+      }
+    ],
+    "data": [
+      {
+        "item": "Sports",
+        "period": "1997",
+        "value": 19,
+        "unit": "%",
+        "status": "read",
+        "note": ""
+      },
+      {
+        "item": "Sports",
+        "period": "2007",
+        "value": 6,
+        "unit": "%",
+        "status": "read",
+        "note": ""
+      }
+    ],
+    "verification": "unverified"
+  },
+  "analysis": {
+    "groups": [
+      "下降组"
+    ],
+    "features": [
+      "19%→6%"
+    ],
+    "overview": [
+      "下降"
+    ],
+    "body1": [
+      "Sports"
+    ],
+    "body2": [],
+    "uncertainties": []
+  },
+  "original": {
+    "id": "original",
+    "text": "The share of sports decreased a lot from 19% to 6%.",
+    "paragraphs": [
+      {
+        "id": "p0",
+        "role": "body1",
+        "text": "The share of sports decreased a lot from 19% to 6%."
+      }
+    ],
+    "assessment": {
+      "criteria": {
+        "TA": {
+          "band": null,
+          "evidence": [],
+          "strengths": [],
+          "next_gap": [],
+          "priority": []
+        },
+        "CC": {
+          "band": null,
+          "evidence": [],
+          "strengths": [],
+          "next_gap": [],
+          "priority": []
+        },
+        "LR": {
+          "band": null,
+          "evidence": [],
+          "strengths": [],
+          "next_gap": [],
+          "priority": []
+        },
+        "GRA": {
+          "band": null,
+          "evidence": [],
+          "strengths": [],
+          "next_gap": [],
+          "priority": []
+        }
+      },
+      "overall": null,
+      "word_count": 0,
+      "limitations": [
+        "仅软件测试，不是正式评分"
+      ]
+    }
+  },
+  "checks": [],
+  "revisions": [
+    {
+      "id": "v65",
+      "target_band": 6.5,
+      "text": "The share of sports fell sharply from 19% to 6%.",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "role": "body1",
+          "text": "The share of sports fell sharply from 19% to 6%."
+        }
+      ],
+      "assessment": {
+        "criteria": {
+          "TA": {
+            "band": null,
+            "evidence": [],
+            "strengths": [],
+            "next_gap": [],
+            "priority": []
+          },
+          "CC": {
+            "band": null,
+            "evidence": [],
+            "strengths": [],
+            "next_gap": [],
+            "priority": []
+          },
+          "LR": {
+            "band": null,
+            "evidence": [],
+            "strengths": [],
+            "next_gap": [],
+            "priority": []
+          },
+          "GRA": {
+            "band": null,
+            "evidence": [],
+            "strengths": [],
+            "next_gap": [],
+            "priority": []
+          }
+        },
+        "overall": null,
+        "word_count": 0,
+        "limitations": [
+          "仅软件测试，不是正式评分"
+        ]
+      },
+      "changes": [
+        {
+          "id": "cv65",
+          "source": [
+            {
+              "paragraph_id": "p0",
+              "quote": "decreased a lot",
+              "occurrence": 1
+            }
+          ],
+          "destination": [
+            {
+              "paragraph_id": "p0",
+              "quote": "fell sharply",
+              "occurrence": 1
+            }
+          ],
+          "operation": "replace",
+          "severity": "recommended",
+          "is_error": false,
+          "criteria": [
+            "LR"
+          ],
+          "category": "数据描述",
+          "reason": "表达更精确",
+          "rule": "使用准确趋势表达",
+          "condition": "根据图表数据"
+        }
+      ],
+      "structural_reason": []
+    },
+    {
+      "id": "v7",
+      "target_band": 7,
+      "text": "The share of sports fell by 13 percentage points, from 19% to 6%.",
+      "paragraphs": [
+        {
+          "id": "p0",
+          "role": "body1",
+          "text": "The share of sports fell by 13 percentage points, from 19% to 6%."
+        }
+      ],
+      "assessment": {
+        "criteria": {
+          "TA": {
+            "band": null,
+            "evidence": [],
+            "strengths": [],
+            "next_gap": [],
+            "priority": []
+          },
+          "CC": {
+            "band": null,
+            "evidence": [],
+            "strengths": [],
+            "next_gap": [],
+            "priority": []
+          },
+          "LR": {
+            "band": null,
+            "evidence": [],
+            "strengths": [],
+            "next_gap": [],
+            "priority": []
+          },
+          "GRA": {
+            "band": null,
+            "evidence": [],
+            "strengths": [],
+            "next_gap": [],
+            "priority": []
+          }
+        },
+        "overall": null,
+        "word_count": 0,
+        "limitations": [
+          "仅软件测试，不是正式评分"
+        ]
+      },
+      "changes": [
+        {
+          "id": "cv7",
+          "source": [
+            {
+              "paragraph_id": "p0",
+              "quote": "decreased a lot",
+              "occurrence": 1
+            }
+          ],
+          "destination": [
+            {
+              "paragraph_id": "p0",
+              "quote": "fell by 13 percentage points",
+              "occurrence": 1
+            }
+          ],
+          "operation": "replace",
+          "severity": "recommended",
+          "is_error": false,
+          "criteria": [
+            "LR"
+          ],
+          "category": "数据描述",
+          "reason": "表达更精确",
+          "rule": "使用准确趋势表达",
+          "condition": "根据图表数据"
+        }
+      ],
+      "structural_reason": []
+    }
+  ],
+  "knowledge_points": [
+    {
+      "id": "k1",
+      "version_id": "v7",
+      "change_ids": [
+        "cv7"
+      ],
+      "kind": "expression",
+      "category": "数据描述",
+      "title": "百分点",
+      "rule": "百分比差值",
+      "original_example": "decreased a lot",
+      "revised_example": "fell by 13 percentage points",
+      "condition": "百分比",
+      "caution": "勿混淆百分比"
+    }
+  ],
+  "band_gap": {
+    "to_65": [
+      "精确表达"
+    ],
+    "to_70": [
+      "准确幅度"
+    ]
+  },
+  "review_summary": {
+    "strengths": [
+      "数据正确"
+    ],
+    "priorities": [
+      "精准表达"
+    ],
+    "takeaways": [
+      "百分点"
+    ]
+  },
+  "next_goals": [
+    "比较变化幅度"
+  ]
+}

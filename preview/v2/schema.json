@@ -1,0 +1,1373 @@
+{
+  "type": "object",
+  "properties": {
+    "schema_version": {
+      "enum": [
+        "1.2"
+      ]
+    },
+    "essay": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "source": {
+          "type": "string"
+        },
+        "written_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date"
+        },
+        "practice_type": {
+          "type": "string",
+          "enum": [
+            "independent",
+            "rewrite"
+          ]
+        }
+      },
+      "required": [
+        "title",
+        "source",
+        "written_at"
+      ],
+      "additionalProperties": false
+    },
+    "question": {
+      "type": "object",
+      "properties": {
+        "prompt": {
+          "type": "string",
+          "minLength": 1
+        },
+        "forms": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "line",
+              "bar",
+              "pie",
+              "table",
+              "mixed",
+              "process",
+              "map",
+              "other",
+              "diagram"
+            ]
+          }
+        },
+        "logic": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "dynamic",
+              "static",
+              "mixed",
+              "process",
+              "spatial"
+            ]
+          }
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "filename": {
+                "type": "string",
+                "minLength": 1
+              },
+              "mime_type": {
+                "type": "string",
+                "enum": [
+                  "image/png",
+                  "image/jpeg",
+                  "image/webp"
+                ],
+                "description": "可选。内嵌题图的 MIME 类型；网站仅解码真实图片字节。"
+              },
+              "data_url": {
+                "type": "string",
+                "maxLength": 13981100,
+                "pattern": "^data:image/(png|jpeg|webp);base64,",
+                "description": "可选。真实原图的 Base64 data URL；不具备文件处理能力时省略，不得编造。"
+              },
+              "base64": {
+                "type": "string",
+                "maxLength": 13981016,
+                "description": "可选。与 mime_type 配合使用的真实 Base64 图片字节。优先 data_url。"
+              }
+            },
+            "required": [
+              "filename"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "data": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "item": {
+                "type": "string",
+                "minLength": 1
+              },
+              "period": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "value": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "unit": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "status": {
+                "enum": [
+                  "read",
+                  "uncertain"
+                ]
+              },
+              "note": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "item",
+              "period",
+              "value",
+              "unit",
+              "status",
+              "note"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "verification": {
+          "enum": [
+            "unverified",
+            "partial",
+            "confirmed"
+          ]
+        }
+      },
+      "required": [
+        "prompt",
+        "forms",
+        "logic",
+        "images",
+        "data",
+        "verification"
+      ],
+      "additionalProperties": false
+    },
+    "analysis": {
+      "type": "object",
+      "properties": {
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "overview": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "body1": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "body2": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "uncertainties": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "opening": {
+          "description": "开头改写思路：中文构思要点，可附简短迁移句式；不得生成完整段落。",
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                ]
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": true
+            }
+          ]
+        },
+        "overview_options": {
+          "description": "1–2个Overview思路；每个说明总体特征及其依据；只有一个有价值方案时只给一个。",
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                ]
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": true
+            }
+          ]
+        },
+        "body1_options": {
+          "description": "Body 1思路方案；每个说明分组依据、覆盖项目、关键数据及组织顺序。",
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                ]
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": true
+            }
+          ]
+        },
+        "body2_options": {
+          "description": "与Body 1配套的Body 2思路方案；说明分组依据、覆盖项目、关键数据和对照关系。",
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                ]
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": true
+            }
+          ]
+        },
+        "original_alignment": {
+          "description": "与原文特征识别的轻量对照：已抓住、遗漏、可调整；只依据checks，不猜测。",
+          "oneOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "array",
+              "items": {
+                "oneOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "additionalProperties": true
+                  }
+                ]
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": true
+            }
+          ]
+        }
+      },
+      "required": [
+        "groups",
+        "features",
+        "overview",
+        "body1",
+        "body2",
+        "uncertainties"
+      ],
+      "additionalProperties": false
+    },
+    "original": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "enum": [
+            "original"
+          ]
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "paragraphs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "role": {
+                "enum": [
+                  "intro",
+                  "overview",
+                  "body1",
+                  "body2",
+                  "other"
+                ]
+              },
+              "text": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "id",
+              "role",
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "assessment": {
+          "type": "object",
+          "properties": {
+            "criteria": {
+              "type": "object",
+              "properties": {
+                "TA": {
+                  "type": "object",
+                  "properties": {
+                    "band": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "maximum": 9
+                    },
+                    "evidence": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "strengths": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "next_gap": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "priority": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  },
+                  "required": [
+                    "band",
+                    "evidence",
+                    "strengths",
+                    "next_gap",
+                    "priority"
+                  ],
+                  "additionalProperties": false
+                },
+                "CC": {
+                  "type": "object",
+                  "properties": {
+                    "band": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "maximum": 9
+                    },
+                    "evidence": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "strengths": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "next_gap": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "priority": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  },
+                  "required": [
+                    "band",
+                    "evidence",
+                    "strengths",
+                    "next_gap",
+                    "priority"
+                  ],
+                  "additionalProperties": false
+                },
+                "LR": {
+                  "type": "object",
+                  "properties": {
+                    "band": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "maximum": 9
+                    },
+                    "evidence": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "strengths": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "next_gap": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "priority": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  },
+                  "required": [
+                    "band",
+                    "evidence",
+                    "strengths",
+                    "next_gap",
+                    "priority"
+                  ],
+                  "additionalProperties": false
+                },
+                "GRA": {
+                  "type": "object",
+                  "properties": {
+                    "band": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "maximum": 9
+                    },
+                    "evidence": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "strengths": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "next_gap": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "priority": {
+                      "type": "array",
+                      "items": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  },
+                  "required": [
+                    "band",
+                    "evidence",
+                    "strengths",
+                    "next_gap",
+                    "priority"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "TA",
+                "CC",
+                "LR",
+                "GRA"
+              ],
+              "additionalProperties": false
+            },
+            "overall": {
+              "type": [
+                "number",
+                "null"
+              ],
+              "minimum": 0,
+              "maximum": 9,
+              "multipleOf": 0.5
+            },
+            "word_count": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "limitations": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "required": [
+            "criteria",
+            "overall",
+            "word_count",
+            "limitations"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "id",
+        "text",
+        "paragraphs",
+        "assessment"
+      ],
+      "additionalProperties": false
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "category": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "correct",
+              "error",
+              "omission",
+              "alternative",
+              "uncertain"
+            ]
+          },
+          "evidence": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "category",
+          "status",
+          "evidence",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "revisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "target_band": {
+            "enum": [
+              6.5,
+              7
+            ]
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "paragraphs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "role": {
+                  "enum": [
+                    "intro",
+                    "overview",
+                    "body1",
+                    "body2",
+                    "other"
+                  ]
+                },
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "id",
+                "role",
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "assessment": {
+            "type": "object",
+            "properties": {
+              "criteria": {
+                "type": "object",
+                "properties": {
+                  "TA": {
+                    "type": "object",
+                    "properties": {
+                      "band": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 9
+                      },
+                      "evidence": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "strengths": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "next_gap": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "priority": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    },
+                    "required": [
+                      "band",
+                      "evidence",
+                      "strengths",
+                      "next_gap",
+                      "priority"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "CC": {
+                    "type": "object",
+                    "properties": {
+                      "band": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 9
+                      },
+                      "evidence": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "strengths": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "next_gap": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "priority": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    },
+                    "required": [
+                      "band",
+                      "evidence",
+                      "strengths",
+                      "next_gap",
+                      "priority"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "LR": {
+                    "type": "object",
+                    "properties": {
+                      "band": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 9
+                      },
+                      "evidence": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "strengths": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "next_gap": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "priority": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    },
+                    "required": [
+                      "band",
+                      "evidence",
+                      "strengths",
+                      "next_gap",
+                      "priority"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "GRA": {
+                    "type": "object",
+                    "properties": {
+                      "band": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0,
+                        "maximum": 9
+                      },
+                      "evidence": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "strengths": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "next_gap": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      },
+                      "priority": {
+                        "type": "array",
+                        "items": {
+                          "type": "string",
+                          "minLength": 1
+                        }
+                      }
+                    },
+                    "required": [
+                      "band",
+                      "evidence",
+                      "strengths",
+                      "next_gap",
+                      "priority"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "TA",
+                  "CC",
+                  "LR",
+                  "GRA"
+                ],
+                "additionalProperties": false
+              },
+              "overall": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 9,
+                "multipleOf": 0.5
+              },
+              "word_count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "limitations": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "required": [
+              "criteria",
+              "overall",
+              "word_count",
+              "limitations"
+            ],
+            "additionalProperties": false
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "paragraph_id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "quote": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "occurrence": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    },
+                    "required": [
+                      "paragraph_id",
+                      "quote",
+                      "occurrence"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "destination": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "paragraph_id": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "quote": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "occurrence": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    },
+                    "required": [
+                      "paragraph_id",
+                      "quote",
+                      "occurrence"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "operation": {
+                  "enum": [
+                    "add",
+                    "delete",
+                    "replace",
+                    "split",
+                    "merge",
+                    "reorder"
+                  ]
+                },
+                "severity": {
+                  "enum": [
+                    "required",
+                    "recommended",
+                    "optional"
+                  ]
+                },
+                "is_error": {
+                  "type": "boolean"
+                },
+                "criteria": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "TA",
+                      "CC",
+                      "LR",
+                      "GRA"
+                    ]
+                  }
+                },
+                "category": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "reason": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "rule": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "condition": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "id",
+                "source",
+                "destination",
+                "operation",
+                "severity",
+                "is_error",
+                "criteria",
+                "category",
+                "reason",
+                "rule",
+                "condition"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "structural_reason": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "required": [
+          "id",
+          "target_band",
+          "text",
+          "paragraphs",
+          "assessment",
+          "changes",
+          "structural_reason"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 2
+    },
+    "knowledge_points": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "change_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "kind": {
+            "enum": [
+              "error",
+              "expression",
+              "strength"
+            ]
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rule": {
+            "type": "string",
+            "minLength": 1
+          },
+          "original_example": {
+            "type": "string"
+          },
+          "revised_example": {
+            "type": "string"
+          },
+          "condition": {
+            "type": "string",
+            "minLength": 1
+          },
+          "caution": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "version_id",
+          "change_ids",
+          "kind",
+          "category",
+          "title",
+          "rule",
+          "original_example",
+          "revised_example",
+          "condition",
+          "caution"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "band_gap": {
+      "type": "object",
+      "properties": {
+        "to_65": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "to_70": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "to_65",
+        "to_70"
+      ],
+      "additionalProperties": false
+    },
+    "review_summary": {
+      "type": "object",
+      "properties": {
+        "strengths": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "priorities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "takeaways": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      },
+      "required": [
+        "strengths",
+        "priorities",
+        "takeaways"
+      ],
+      "additionalProperties": false
+    },
+    "next_goals": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "maxItems": 3
+    },
+    "spelling_errors": {
+      "type": "array",
+      "maxItems": 1000,
+      "items": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "object",
+            "properties": {
+              "paragraph_id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "quote": {
+                "type": "string",
+                "minLength": 1
+              },
+              "occurrence": {
+                "type": "integer",
+                "minimum": 1
+              }
+            },
+            "required": [
+              "paragraph_id",
+              "quote",
+              "occurrence"
+            ],
+            "additionalProperties": false
+          },
+          "correct": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reason": {
+            "type": "string"
+          },
+          "meaning": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "correct",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "corpus_matches": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "knowledge_id",
+          "quote",
+          "occurrence",
+          "replacement",
+          "reason",
+          "status"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "knowledge_id": {
+            "type": "string"
+          },
+          "quote": {
+            "type": "string",
+            "minLength": 1
+          },
+          "occurrence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "replacement": {
+            "type": "string"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "correct_use",
+              "improvement",
+              "error",
+              "omission"
+            ]
+          }
+        }
+      }
+    }
+  },
+  "required": [
+    "schema_version",
+    "essay",
+    "question",
+    "analysis",
+    "original",
+    "checks",
+    "revisions",
+    "knowledge_points",
+    "band_gap",
+    "review_summary",
+    "next_goals"
+  ],
+  "additionalProperties": false,
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:writing-lab:review:1.2",
+  "title": "Writing Lab import 1.2"
+}
