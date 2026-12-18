@@ -98,6 +98,14 @@
           },
           "origin": {
             "type": "string"
+          },
+          "match_phrases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 3
+            },
+            "description": "可选英文实际词组，非正则；命中仅为文本证据。"
           }
         }
       }
