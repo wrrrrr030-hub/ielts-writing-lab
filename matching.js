@@ -111,7 +111,7 @@ export function localMatches(s,e){
    const a=anchor(e.review.original,a0);if(!a)continue;
    const dest=arr(c.destination).map(x=>anchor(v,x)).filter(Boolean);
    const context=[c.category,c.rule,c.reason,a.quote,...dest.map(x=>x.quote)].join(' ');
-   for(const {k,rule} of entries.filter(x=>x.rule&&x.rule.category.test(context)&&x.rule.test([a.quote,...dest.map(y=>y.quote)].join(' '))))add(k,e.review.original,a,'review_error','来自已导入的 GRA 批改：'+(c.reason||c.rule||'请核对'),{replacement:dest.map(x=>x.quote).join(' '),revisionBand:v.target_band});
+   for(const {k,rule} of entries.filter(x=>x.rule&&x.rule.category.test(context)&&x.rule.test.test([a.quote,...dest.map(y=>y.quote)].join(' '))))add(k,e.review.original,a,'review_error','来自已导入的 GRA 批改：'+(c.reason||c.rule||'请核对'),{replacement:dest.map(x=>x.quote).join(' '),revisionBand:v.target_band});
   }
  }
  const seen=new Set();return out.filter(m=>{const key=[m.knowledgeId,m.version,m.start,m.end,m.status,m.replacement].join('|');if(seen.has(key))return false;seen.add(key);return true});

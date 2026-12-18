@@ -62,6 +62,9 @@ const grammarEntry={...matchEntry,id:gId,externalId:'synthetic-grammar',kind:'�
 let snap=await db();snap.knowledge.push(matchEntry,grammarEntry);
 snap.essays[0].review.corpus_matches=[{knowledge_id:'synthetic-expression',quote:'decreased',occurrence:1,status:'correct_use',replacement:'',reason:'synthetic imported reference'}];
 assert.equal(resolveKnowledgeId(snap,'synthetic-expression'),matchId);
+const gRule={...grammarEntry,id:randomUUID(),title:'对比',text:'A rose, while B fell.'},gOriginal={text:'A rose, while B falling.',paragraphs:[{id:'p',text:'A rose, while B falling.'}]},gRevision={localId:'g',target_band:7,text:'A rose, while B fell.',paragraphs:[{id:'p',text:'A rose, while B fell.'}],changes:[{source:[{paragraph_id:'p',quote:'while B falling',occurrence:1}],destination:[{paragraph_id:'p',quote:'while B fell',occurrence:1}],is_error:true,criteria:['GRA'],category:'对比从句',reason:'需要完整谓语'}]};
+assert.equal(knowledgeKind(gRule),'语法示例');assert.ok(localMatches({knowledge:[gRule]},{review:{original:gOriginal,question:{forms:['bar'],logic:['dynamic']}},versions:[gRevision]}).some(m=>m.status==='review_error'&&m.quote==='while B falling'));
+
  assert.equal(knowledgeKind(grammarEntry),'数值表达规则');let local=localMatches(snap,snap.essays[0]);assert.ok(local.some(m=>m.knowledgeId===matchId&&m.version==='original'));assert.ok(local.some(m=>m.knowledgeId===gId&&m.status==='data_check'));
 for(const m of local){let v=[snap.essays[0].review.original,...snap.essays[0].versions].find(v=>(v.localId||'original')===m.version);assert.equal(v.text.slice(m.start,m.end),m.quote)}
 await p.evaluate(s=>new Promise((resolve,reject)=>{let r=indexedDB.open('ielts-writing-lab-v12',1);r.onsuccess=()=>{let d=r.result,tx=d.transaction('workspace','readwrite');tx.objectStore('workspace').put(s,'state');tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>reject(tx.error)}}),snap);
