@@ -3,6 +3,8 @@ import fs from 'node:fs';
 import {stageLibraryFiles,applyLibraryImport,normalizeWorkspace,mergeBackup,compose} from './knowledge.js';
 import {sentenceAnchors,rankKnowledge,intents,logEvent,linkKnowledge,mastery,makeRequest,validateResponse,relatedKnowledge} from './learning.js';
 import {zip,unzip} from './core.js';
+import {parsePageLines} from './pdf-parser.js';
+let parsed=parsePageLines(['目录 / Contents','The figure declined from X to Y.','中文：逐渐下降','返回目录'],3,'sample.pdf');assert.equal(parsed.length,1);assert.equal(parsed[0].page,3);assert.equal(parsed[0].include,false);assert.equal(parsed[0].meaning,'逐渐下降');
 const uid=()=>crypto.randomUUID();
 const review=JSON.parse(fs.readFileSync('demo-review.json','utf8'));
 const e={id:uid(),review,assets:[],trash:false};

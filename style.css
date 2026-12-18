@@ -105,3 +105,9 @@ header nav{gap:5px}header nav button{white-space:nowrap;padding-inline:7px}
 :root[data-theme=dark] .primary{background:#9bc6ac;color:#141b18}
 @media(max-width:850px){.knowledge-workbench{grid-template-columns:minmax(0,1fr)}.sync-grid .essaytext{max-height:none;overflow:visible}.sentence-pane{max-height:50vh;overflow:auto}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+:root[data-theme=dark] .essaytext,:root[data-theme=dark] .question-prompt p,:root[data-theme=dark] .dashboard-heading h1,:root[data-theme=dark] .essay-row-title{color:#e7efe9}
+:root[data-theme=dark] .dashboard-muted,:root[data-theme=dark] .essay-row-meta,:root[data-theme=dark] small{color:#a9bcb0}
+:root[data-theme=dark] .segments,:root[data-theme=dark] .actions-menu>div,:root[data-theme=dark] .actions-menu summary{background:#202a25;border-color:#405047}
+:root[data-theme=dark] .diff-add{background:#344d40;color:#e7efe9}
+:root[data-theme=dark] .diff-del{background:#573c37;color:#fff2ed}
+:root[data-theme=dark] #toast{background:#e7efe9;color:#141b18}

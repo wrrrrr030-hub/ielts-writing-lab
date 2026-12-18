@@ -11,9 +11,11 @@ const errors=[];
 const open=async context=>{let p=await context.newPage();p.on('pageerror',e=>errors.push(e.message));await p.goto(url);await p.getByRole('heading',{name:'学习总览',exact:true}).waitFor();return p}
 const nav=(p,n)=>p.locator('nav').getByRole('button',{name:n,exact:true}).click();
 const btn=(p,n)=>p.getByRole('button',{name:n,exact:true});
+function syntheticPDF(){let stream='BT /F1 12 Tf 30 100 Td (The figure declined from X to Y.) Tj ET',objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Kids [3 0 R] /Count 1 >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 300 200] /Resources << /Font << /F1 4 0 R >> >> /Contents 5 0 R >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>','<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream'];let text='%PDF-1.4\n',pos=[0];for(let i=0;i<objects.length;i++){pos.push(text.length);text+=(i+1)+' 0 obj\n'+objects[i]+'\nendobj\n'}let xref=text.length;text+='xref\n0 '+pos.length+'\n0000000000 65535 f \n'+pos.slice(1).map(n=>String(n).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size '+pos.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF';return Buffer.from(text)}
 try{
  let c=await browser.newContext({viewport:{width:1440,height:960},acceptDownloads:true}),p=await open(c);
  await nav(p,'学习资料库');
+ await p.locator('#library-pdf').setInputFiles({name:'parse-only.pdf',mimeType:'application/pdf',buffer:syntheticPDF()});await btn(p,'本地提取 PDF 文字候选').click();await p.getByText(/1 页 · 1 条候选/).waitFor();await p.locator('dialog input[type=checkbox]').first().check();await btn(p,'确认入库').click();await p.getByRole('button',{name:/The figure declined/}).waitFor();
  let fixture=JSON.stringify({format:'writing-lab-corpus-2',items:[{id:'sample',text:'The share decreased significantly.',title:'Declining share',meaning:'占比显著下降',kind:'功能句式',functions:['下降'],parts:['body1'],file:'sample.pdf',page:1}]});
  await p.locator('#library-import').setInputFiles([{name:'sample.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\nSynthetic PDF test\n%%EOF')},{name:'sample.json',mimeType:'application/json',buffer:Buffer.from(fixture)}]);
  await p.getByRole('heading',{name:'知识导入工作台'}).waitFor();await btn(p,'确认入库').click();
@@ -30,7 +32,7 @@ try{
  await p2.getByRole('button',{name:'设置',exact:true}).click();await p2.locator('#restore').setInputFiles(backup);await btn(p2,'合并（保留已有记录）').click();
  await nav(p2,'学习资料库');await p2.getByRole('button',{name:/Declining share/}).waitFor();
  await nav(p2,'写作档案');await p2.locator('.essay-row-copy').first().click();await btn(p2,'版本对比').click();await p2.locator('.question-thumb img').waitFor();
- for(let width of [390,1024,1440]){await p2.setViewportSize({width,height:900});await btn(p2,'知识联立').click();assert(await p2.locator('.knowledge-workbench').isVisible());let overflow=await p2.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);assert(!overflow,'horizontal overflow at '+width)}
+ for(let width of [390,1024,1440]){await p2.setViewportSize({width,height:900});await btn(p2,'知识联立').click();await p2.locator('.knowledge-workbench').waitFor({state:'visible'});assert(await p2.locator('.knowledge-workbench').isVisible());let overflow=await p2.evaluate(()=>document.documentElement.scrollWidth>innerWidth+2);assert(!overflow,'horizontal overflow at '+width)}
  await p2.getByRole('button',{name:'设置',exact:true}).click();await btn(p2,'切换深色').click();assert.equal(await p2.locator('html').getAttribute('data-theme'),'dark');await btn(p2,'切换浅色').click();
  assert.deepEqual(errors,[]);
  console.log('PASS real Chromium: staged PDF/JSON, reload, ZIP essay/image, candidate save, recall, ZIP restore in fresh context, 390/1024/1440 workbench, theme');
