@@ -190,3 +190,29 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 @media(min-width:1100px){.lib-workspace .library-filters{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:1100px) and (min-width:901px){.lib-workspace{grid-template-columns:165px minmax(240px,1fr) minmax(250px,315px);gap:10px}.lib-workspace .card{padding:12px}}
 @media(max-width:900px){.lib-workspace,.lib-workspace.lib-collapsed{grid-template-columns:minmax(0,1fr);gap:10px}.lib-workspace .library-sources{position:static}.lib-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.lib-nav-label{grid-column:1/-1}.lib-detail{position:static;max-height:none;display:none}.lib-mobile-detail .lib-detail{display:block}.lib-mobile-detail .library-list{display:none}.lib-mobile-back{display:block;margin-bottom:14px}.lib-workspace .library-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.lib-detail .lib-english{font-size:21px}}
+
+/* Library management: unobtrusive destructive actions and navigable dialogs. */
+.dialog-close-row{display:flex;justify-content:flex-end;position:sticky;top:0;background:var(--paper);z-index:2}
+.dialog-head{position:sticky;top:0;background:var(--paper);z-index:2;gap:12px}
+dialog .dialog-head h2{margin:0;min-width:0}
+dialog #knowledgeform textarea{min-height:72px}
+dialog #knowledgeform .toolbar{justify-content:flex-end}
+.lib-select-row{display:flex;align-items:stretch;gap:8px;min-width:0}
+.lib-select-row>.knowledge-row{flex:1;min-width:0}
+.lib-check{display:flex;align-items:center;padding:0 6px;margin:0;cursor:pointer}
+.lib-check input{width:18px;height:18px;accent-color:var(--green)}
+.lib-batchbar{display:flex;align-items:center;flex-wrap:wrap;gap:8px;background:var(--pale);padding:10px;border-radius:8px;margin:8px 0;font-size:13px}
+.lib-batchbar span{flex:1}
+.lib-manage-group{border-top:1px solid var(--line);padding:16px 0 4px}
+.lib-manage-line{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.lib-manage-line select{flex:1;min-width:0}
+.lib-danger-zone{color:#9a4438}
+button.danger{color:#963e34;border-color:#dec6c1;background:#fff}
+button.danger:hover:not(:disabled){background:#faeae6}
+.lib-trash-list{max-height:48vh;overflow:auto}
+.lib-trash-list .trash-row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lib-trash-list .trash-row>div{min-width:0;overflow-wrap:anywhere}
+.lib-trash-list small{display:block}
+.lib-page-jump{display:flex;align-items:center;gap:6px;margin:0;font-weight:500;white-space:nowrap}
+.lib-page-jump select{width:auto;padding:6px 10px;font:inherit}
+.library-list{scroll-margin-top:110px}
