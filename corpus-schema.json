@@ -7,7 +7,10 @@
   ],
   "properties": {
     "format": {
-      "const": "writing-lab-corpus-1"
+      "enum": [
+        "writing-lab-corpus-1",
+        "writing-lab-corpus-2"
+      ]
     },
     "title": {
       "type": "string"
@@ -76,6 +79,28 @@
               "null"
             ],
             "minimum": 1
+          },
+          "functions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "examples": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "priority": {
+            "enum": [
+              "必背",
+              "进阶",
+              "拓展"
+            ]
+          },
+          "origin": {
+            "type": "string"
           }
         }
       }

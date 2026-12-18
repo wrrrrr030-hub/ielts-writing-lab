@@ -20,6 +20,6 @@ const s={format:'writing-lab-workspace-1',essays:[e],notes:[],settings:{font:17,
 m.setup(s,schema);
 for(let p of ['home','archive','library','stats','notes','spelling','review','settings','import']) assert(m.renderPage(p).length>100,p);
 assert(m.renderPage('home').includes('data-action="open"'));assert(!m.renderPage('home').includes('Band 7.0'));assert(m.renderPage('stats').includes('成绩已隐藏'));
-for(let t of ['compare','question','score','summary'])assert(m.renderDetail(e.id,t).length>100,t);
+for(let t of ['compare','knowledge','question','score','summary'])assert(m.renderDetail(e.id,t).length>100,t);
 assert(m.testMetadata(e.id).includes('编辑作文档案'));
-console.log('PASS: 9 main views, 4 essay views and metadata dialog render in DOM stub; no browser interaction claims');
+console.log('PASS: 9 main views, 5 essay views and metadata dialog render in DOM stub; no browser interaction claims');

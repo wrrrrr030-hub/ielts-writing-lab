@@ -22,3 +22,24 @@ Initial V1.2 implementation. Word-level comparison is implemented; advanced hist
 - Candidate test commands: npm test; node test-ui.mjs. The UI test uses a DOM stub, not a browser.
 - Production release gate still requires actual browser layout, IndexedDB backup/restore and interactive regression tests. Not all frozen requirements are implemented (including full synchronized scroll, persistent resume position, linked independent rewrites, richer recall filters, source page preview and detailed score evidence jumps). Do not merge into main until verified.
 - Existing full backup limits: 50 MB and 200 ZIP entries; PDF increases size. Back up before testing. Use an isolated browser profile. Existing production main remains unchanged.
+
+## V2.0.0 RC1 — development candidate (not approved for production)
+Incremental continuation of V1.4.0 RC1, keeping the same IndexedDB database/store and seven main navigation destinations. Only additive knowledge metadata, AI requests, and learning events are introduced. No private PDFs, real essays, or corpus bundles are committed. The original essay is immutable.
+
+Implemented: staged PDF and corpus JSON import (both orders), SHA-256 PDF deduplication, unique filename/source relinking, paged editable import preview, multi-dimensional filters, source PDF page links, deterministic local sentence/function ranking and suggested related knowledge, a 55/45 workbench, explicit independent-use events and rollback, four recall prompts, an external opt-in AI request/response protocol with exact anchors and number-change guard, additive ZIP backup merge, and theme toggle.
+
+Local rules are not a semantic model. PDF files are stored locally as originals; their text is **not automatically parsed or OCRed**. Use the corpus prompt externally to produce a JSON file, then import it together with the PDF. The code does not automatically assert omissions from unverified chart data, nor does it generate replacement phrases masquerading as personal knowledge. Corpus links by filename/page are traceability metadata, not proof the page text was correctly extracted.
+
+### Requirement traceability / release gates
+| Requirement | Implementation | Evidence / outstanding |
+|---|---|---|
+| FR-01 knowledge & import | knowledge.js, learning.js, app.js, corpus schema | test-learning.mjs; PDF text/OCR parser and full bulk metadata editing pending |
+| FR-02 workbench | rankKnowledge, sentenceAnchors, knowledgeWorkbench | local functional ranking, exact/word/function/paragraph heuristics; fully semantic and full-essay/omission accuracy not certified |
+| FR-03/04 linkage | linkKnowledge, knowledgeDialog, learningEvents | shared IDs, source and essay links; spelling-to-knowledge correction linkage incomplete |
+| FR-05/06 learning | knowledgeRecall, mastery, statsView | assisted vs independent event tests; full personalized scheduling/coverage metric pending |
+| AI request/response | makeRequest, validateResponse, match-schema.json | unknown ID, stale anchors, number changes, repeated response rejected; no automatic outbound traffic |
+| Migration & backup | normalizeWorkspace, mergeBackup, existing ZIP path | synthetic old record and PDF bytes test; real IndexedDB/browser regression required |
+| UI | existing palette, new workbench, dark theme | DOM stub renders; real viewport, contrast, keyboard and performance gate not yet passed |
+| DEV-01–12 | additive candidate, no main change | source audit; actual browser CI workflow configured but must succeed before release; user browser history never accessed |
+
+Run `npm test` for Node + DOM-stub tests. `test-browser.mjs` is a separate actual-Chromium regression scheduled on the candidate branch; its result must be inspected, not assumed. Never merge to main on the basis of stubs alone. All fixtures in the workflow are synthetic. Existing backup limits remain 50 MB / 200 entries. Back up before upgrading; old production clients should be closed to avoid multi-tab writes.
