@@ -12,3 +12,12 @@ let z=zip([['manifest.json','{"format":"test"}'],['database.json',JSON.stringify
 const compressed=fs.readFileSync(new URL('./demo-import.zip',import.meta.url));const entries=await unzip(compressed.buffer.slice(compressed.byteOffset,compressed.byteOffset+compressed.byteLength));assert.deepEqual(JSON.parse(new TextDecoder().decode(entries.get('review.json'))),review);assert(entries.get('question.png').length>0);
 assert.equal(wordCount('The figure was 13.5%.'),4);
 console.log('PASS: valid JSON, invalid JSON, duplicate bands, manual missing version, all three diff pairs, stored ZIP roundtrip, path traversal rejected, deflate ZIP import, word count');
+const {extractEmbeddedImages}=await import('./core.js');
+const fixtureImage=entries.get('question.png');
+let embedded=structuredClone(review);
+embedded.question.images=[{filename:'question.png',mime_type:'image/png',data_url:'data:image/png;base64,'+Buffer.from(fixtureImage).toString('base64')}];
+let normalized=await extractEmbeddedImages(embedded,async(name,bytes)=>({id:'test',name,blob:new Blob([bytes],{type:'image/png'})}));
+validate(schema,normalized.review);assert.deepEqual(semantic(normalized.review),[]);assert.equal(normalized.assets.length,1);assert.equal(normalized.warnings.length,0);assert.equal(normalized.review.original.text,review.original.text);
+assert.deepEqual(new Uint8Array(await normalized.assets[0].blob.arrayBuffer()),fixtureImage);
+embedded.question.images[0].data_url='data:image/svg+xml;base64,AAAA';
+normalized=await extractEmbeddedImages(embedded);validate(schema,normalized.review);assert.equal(normalized.assets.length,0);assert.equal(normalized.warnings.length,1);console.log('PASS: inline image normalization and safe fallback');

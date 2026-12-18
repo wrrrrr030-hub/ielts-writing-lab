@@ -34,3 +34,38 @@ export async function imageAsset(name,bytes){if(bytes.length>10*1024*1024)throw 
 export async function openDB(){return await new Promise((res,rej)=>{let r=indexedDB.open('ielts-writing-lab-v12',1);r.onupgradeneeded=()=>r.result.createObjectStore('workspace');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 export function dbGet(db){return new Promise((res,rej)=>{let r=db.transaction('workspace').objectStore('workspace').get('state');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
 export function dbSave(db,state){return new Promise((res,rej)=>{let t=db.transaction('workspace','readwrite');t.objectStore('workspace').put(state,'state');t.oncomplete=res;t.onabort=t.onerror=()=>rej(t.error||Error('保存失败'))})}
+
+// Convert inline image payloads into the same local Blob assets used by ZIP uploads.
+// Maintain a filename-only normalized review snapshot for V1.2 database compatibility.
+export async function extractEmbeddedImages(input, makeAsset=imageAsset){
+ const review=structuredClone(input),assets=[],warnings=[];
+ if(!Array.isArray(review?.question?.images))return {review,assets,warnings};
+ let total=0;
+ for(const img of review.question.images){
+  if(!img||typeof img!=='object'||Array.isArray(img))continue;
+  const {data_url,mime_type,base64}=img;
+  delete img.data_url;delete img.mime_type;delete img.base64;
+  if(data_url===undefined&&base64===undefined)continue;
+  try{
+   if(typeof img.filename!=='string'||!img.filename.trim())throw Error('缺少图片文件名');
+   let mime,payload;
+   if(typeof data_url==='string'){
+    const match=/^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=\s]+)$/i.exec(data_url);
+    if(!match)throw Error('不是受支持的 Base64 图片');
+    [,mime,payload]=match;
+   }else if(typeof base64==='string'&&typeof mime_type==='string'){mime=mime_type;payload=base64}
+   else throw Error('图片内容缺失');
+   mime=mime.toLowerCase();
+   if(!['image/png','image/jpeg','image/webp'].includes(mime))throw Error('不支持的图片格式');
+   if(mime_type!==undefined&&String(mime_type).toLowerCase()!==mime)throw Error('图片类型不匹配');
+   payload=payload.replace(/\s/g,'');
+   if(payload.length>Math.ceil(10*1024*1024/3)*4)throw Error('图片超过10MB');
+   const bytes=Uint8Array.from(atob(payload),c=>c.charCodeAt(0));
+   if(total+bytes.length>20*1024*1024)throw Error('内嵌图片总量超过20MB，请单独上传');
+   const asset=await makeAsset(img.filename,bytes);
+   if(asset.blob.type!==mime)throw Error('实际文件类型不匹配');
+   total+=bytes.length;assets.push(asset);
+  }catch(e){warnings.push('题图 '+(img.filename||'未命名')+' 未能读取：'+e.message+'。作文仍可导入，请补传截图。')}
+ }
+ return {review,assets,warnings};
+}

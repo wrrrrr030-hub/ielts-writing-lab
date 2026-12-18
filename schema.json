@@ -73,6 +73,26 @@
               "filename": {
                 "type": "string",
                 "minLength": 1
+              },
+              "mime_type": {
+                "type": "string",
+                "enum": [
+                  "image/png",
+                  "image/jpeg",
+                  "image/webp"
+                ],
+                "description": "可选。内嵌题图的 MIME 类型；网站仅解码真实图片字节。"
+              },
+              "data_url": {
+                "type": "string",
+                "maxLength": 13981100,
+                "pattern": "^data:image/(png|jpeg|webp);base64,",
+                "description": "可选。真实原图的 Base64 data URL；不具备文件处理能力时省略，不得编造。"
+              },
+              "base64": {
+                "type": "string",
+                "maxLength": 13981016,
+                "description": "可选。与 mime_type 配合使用的真实 Base64 图片字节。优先 data_url。"
               }
             },
             "required": [
