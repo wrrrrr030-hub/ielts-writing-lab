@@ -46,7 +46,11 @@ try{
  await page.locator('[data-action="nav"][data-page="settings"]').click();
  const downloadEvent=page.waitForEvent('download');await click('backup');const download=await downloadEvent;const file=await download.path();assert.ok(file);
  await page.locator('#restore').setInputFiles({name:'test-backup.zip',mimeType:'application/zip',buffer:await readFile(file)});await page.locator('[data-action="restoreMerge"]').waitFor();await click('restoreMerge');await waitSaved();
- stored=await dbState();assert.equal(stored.essays.length,2);assert.equal(stored.resources.length,1);assert.equal(stored.resources[0].blob.size,pdf.length);assert.equal(stored.knowledge.length,1);assert.equal(stored.knowledgeLinks.filter(x=>x.saved).length,1);
+ // A full backup restore replaces only the isolated test database.
+ await page.locator('#restore').setInputFiles({name:'test-backup.zip',mimeType:'application/zip',buffer:await readFile(file)});
+ await page.locator('[data-action="restoreReplace"]').waitFor();
+ const replacementDownload=page.waitForEvent('download');await click('restoreReplace');await replacementDownload;await waitSaved();
+ stored=await dbState();assert.equal(stored.essays.length,2);assert.equal(stored.resources.length,1);assert.equal(stored.resources[0].blob.size,pdf.length);assert.equal(stored.knowledge.length,1);assert.equal(stored.knowledgeLinks.filter(x=>x.saved).length,1);assert.equal(stored.essays.find(x=>x.id===id).review.original.text,review.original.text);
  await page.reload();await nav('archive');await page.locator('[data-action="open"][data-id="'+id+'"]').first().click();await page.locator('[data-action="tab"][data-tab="compare"]').click();
  await page.screenshot({path:'desktop-compare.png',fullPage:true});await page.setViewportSize({width:390,height:844});await page.locator('.reading-grid').waitFor();
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'mobile layout has horizontal overflow');

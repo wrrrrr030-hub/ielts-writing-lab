@@ -51,3 +51,9 @@ images/PDF, desktop/narrow visual checks and the owner's existing-data compatibi
 browser verification. Do not merge to `main` or deploy to production until release gates are met.
 Before release, export a full local backup. A rollback is reverting the production merge/commit;
 do not clear browser storage. New additive fields remain in IndexedDB and should be backed up.
+
+## V1.4.0 RC3 — candidate visual and regression refinement
+- Restrained green surfaces, consistent rounded cards, keyboard focus states, mobile navigation and PDF dialog readability.
+- Candidate-only GitHub Actions workflow runs unit tests and real Chromium with isolated synthetic IndexedDB records, including an imported PDF stub and ZIP merge. Desktop and mobile screenshots are generated if the workflow reaches that stage.
+- Local program-level verification with the owner's 50-page PDF and a regenerated private index passed exact PDF-byte round trip, duplicate import and legacy record preservation. The PDF/index are private and intentionally excluded from this repository.
+- Browser workflow status must be checked before production release. This is not a claim that the owner's existing browser database has been inspected or that the production deployment is complete.
