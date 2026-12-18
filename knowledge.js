@@ -8,9 +8,20 @@ export function stats(es){let active=es.filter(e=>!e.trash),scored=active.map(or
 export function normalizeWorkspace(s){s.resources??=[];s.knowledge??=[];s.knowledgeLinks??=[];s.settings??={};return s}
 const clean=s=>String(s??'').trim();
 const norm=s=>clean(s).replace(/\s+/g,' ').toLowerCase();
-export function parseCorpus(x){if(x?.format!=='writing-lab-corpus-1'||!Array.isArray(x.items)||x.items.length>5000)throw Error('资料 JSON 格式无效');let ids=new Set();return x.items.map(k=>{if(typeof k.id!=='string'||!k.id.trim()||ids.has(k.id)||typeof k.text!=='string'||!k.text.trim()||k.text.length>30000)throw Error('知识 ID 或内容无效');ids.add(k.id);if(k.page!=null&&(!Number.isInteger(k.page)||k.page<1))throw Error('页码无效');for(let p of ['forms','logic','parts','keywords'])if(k[p]!==undefined&&(!Array.isArray(k[p])||!k[p].every(v=>typeof v==='string')))throw Error('分类格式无效');return {externalId:k.id,title:clean(k.title)||k.text.slice(0,60),text:k.text,meaning:clean(k.meaning),condition:clean(k.condition),kind:clean(k.kind)||'功能句式',forms:k.forms||[],logic:k.logic||[],parts:k.parts||[],keywords:k.keywords||[],page:k.page??null,source:clean(k.source)||clean(x.title),file:clean(k.file)}})}
-export function mergeCorpus(s,items,resourceId,idFactory){let added=0,merged=0;for(let k of items){let old=s.knowledge.find(i=>!i.deleted&&norm(i.text)===norm(k.text)&&norm(i.condition)===norm(k.condition)&&i.kind===k.kind);let source={resourceId:resourceId||null,title:k.source,file:k.file,page:k.page,externalId:k.externalId};if(old){if(!old.sources.some(x=>JSON.stringify(x)===JSON.stringify(source)))old.sources.push(source);for(let p of ['forms','logic','parts','keywords'])old[p]=[...new Set([...old[p],...k[p]])];merged++}else{s.knowledge.push({...k,id:idFactory(),sources:[source]});added++}}return {added,merged}}
-export function candidates(s,e){let q=e.review.question,body=e.review.original.text.toLowerCase();return s.knowledge.filter(k=>!k.deleted&&(!k.forms.length||k.forms.some(f=>q.forms.includes(f)))&&(!k.logic.length||k.logic.some(l=>q.logic.includes(l)))).map(k=>({k,rank:k.keywords.filter(t=>body.includes(t.toLowerCase())).length})).sort((a,b)=>b.rank-a.rank).map(x=>x.k)}
+export function parseCorpus(x){if(x?.format!=='writing-lab-corpus-1'||!Array.isArray(x.items)||x.items.length>5000)throw Error('资料 JSON 格式无效');let ids=new Set();return x.items.map(k=>{if(typeof k.id!=='string'||!k.id.trim()||ids.has(k.id)||typeof k.text!=='string'||!k.text.trim()||k.text.length>30000)throw Error('知识 ID 或内容无效');ids.add(k.id);if(k.page!=null&&(!Number.isInteger(k.page)||k.page<1))throw Error('页码无效');for(let p of ['forms','logic','parts','keywords','functions','examples'])if(k[p]!==undefined&&(!Array.isArray(k[p])||!k[p].every(v=>typeof v==='string')))throw Error('分类格式无效');return {externalId:k.id,title:clean(k.title)||k.text.slice(0,60),text:k.text,meaning:clean(k.meaning),condition:clean(k.condition),kind:clean(k.kind)||'功能句式',forms:k.forms||[],logic:k.logic||[],parts:k.parts||[],keywords:k.keywords||[],functions:k.functions||[],examples:k.examples||[],priority:['必背','进阶','拓展'].includes(k.priority)?k.priority:'',origin:clean(k.origin),page:k.page??null,source:clean(k.source)||clean(x.title),file:clean(k.file)}})}
+export function mergeCorpus(s,items,resourceId,idFactory){let added=0,merged=0;for(let k of items){let old=s.knowledge.find(i=>!i.deleted&&norm(i.text)===norm(k.text)&&norm(i.condition)===norm(k.condition)&&i.kind===k.kind);let source={resourceId:resourceId||null,title:k.source,file:k.file,page:k.page,externalId:k.externalId};if(old){if(!old.sources.some(x=>JSON.stringify(x)===JSON.stringify(source)))old.sources.push(source);for(let p of ['forms','logic','parts','keywords','functions','examples'])old[p]=[...new Set([...(old[p]||[]),...(k[p]||[])])];if(k.priority)old.priority=k.priority;if(k.origin)old.origin=k.origin;merged++}else{s.knowledge.push({...k,id:idFactory(),sources:[source]});added++}}return {added,merged}}
+// Derive the index from active records on each request, so import/archive cannot leave stale candidates.
+export function buildKnowledgeIndex(s){
+ const records=s.knowledge.filter(k=>!k.deleted),byForm=new Map(),byLogic=new Map();
+ for(const k of records)for(const [map,values] of [[byForm,k.forms],[byLogic,k.logic]])for(const v of (values?.length?values:['*'])){if(!map.has(v))map.set(v,new Set());map.get(v).add(k.id)}
+ return {records,byForm,byLogic};
+}
+export function candidates(s,e){
+ const q=e.review.question,body=e.review.original.text.toLowerCase(),idx=buildKnowledgeIndex(s);
+ const compatible=(map,values)=>new Set(['*',...(values||[])].flatMap(v=>[...(map.get(v)||[])]));
+ const form=compatible(idx.byForm,q.forms),logic=compatible(idx.byLogic,q.logic);
+ return idx.records.filter(k=>form.has(k.id)&&logic.has(k.id)).map(k=>({k,rank:(k.keywords||[]).filter(t=>t&&body.includes(t.toLowerCase())).length*4+(k.priority==='必背'?1:0)})).sort((a,b)=>b.rank-a.rank).map(x=>x.k);
+}
 // Resolve only exact anchored original quotes. Overlapping patches cannot be composed.
 export function resolvePatch(text,quote,occurrence=1){if(!quote||!Number.isInteger(occurrence)||occurrence<1)return null;let p=-1;for(let i=0;i<occurrence;i++){p=text.indexOf(quote,p+1);if(p<0)return null}return {start:p,end:p+quote.length}}
 export function compose(text,patches){let out=text,last=text.length;for(let p of [...patches].sort((a,b)=>b.start-a.start)){if(!Number.isInteger(p.start)||!Number.isInteger(p.end)||p.start<0||p.end<=p.start||p.end>last||text.slice(p.start,p.end)!==p.quote)throw Error('改写范围重叠或原文定位失效');out=out.slice(0,p.start)+p.replacement+out.slice(p.end);last=p.start}return out}
@@ -29,15 +40,15 @@ export function uniqueEvidence(text,evidence){
 }
 export function scrollProgress(top,height,viewport){return height>viewport?Math.max(0,Math.min(1,top/(height-viewport))):0}
 export function scrollOffset(progress,height,viewport){return Math.max(0,height-viewport)*Math.max(0,Math.min(1,Number.isFinite(progress)?progress:0))}
-export function filterKnowledge(s,{query='',form='all',logic='all',part='all',kind='all',saved='all'}={}){
+export function filterKnowledge(s,{query='',form='all',logic='all',part='all',kind='all',saved='all',priority='all',func='all'}={}){
  const terms=query.trim().toLowerCase().split(/\s+/).filter(Boolean),savedIds=new Set(s.knowledgeLinks.filter(l=>l.saved).map(l=>l.knowledgeId));
  return s.knowledge.filter(k=>!k.deleted&&
  (form==='all'||!k.forms.length||k.forms.includes(form))&&
  (logic==='all'||!k.logic.length||k.logic.includes(logic))&&
  (part==='all'||!k.parts.length||k.parts.includes(part))&&
- (kind==='all'||k.kind===kind)&&
+ (kind==='all'||k.kind===kind)&&(priority==='all'||k.priority===priority)&&(func==='all'||(k.functions||[]).includes(func))&&
  (saved==='all'||(saved==='yes')===savedIds.has(k.id))&&
- terms.every(t=>[k.title,k.text,k.meaning,k.condition,k.kind,...k.keywords,...k.sources.map(x=>x.title+' '+x.file)].join(' ').toLowerCase().includes(t)));
+ terms.every(t=>[k.title,k.text,k.meaning,k.condition,k.kind,k.priority,...(k.functions||[]),...(k.examples||[]),...k.keywords,...k.sources.map(x=>x.title+' '+x.file)].join(' ').toLowerCase().includes(t)));
 }
 export function linkPDFSources(s){
  const byName=new Map();
