@@ -27,7 +27,7 @@ try{
  assert.equal(await page.locator('.reading-grid .essaytext').count(),2);
  await click('syncScroll');await waitSaved();assert.equal((await dbState()).settings.syncScroll,false);
  await click('syncScroll');await waitSaved();assert.equal((await dbState()).settings.syncScroll,true);
- await page.locator('[data-action="tab"][data-tab="question"]').click();await click('contextLibrary');
+ await page.locator('.review-tabs [data-action="tab"][data-tab="question"]').click();await click('contextLibrary');
  await page.locator('.library-context').waitFor();
  const fixture={format:'writing-lab-corpus-1',title:'Synthetic',items:[{id:'test-source',title:'Trend',text:'rose steadily',meaning:'上升',condition:'增长',kind:'功能句式',file:'synthetic.pdf',page:1}]};
  // Local-only synthetic PDF with a valid PDF header; browser native viewer is a separate manual test.
@@ -36,14 +36,14 @@ try{
  await waitSaved();await page.getByText('1 条知识',{exact:true}).waitFor();
  await click('knowledgeOpen');await page.locator('#dialog [data-action=pdfView]').waitFor();await click('knowledgeSave');await waitSaved();
  await page.locator('#lib-saved').selectOption('yes');await page.getByText('1 条知识',{exact:true}).waitFor();
- await click('backToEssay');await page.locator('[data-action="tab"][data-tab="summary"]').click();
+ await click('backToEssay');await page.locator('.review-tabs [data-action="tab"][data-tab="summary"]').click();
  await page.locator('[data-action="rewrite"]').last().click();
  await page.locator('#rewriteform [name="original"]').fill('This is an independently written synthetic essay.');
  await page.locator('#rewriteform button[type="submit"],#rewriteform button.primary').click();
  await page.locator('.reading-grid').waitFor();await waitSaved();
  let stored=await dbState();assert.equal(stored.essays.length,2);assert.equal(stored.essays.find(x=>x.rewriteOf===id).review.original.assessment.overall,null);assert.equal(stored.essays.find(x=>x.id===id).review.original.text,review.original.text);
- await page.locator('[data-action="tab"][data-tab="summary"]').click();await click('compareRewrite');await page.locator('.rewrite-comparison').waitFor();await click('close',page.locator('#dialog'));
- await page.locator('[data-action="nav"][data-page="settings"]').click();
+ await page.locator('.review-tabs [data-action="tab"][data-tab="summary"]').click();await click('compareRewrite');await page.locator('.rewrite-comparison').waitFor();await click('close',page.locator('#dialog'));
+ await page.locator('header [data-action="nav"][data-page="settings"]').click();
  const downloadEvent=page.waitForEvent('download');await click('backup');const download=await downloadEvent;const file=await download.path();assert.ok(file);
  await page.locator('#restore').setInputFiles({name:'test-backup.zip',mimeType:'application/zip',buffer:await readFile(file)});await page.locator('[data-action="restoreMerge"]').waitFor();await click('restoreMerge');await waitSaved();
  // A full backup restore replaces only the isolated test database.
@@ -51,7 +51,7 @@ try{
  await page.locator('[data-action="restoreReplace"]').waitFor();
  const replacementDownload=page.waitForEvent('download');await click('restoreReplace');await replacementDownload;await waitSaved();
  stored=await dbState();assert.equal(stored.essays.length,2);assert.equal(stored.resources.length,1);assert.equal(stored.resources[0].blob.size,pdf.length);assert.equal(stored.knowledge.length,1);assert.equal(stored.knowledgeLinks.filter(x=>x.saved).length,1);assert.equal(stored.essays.find(x=>x.id===id).review.original.text,review.original.text);
- await page.reload();await nav('archive');await page.locator('[data-action="open"][data-id="'+id+'"]').first().click();await page.locator('[data-action="tab"][data-tab="compare"]').click();
+ await page.reload();await nav('archive');await page.locator('[data-action="open"][data-id="'+id+'"]').first().click();await page.locator('.review-tabs [data-action="tab"][data-tab="compare"]').click();
  await page.screenshot({path:'desktop-compare.png',fullPage:true});await page.setViewportSize({width:390,height:844});await page.locator('.reading-grid').waitFor();
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'mobile layout has horizontal overflow');
  await page.screenshot({path:'mobile-compare.png',fullPage:true});assert.deepEqual(errors,[]);console.log('PASS: isolated Chromium legacy IndexedDB, knowledge import, rewrite, backup merge, reload and narrow layout');
