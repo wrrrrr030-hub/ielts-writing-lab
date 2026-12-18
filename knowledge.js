@@ -60,3 +60,20 @@ export function linkPDFSources(s){
  }
  return s;
 }
+
+// Soft deletion preserves stable IDs, references, notes, resources and backup compatibility.
+export const knowledgeIdentity=k=>JSON.stringify([norm(k.text),norm(k.condition),k.kind]);
+export function archiveKnowledge(s,ids,reason){
+ const set=new Set(ids);let count=0;
+ for(const k of s.knowledge)if(!k.deleted&&set.has(k.id)){k.deleted=true;k.deletedAt=new Date().toISOString();k.deletedReason=reason;count++}
+ return count;
+}
+export function restoreKnowledge(s,ids){
+ const set=new Set(ids),active=new Set(s.knowledge.filter(k=>!k.deleted).map(knowledgeIdentity));let restored=0,skipped=0;
+ for(const k of s.knowledge)if(k.deleted&&set.has(k.id)){
+  const identity=knowledgeIdentity(k);if(active.has(identity)){skipped++;continue}
+  k.deleted=false;delete k.deletedAt;delete k.deletedReason;active.add(identity);restored++;
+  for(const src of k.sources){const r=s.resources.find(r=>r.id===src.resourceId);if(r)r.archived=false}
+ }
+ return {restored,skipped};
+}
