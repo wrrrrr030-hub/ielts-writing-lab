@@ -2,7 +2,7 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
-import {localMatches,resolveKnowledgeId} from './matching.js';
+import {localMatches,resolveKnowledgeId,knowledgeKind} from './matching.js';
 import {zip} from './core.js';import {candidates} from './knowledge.js';
 const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});const context=await browser.newContext({acceptDownloads:true});let p=await context.newPage();let errors=[];p.on('pageerror',e=>errors.push(e.message));let dialogs=[];let accept=true;p.on('dialog',async d=>{dialogs.push(d.message());if(accept)await d.accept();else await d.dismiss()});
 const review=JSON.parse(await readFile('demo-review.json','utf8')),id=randomUUID(),oldId=randomUUID(),noteId=randomUUID(),resourceId=randomUUID();
@@ -62,7 +62,7 @@ const grammarEntry={...matchEntry,id:gId,externalId:'synthetic-grammar',kind:'�
 let snap=await db();snap.knowledge.push(matchEntry,grammarEntry);
 snap.essays[0].review.corpus_matches=[{knowledge_id:'synthetic-expression',quote:'decreased',occurrence:1,status:'correct_use',replacement:'',reason:'synthetic imported reference'}];
 assert.equal(resolveKnowledgeId(snap,'synthetic-expression'),matchId);
-let local=localMatches(snap,snap.essays[0]);assert.ok(local.some(m=>m.knowledgeId===matchId&&m.version==='original'));assert.ok(local.some(m=>m.knowledgeId===gId&&m.status==='grammar_check'));
+ assert.equal(knowledgeKind(grammarEntry),'数值表达规则');let local=localMatches(snap,snap.essays[0]);assert.ok(local.some(m=>m.knowledgeId===matchId&&m.version==='original'));assert.ok(local.some(m=>m.knowledgeId===gId&&m.status==='data_check'));
 for(const m of local){let v=[snap.essays[0].review.original,...snap.essays[0].versions].find(v=>(v.localId||'original')===m.version);assert.equal(v.text.slice(m.start,m.end),m.quote)}
 await p.evaluate(s=>new Promise((resolve,reject)=>{let r=indexedDB.open('ielts-writing-lab-v12',1);r.onsuccess=()=>{let d=r.result,tx=d.transaction('workspace','readwrite');tx.objectStore('workspace').put(s,'state');tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>reject(tx.error)}}),snap);
 await p.reload();await p.locator('main h1').waitFor();await p.getByRole('button',{name:'写作档案'}).click();await p.getByText(review.essay.title,{exact:true}).first().click();

@@ -27,8 +27,16 @@ const ruleDefinitions=[
  {id:'numeric',test:/\b(?:at|to|by|from)\s+(?:about\s+|approximately\s+|around\s+)?[£$€]?\d+(?:[.,]\d+)*(?:\s*(?:%|percentage points?|million|thousand|units?|tonnes?|people|visitors|students|dollars|pounds))\b|\b(?:at|to|by|from)\s+\d+(?:\.\d+)?%/i,category:/介词|preposition|百分(?:比|点)|percentage points?|数值|时态/i,structure:'at + 数值；to + 终值；by + 变化幅度；from X to Y + 起止数值',condition:'绝对百分比差用百分点；相对变化须以初值为分母。时态按时间信息判断。',wrong:'The figure rose from 10% to 20% (= 10% relative growth).',right:'The figure rose by 10 percentage points (a 100% relative increase).'}
 ];
 export function grammarRule(k){
- if(k.kind!=='语法规则')return null;
+ if(!['语法规则','语法示例','数值表达规则'].includes(k.kind))return null;
  const t=k.title+' '+k.text;return ruleDefinitions.find(r=>r.id==='contrast'?/while|whereas/i.test(t):r.id==='participle'?/分词|reaching/i.test(t):r.id==='relative'?/定语|which/i.test(t):/数值|at X;|介词/i.test(t))||null;
+}
+// Classify legacy examples at read time, preserving original ID and raw category.
+export function knowledgeKind(k){
+ if(k.kind!=='语法规则')return k.kind;
+ const t=String(k.text||'').trim();
+ if(/^at X;\s*to X;\s*by X;/i.test(t))return '数值表达规则';
+ if(/^A (?:rose|,)/i.test(t)||/^A,\s*which/i.test(t))return '语法示例';
+ return k.kind;
 }
 function templatePattern(txt){
  const chunks=String(txt||'').split(/(\[[^\]]+\]|\b[A-Z]\b|£X)/g);
@@ -93,7 +101,7 @@ export function localMatches(s,e){
   }
   for(const {k,rule,match} of direct){
    const a={start:sentence.start+match.index,end:sentence.start+match.index+match[0].length,quote:match[0]};
-   add(k,v,a,rule?'grammar_check':'text_match',rule?'检测到相关结构；请检查规则和图表条件。':'文字或句型吻合；不代表数据或语法已验证。',{sentence:sentence.quote});
+   add(k,v,a,rule?(rule.id==='numeric'?'data_check':'grammar_check'):'text_match',rule?'检测到相关结构；请检查规则和图表条件。':'文字或句型吻合；不代表数据或语法已验证。',{sentence:sentence.quote});
   }
   if(!v.localId)for(const {k,fn} of suggestions.filter(x=>!direct.some(d=>arr(d.k.functions).includes(x.fn))).slice(0,2))add(k,v,sentence,'opportunity','检测到「'+fn+'」写作意图；可参考模板，须先核对适用条件。',{sentence:sentence.quote});
  }

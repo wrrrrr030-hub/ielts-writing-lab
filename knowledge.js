@@ -1,3 +1,4 @@
+import {knowledgeKind} from './matching.js?v=1.4.0-library4';
 // Pure helpers for additive workspace fields. Existing IDs and originals are never changed.
 export const FORMS=['line','bar','pie','table','mixed','process','map','diagram'];
 export const LOGICS=['dynamic','static','mixed','process','spatial'];
@@ -46,9 +47,9 @@ export function filterKnowledge(s,{query='',form='all',logic='all',part='all',ki
  (form==='all'||!k.forms.length||k.forms.includes(form))&&
  (logic==='all'||!k.logic.length||k.logic.includes(logic))&&
  (part==='all'||!k.parts.length||k.parts.includes(part))&&
- (kind==='all'||k.kind===kind)&&(priority==='all'||k.priority===priority)&&(func==='all'||(k.functions||[]).includes(func))&&
+ (kind==='all'||knowledgeKind(k)===kind)&&(priority==='all'||k.priority===priority)&&(func==='all'||(k.functions||[]).includes(func))&&
  (saved==='all'||(saved==='yes')===savedIds.has(k.id))&&
- terms.every(t=>[k.title,k.text,k.meaning,k.condition,k.kind,k.priority,...(k.functions||[]),...(k.examples||[]),...k.keywords,...k.sources.map(x=>x.title+' '+x.file)].join(' ').toLowerCase().includes(t)));
+ terms.every(t=>[k.title,k.text,k.meaning,k.condition,k.kind,knowledgeKind(k),k.priority,...(k.functions||[]),...(k.examples||[]),...k.keywords,...k.sources.map(x=>x.title+' '+x.file)].join(' ').toLowerCase().includes(t)));
 }
 export function linkPDFSources(s){
  const byName=new Map();
