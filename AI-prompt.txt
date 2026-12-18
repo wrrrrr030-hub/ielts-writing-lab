@@ -11,3 +11,5 @@
 9. 日期：essay.written_at 必须为 YYYY-MM-DD；优先采用用户明确的作答日期；未提供时使用批改当日本地日期，不得将图表年份当作写作日期。标题使用“中文｜English”。essay.practice_type 可为 independent 或 rewrite；不要把 AI 优化视为独立重写。图表形式可含 diagram（示意图），混合题明确标记 mixed。
 10. 如果同时提供 Writing Lab 导出的 corpus-context.json，针对原文结合题图和实际数据选择适用的知识。顶层可选 corpus_matches 数组，每项包含 knowledge_id（必须直接使用语料包真实 ID）、quote（原文完全精确的片段）、occurrence（该片段在整篇原文中第几次出现，从1开始）、replacement（对应改写，不改变真实图表数据）、reason（中文适用理由）、status（correct_use / improvement / error / omission）。不虚构知识来源或替用户确认掌握；没有适用语料就输出 []；未提供语料包时省略该字段。不同改写建议不可直接相互覆盖，完整保留原文与 6.5/7.0 两个独立优化版本。继续使用 schema_version "1.2" 以兼容旧记录。
 11. 仅输出实际可下载的 JSON 文件，按 Schema 自检；保留原文拼写、标点及段落。若附件字节无法打包，不要生成假图片数据。
+
+资料库联动：如提供网站导出的 corpus-context.json，corpus_matches 的 knowledge_id 必须复制实际知识的本地 id，不得编造。quote 必须逐字引用原稿并给出准确 occurrence（从1计）；语法问题使用 GRA 并提供 source/destination 的原文与优化稿精确锚点。不需要为了匹配强行替换正确表达。没有语料包时不虚构匹配，网站仍可本地匹配历史原稿及两档范文。
