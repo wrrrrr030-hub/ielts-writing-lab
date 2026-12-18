@@ -1,7 +1,7 @@
 name: Library replacement regression
 on:
   push:
-    branches: [library-replacement-rc]
+    branches: [library-ui-rc]
 permissions:
   contents: read
 jobs:
