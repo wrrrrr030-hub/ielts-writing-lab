@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import {stageLibraryFiles,applyLibraryImport,normalizeWorkspace,mergeBackup,compose} from './knowledge.js';
-import {sentenceAnchors,rankKnowledge,intents,logEvent,linkKnowledge,mastery,makeRequest,validateResponse,relatedKnowledge} from './learning.js';
+import {sentenceAnchors,rankKnowledge,intents,logEvent,linkKnowledge,mastery,makeRequest,validateResponse,relatedKnowledge,dataOpportunities} from './learning.js';
 import {zip,unzip} from './core.js';
 import {parsePageLines} from './pdf-parser.js';
 let parsed=parsePageLines(['目录 / Contents','The figure declined from X to Y.','中文：逐渐下降','返回目录'],3,'sample.pdf');assert.equal(parsed.length,1);assert.equal(parsed[0].page,3);assert.equal(parsed[0].include,false);assert.equal(parsed[0].meaning,'逐渐下降');
@@ -27,6 +27,7 @@ let s=c.state,anchor=sentenceAnchors(e)[0];assert.equal(review.original.text.sli
 assert(intents('The number increased from 100 to 200.').includes('倍数'));
 let ranked=rankKnowledge(s,e,anchor);assert(ranked.length);assert(!ranked.some(k=>k.knowledge.text.includes('rose from')));assert(relatedKnowledge(s,s.knowledge[0]).length);
 const k=ranked[0].knowledge,l=linkKnowledge(s,k.id,uid);l.saved=true;logEvent(s,k.id,'save');assert.equal(mastery(s,k.id),'已认识');logEvent(s,k.id,'adopt',{essayId:e.id});assert.equal(mastery(s,k.id),'辅助运用');logEvent(s,k.id,'independent',{essayId:e.id});assert.equal(mastery(s,k.id),'独立运用');s.essays[0].trash=true;assert.equal(mastery(s,k.id),'已认识');s.essays[0].trash=false;
+let verified={...e,verified:true,data:[{item:'Cars',period:'2010',unit:'vehicles',value:100},{item:'Cars',period:'2020',unit:'vehicles',value:200},{item:'Trains',period:'2020',unit:'vehicles',value:10}]};assert(dataOpportunities(verified).some(x=>x.type==='倍数'));assert(dataOpportunities(verified).some(x=>x.type==='极值'));assert.equal(dataOpportunities({...verified,verified:false}).length,0);
 const req=makeRequest(s,e);s.aiRequests.push(req);const response={schemaVersion:req.schemaVersion,requestId:req.requestId,essayId:e.id,versionId:'original',matches:[{knowledgeId:k.id,anchor,category:'improvement',reason:'test',suggestedText:anchor.quote,conditions:'test'}]};
 assert.equal(validateResponse(s,e,req,response)[0].canAdopt,true);
 assert.equal(validateResponse(s,e,req,{...response,matches:[{...response.matches[0],suggestedText:'50%'}]})[0].canAdopt,false);

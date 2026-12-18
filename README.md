@@ -70,8 +70,8 @@ Local rules are not a semantic model. PDF files are stored locally as originals.
 | Requirement | Implementation | Evidence / outstanding |
 |---|---|---|
 | FR-01 knowledge & import | knowledge.js, learning.js, app.js, corpus schema | test-learning.mjs; local PDF text candidate extraction; OCR and full bulk metadata editing pending |
-| FR-02 workbench | rankKnowledge, sentenceAnchors, knowledgeWorkbench | local functional ranking, exact/word/function/paragraph heuristics; fully semantic and full-essay/omission accuracy not certified |
-| FR-03/04 linkage | linkKnowledge, knowledgeDialog, learningEvents | shared IDs, source and essay links; spelling-to-knowledge correction linkage incomplete |
+| FR-02 workbench | rankKnowledge, sentenceAnchors, knowledgeWorkbench | local functional ranking, exact/word/function/paragraph heuristics; heuristic full-essay templates and verified numeric extrema/doubling opportunities; semantic and omission accuracy not certified |
+| FR-03/04 linkage | linkKnowledge, knowledgeDialog, learningEvents | shared IDs, source and essay links; exact spelling-to-knowledge candidate links; broader error classification pending |
 | FR-05/06 learning | knowledgeRecall, mastery, statsView | assisted vs independent event tests; full personalized scheduling/coverage metric pending |
 | AI request/response | makeRequest, validateResponse, match-schema.json | unknown ID, stale anchors, number changes, repeated response rejected; no automatic outbound traffic |
 | Migration & backup | normalizeWorkspace, mergeBackup, existing ZIP path | synthetic old record and PDF bytes test; real IndexedDB/browser regression required |

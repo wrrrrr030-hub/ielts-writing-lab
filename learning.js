@@ -61,3 +61,17 @@ export function validateResponse(s,e,req,r){
  return {knowledgeId:k.id,anchor:a,category:m.category,reason:m.reason,suggestedText:m.suggestedText,conditions:String(m.conditions??''),factCheck:nums(a.quote)===nums(m.suggestedText)?'数字一致，仍需核对语义和单位':'数字变化，禁止直接采纳',canAdopt:nums(a.quote)===nums(m.suggestedText)&&m.category!=='omission'&&m.category!=='correct_use'&&!!m.suggestedText.trim()}
  })
 }
+// Verified-data opportunity discovery. Never assert that a feature is absent;
+// a qualitative paraphrase may already cover it. Only comparable same-unit rows.
+export function dataOpportunities(e){
+ if(!e.verified||!Array.isArray(e.data))return [];
+ let groups=new Map(),out=[],text=norm(e.review.original.text);
+ for(let d of e.data){if(typeof d.item!=='string'||!d.item.trim()||!Number.isFinite(d.value)||!d.unit||d.status==='uncertain')continue;let key=String(d.period??'')+'|'+d.unit,rows=groups.get(key)||[];rows.push(d);groups.set(key,rows)}
+ for(let rows of groups.values()){
+  if(rows.length<2)continue;let sorted=[...rows].sort((a,b)=>b.value-a.value),highest=sorted[0],lowest=sorted.at(-1);if(highest.value===lowest.value||sorted[1].value===highest.value||sorted.at(-2).value===lowest.value)continue;
+  if(!text.includes(norm(highest.item))||!text.includes(norm(lowest.item)))out.push({type:'极值',label:'核对同一时期的最大/最小比较',detail:[highest,lowest].map(d=>d.item+' '+d.value+' '+d.unit+(d.period?' ('+d.period+')':'')).join(' / ')})
+ }
+ let series=new Map();for(let d of e.data){if(typeof d.item!=='string'||!Number.isFinite(d.value)||!d.unit||d.status==='uncertain'||!/^\d{4}$/.test(String(d.period)))continue;let key=d.item+'|'+d.unit,a=series.get(key)||[];a.push(d);series.set(key,a)}
+ for(let rows of series.values()){let sorted=[...rows].sort((a,b)=>Number(a.period)-Number(b.period)),a=sorted[0],b=sorted.at(-1);if(sorted.length<2||a.period===b.period)continue;if(a.value>0&&b.value===2*a.value&&!/\b(doubl\w*|twice|twofold)\b/i.test(e.review.original.text))out.push({type:'倍数',label:'核对是否适合用倍数概括',detail:a.item+' '+a.value+' → '+b.value+' '+a.unit+' ('+a.period+'–'+b.period+')，终值恰为初值两倍。'})}
+ return out.slice(0,6)
+}
