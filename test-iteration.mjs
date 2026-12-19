@@ -58,6 +58,7 @@ try{
  e=await getRecord();assert.equal(e.plans[0].text,first.text);assert.equal(e.originalPlanRef.planId,first.id);assert.ok(e.plans[0].assets[0].removedAt);
  assert.equal(e.versions.at(-1).text,text);assert.equal(e.versions.at(-1).planRef.planId,second.id);
  await firstRow.getByRole('button',{name:'基于此构思继续修改'}).click();await p.waitForFunction(()=>document.querySelector('#plan').value==='First plan: rising trend');assert.equal(await p.locator('.personal-plan > .plan-images img').count(),0);
+ if(!await history.evaluate(x=>x.open))await history.locator('summary').first().click();
  if(!await firstRow.evaluate(x=>x.open))await firstRow.locator('summary').first().click();
  await firstRow.locator('.version-more summary').click();const removedExport=p.waitForEvent('download');await firstRow.getByRole('button',{name:'导出 AI 诊断材料'}).click();const removedBytes=await readFile(await (await removedExport).path()),removedZip=await unzip(removedBytes.buffer.slice(removedBytes.byteOffset,removedBytes.byteOffset+removedBytes.byteLength));assert.ok(![...removedZip.keys()].some(k=>k.startsWith('plan-')));
   await p.setViewportSize({width:390,height:844});await p.evaluate(()=>window.scrollTo(0,0));await p.screenshot({path:'iteration-mobile.png'});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await p.setViewportSize({width:1440,height:900});await p.evaluate(()=>window.scrollTo(0,0));await p.screenshot({path:'iteration-plans.png'});
