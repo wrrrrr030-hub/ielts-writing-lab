@@ -26,7 +26,7 @@ const conflict=structuredClone(alternate);conflict.question.data[1].item='Confli
 const invalid=structuredClone(alternate);invalid.analysis.opening=42;invalid.essay.title=25;const errs=collectImportErrors(schema,normalizeReview(invalid).review);assert.ok(errs.some(x=>x.includes('analysis.opening'))&&errs.some(x=>x.includes('essay.title')));
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']}),context=await browser.newContext({viewport:{width:1440,height:900}}),p=await context.newPage(),pageErrors=[];p.on('pageerror',e=>pageErrors.push(e.message));
 const file=(name,obj)=>({name,mimeType:'application/json',buffer:Buffer.from(JSON.stringify(obj))});
-const db=()=>p.evaluate(()=>new Promise((resolve,reject)=>{const r=indexedDB.open('ielts-writing-lab-v12',1);r.onsuccess=()=>{const d=r.result,q=d.transaction('workspace').objectStore('workspace').get('state');q.onsuccess=()=>{d.close();resolve(q.result)};q.onerror=()=>reject(q.error)};r.onerror=()=>reject(r.error)}));
+const db=()=>p.evaluate(()=>new Promise((resolve,reject)=>{const r=indexedDB.open('ielts-writing-lab-v12',1);r.onsuccess=()=>{const d=r.result,q=d.transaction('workspace').objectStore('workspace').get('state');q.onsuccess=()=>{const state=q.result;for(const e of state.essays)for(const a of e.assets)a.blob={type:a.blob.type,size:a.blob.size};d.close();resolve(state)};q.onerror=()=>reject(q.error)};r.onerror=()=>reject(r.error)}));
 try{
  await p.goto('http://127.0.0.1:8812/');await p.locator('main h1').waitFor();
  await p.getByRole('button',{name:'＋ 导入作文',exact:true}).click();
@@ -34,7 +34,7 @@ try{
  for(const [index,d] of [alternate,{...alternate,question:{...alternate.question,data:alternate.question.data.map(x=>({...x,item:x.country}))}}].entries()){
   await p.locator('#files').setInputFiles(file('alternate-'+index+'.json',d));await p.getByRole('heading',{name:'导入预览'}).waitFor();assert.match(await p.locator('#preview').textContent(),/图片 1 张 · 4 项数据/);assert.equal(await p.locator('.import-thumbs img').count(),1);
   await p.getByRole('button',{name:'确认导入',exact:true}).click();await p.getByText('已保存作文档案',{exact:true}).waitFor();
-  const state=await db();assert.equal(state.essays.length,index+1);const e=state.essays.at(-1);assert.deepEqual(e.review.original,normalized.original);assert.deepEqual(e.review.question.data,normalized.question.data);assert.deepEqual(e.review.revisions,normalized.revisions);assert.equal(e.assets.length,1);assert.equal(e.assets[0].blob.type,'image/png');assert.equal(e.candidates.length,normalized.knowledge_points.length);
+  const state=await db();assert.equal(state.essays.length,index+1);const e=state.essays.at(-1);assert.deepEqual(e.review.original,normalized.original);assert.deepEqual(e.review.question.data,normalized.question.data);assert.deepEqual(e.review.revisions,normalized.revisions);assert.equal(e.assets.length,1);assert.equal(e.assets[0].blob.type,'image/png');assert.ok(e.assets[0].blob.size>0);assert.equal(e.candidates.length,normalized.knowledge_points.length);
   if(index===0){await p.getByRole('button',{name:'评分报告',exact:true}).click();await p.getByText('Synthetic limitation',{exact:false}).first().waitFor();await p.getByRole('button',{name:'审题思路',exact:true}).click();await p.getByRole('button',{name:'＋ 导入作文',exact:true}).click()}
  }
  await p.reload();await p.locator('main h1').waitFor();assert.equal((await db()).essays.length,2);assert.equal(pageErrors.length,0,pageErrors.join('\n'));
