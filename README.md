@@ -119,3 +119,9 @@ Use a fresh output directory. The package keeps the existing preview/v2 public r
 bundled PDF.js worker and license, adds a versioned asset URL for each release, and excludes
 repository metadata, private learning materials, scripts, workflow files, tests and dependencies.
 `release.json` identifies the Git commit, immutable asset version and file SHA-256 checksums.
+
+### V1.5.0 · Knowledge notebook UX (on Resource Library RC2)
+- Compact, mixed-source list with writing-purpose and mastery filters, across-page selection and explicit batch organization.
+- Existing annotation categories, anchors, knowledge references and source records remain unchanged. Optional `purpose` is saved on an annotation or collection link; old records remain unclassified until confirmed.
+- Local deterministic classification suggestions are conservative; duplicate flags compare normalized expressions without merging/deleting provenance. Mastery is self-reported and updates due dates; no external AI service.
+- Hide definitions/conditions for recall; reveal individually or switch back to normal reading. Review center can filter by writing purpose and accept a specific notebook item.

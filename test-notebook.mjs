@@ -1,0 +1,30 @@
+import {TEST_BASE} from './scripts/test-base.mjs';
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {randomUUID as uid} from 'node:crypto';
+import {suggestPurpose,duplicateKey,setMastery} from './notebook.js';
+assert.equal(suggestPurpose({category:'比较与排名'}),'comparison');
+assert.equal(suggestPurpose({quote:'a neutral item'}),null);
+assert.equal(duplicateKey(' Rose. '),duplicateKey('rose'));
+const record={quote:'original',color:'yellow'};setMastery(record,'稳定掌握','2026-12-19');assert.equal(record.due,'2027-01-18');assert.equal(record.quote,'original');
+const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
+const c=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true}),p=await c.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));
+const review=JSON.parse(await readFile('demo-review.json','utf8')),essayId=uid(),knowledgeId=uid(),linkId=uid(),noteId=uid(),versions=review.revisions.map(v=>({...v,localId:uid()}));
+const quote=review.original.text.slice(0,12);
+const n={id:noteId,essayId,versionLocal:'original',kind:'expression',title:'Original annotation',category:'趋势',rule:'Private test meaning',quote,start:0,end:12,color:'yellow',mastery:'已收藏'};
+const old={format:'writing-lab-workspace-1',essays:[{id:essayId,review,versions,assets:[],status:'pending',position:'compare',goals:[],data:review.question.data,candidates:[],decisions:{},trash:false}],notes:[n,...Array.from({length:25},(_,i)=>({...n,id:uid(),quote:'Unique sample '+i,rule:'Synthetic note '+i}))],resources:[],knowledge:[{id:knowledgeId,title:'Trend example',text:quote,kind:'核心词汇',meaning:'Library test meaning',condition:'Dynamic',forms:[],logic:[],parts:[],keywords:[],functions:['上升'],sources:[{title:'Synthetic source',page:1}]}],knowledgeLinks:[{id:linkId,knowledgeId,saved:true,mastery:'已收藏',memo:'Local note'}],settings:{font:17,intervals:[1,3,7]},last:null};
+const db=()=>p.evaluate(()=>new Promise((res,rej)=>{let r=indexedDB.open('ielts-writing-lab-v12',1);r.onsuccess=()=>{let d=r.result,q=d.transaction('workspace').objectStore('workspace').get('state');q.onsuccess=()=>{d.close();res(q.result)};q.onerror=()=>rej(q.error)};r.onerror=()=>rej(r.error)}));
+const seed=s=>p.evaluate(s=>new Promise((res,rej)=>{let r=indexedDB.open('ielts-writing-lab-v12',1);r.onsuccess=()=>{let d=r.result,t=d.transaction('workspace','readwrite');t.objectStore('workspace').put(s,'state');t.oncomplete=()=>{d.close();res()};t.onerror=()=>rej(t.error)}}),s);
+const btn=name=>p.getByRole('button',{name,exact:true});const nav=()=>p.locator('nav [data-page=notes]').click();
+try {
+ await p.goto(TEST_BASE);await p.locator('main h1').waitFor();await seed(old);await p.reload();await p.locator('main h1').waitFor();await nav();
+ assert.equal(await p.locator('.nb-row').count(),24);
+ await btn('重复待核对').click();assert.equal(await p.locator('.nb-row').count(),2);
+ await btn('遮挡释义').click();assert.equal(await p.locator('.nb-explanation').filter({hasText:'Private test meaning'}).count(),0);
+ await p.locator('.nb-row').filter({hasText:'Original annotation'}).count();await p.locator('.nb-row').first().getByRole('button',{name:'显示本条释义'}).click();assert.equal(await p.locator('.nb-explanation').filter({hasText:'Private test meaning'}).count(),1);
+ await btn('显示释义').click();await btn('重置筛选').click();await btn('管理笔记').click();await btn('全选筛选结果').click();await btn('批量整理').click();await p.locator('#nb-batch-form [name=purpose]').selectOption('suggest');await p.locator('#nb-batch-form [name=mastery]').selectOption('已理解');await btn('确认整理').click();await p.locator('dialog').waitFor({state:'hidden'});await p.waitForFunction(()=>document.querySelector('#save-status')?.textContent.includes('已保存'));let s=await db();assert(s.notes.every(x=>x.purpose==='trend'&&x.mastery==='已理解'));assert.equal(s.knowledgeLinks[0].purpose,'trend');assert.equal(s.notes[0].quote,n.quote);assert.equal(s.notes[0].start,n.start);assert.equal(s.notes[0].color,n.color);assert.equal(s.essays[0].review.original.text,review.original.text);
+ await p.reload();await p.locator('main h1').waitFor();await nav();await p.locator('#nb-purpose').selectOption('trend');await p.locator('#nb-mastery').selectOption('已理解');assert.equal(await p.locator('.nb-row').count(),24);await btn('资料库收藏').click();assert.equal(await p.locator('.nb-row').count(),1);await btn('加入今日回顾').click();await p.getByText('资料库主动回忆',{exact:true}).waitFor();await btn('查看答案').click();await btn('能回忆').click();await p.waitForFunction(()=>document.querySelector('#save-status')?.textContent.includes('已保存'));assert.equal((await db()).knowledgeLinks[0].mastery,'能回忆');
+ await nav();await btn('重置筛选').click();await btn('作文笔记').click();await btn('重复待核对').click();await p.locator('.nb-row').getByRole('button',{name:'查看来源 ↗'}).click();await p.locator('.essaytext[data-version=original]').waitFor();await btn('返回知识笔记本').click();await p.locator('.nb-row').waitFor();assert.equal(await p.locator('#nb-purpose').inputValue(),'all');await p.screenshot({path:'notebook-150.png'});
+ assert.deepEqual(errors,[]);console.log('PASS notebook: legacy data, mixed-source duplicate flag, hidden/revealed meaning, 27-record cross-page batch, classification, mastery/due, review rating, source return and reload.');
+}finally{await browser.close()}

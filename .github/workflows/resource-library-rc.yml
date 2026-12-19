@@ -4,7 +4,7 @@ on:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
   push:
-    branches: [main]
+    branches: [main, notebook-150-rc]
   workflow_dispatch:
     inputs:
       publish:
@@ -86,7 +86,7 @@ jobs:
           if [[ "$SUITE" = library ]]; then
             tests=(test-pages-smoke.mjs test-resource-browser.mjs test-resource-v2-browser.mjs test-library-replacement.mjs)
           else
-            tests=(test-browser.mjs test-import-compat.mjs test-iteration.mjs test-archive-preview.mjs)
+            tests=(test-browser.mjs test-import-compat.mjs test-iteration.mjs test-archive-preview.mjs test-notebook.mjs)
           fi
           mkdir -p ci-logs
           rc=0

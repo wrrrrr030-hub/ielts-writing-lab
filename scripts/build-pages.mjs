@@ -9,7 +9,7 @@ const sha=process.env.RELEASE_SHA||'local';
 assert(/^(local|[0-9a-f]{40})$/.test(sha),'RELEASE_SHA must be a Git commit SHA');
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const assets=[
- 'index.html','style.css','app.js','core.js','backup-parts.js','import-compat.js','iteration.js','knowledge.js','library-history.js','library-ui.js','matching.js','pdf-parser.js','resource-library.js','spelling.js',
+ 'index.html','style.css','app.js','notebook.js','core.js','backup-parts.js','import-compat.js','iteration.js','knowledge.js','library-history.js','library-ui.js','matching.js','pdf-parser.js','resource-library.js','spelling.js',
  'AI-prompt.txt','corpus-prompt.txt','corpus-prompt-v2.txt','iteration-prompt.txt','schema.json','corpus-schema.json','corpus-schema-v2.json','iteration-schema.json','taxonomy-v2.json','demo-review.json','demo-import.zip',
  // Keep previously published preview URL and its demo assets; do not deploy its tests or workflows.
  ...['index.html','style.css','app.js','core.js','knowledge.js','learning.js','pdf-parser.js','spelling.js','AI-prompt.txt','corpus-prompt.txt','corpus-schema.json','schema.json','match-schema.json','demo-review.json','demo-import.zip','vendor/pdfjs/pdf.min.mjs','vendor/pdfjs/pdf.worker.min.mjs','vendor/pdfjs/LICENSE'].map(f=>'preview/v2/'+f)
