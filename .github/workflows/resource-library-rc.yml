@@ -86,7 +86,7 @@ jobs:
           if [[ "$SUITE" = library ]]; then
             tests=(test-pages-smoke.mjs test-resource-browser.mjs test-resource-v2-browser.mjs test-library-replacement.mjs)
           else
-            tests=(test-browser.mjs test-import-compat.mjs test-iteration.mjs)
+            tests=(test-browser.mjs test-import-compat.mjs test-iteration.mjs test-archive-preview.mjs)
           fi
           mkdir -p ci-logs
           rc=0
