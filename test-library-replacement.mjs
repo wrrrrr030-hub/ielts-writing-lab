@@ -110,7 +110,7 @@ assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=window.inne
 await p.screenshot({path:'architecture-mobile.png',fullPage:false});
 await p.setViewportSize({width:1440,height:900});
 await p.getByRole('button',{name:'知识笔记本',exact:true}).first().click();
-await p.getByRole('button',{name:'作文笔记',exact:true}).click();
+await p.getByRole('button',{name:'筛选',exact:true}).click();await p.getByRole('button',{name:'作文笔记',exact:true}).click();
 await p.getByText('Keep this exact note',{exact:true}).waitFor();await p.locator('#search').fill('Synthetic note');await p.locator('#search').press('Enter');await p.getByRole('button',{name:'查看来源 ↗'}).click();await p.getByRole('button',{name:'返回知识笔记本',exact:true}).click();assert.equal(await p.locator('#search').inputValue(),'Synthetic note');await p.locator('#search').fill('');await p.locator('#search').press('Enter');
 await p.getByRole('button',{name:'资料库收藏',exact:true}).click();
 await p.getByText('Keep old saved memo',{exact:true}).waitFor();
