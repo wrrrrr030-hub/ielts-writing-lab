@@ -409,3 +409,5 @@ button,input,select,textarea,.button{border-radius:var(--control-radius)}
 #manual-link-results{max-height:48vh;overflow:auto}
 .iteration-preview{margin:12px 0;background:#edf4ee;border-radius:8px;padding:14px;overflow-wrap:anywhere}
 @media(max-width:700px){.iteration-head{display:block}.iteration-head #plan-save-status{display:block;margin-top:6px}.plan-fields,.plan-compare-grid{grid-template-columns:1fr}.diagnostic-line{grid-template-columns:1fr;gap:4px}.version-meta{gap:4px}.reading-tools{flex-wrap:wrap}.plan-record summary small{display:block;margin:4px 0}.plan-record .toolbar button{white-space:normal}.iteration-work-select{max-width:100%}}
+#selection-menu{max-width:calc(100vw - 16px);flex-wrap:wrap;box-sizing:border-box}
+.version-meta .textbtn{white-space:normal}
