@@ -50,19 +50,22 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "推荐 line/bar/pie/table/mixed/process/map/diagram/other；未知或通用 []。"
           },
           "logic": {
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "推荐 dynamic/static/mixed/process/spatial；未知或通用 []。"
           },
           "parts": {
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "推荐 intro/overview/body1/body2/other；未知或通用 []。"
           },
           "keywords": {
             "type": "array",
@@ -88,7 +91,8 @@
             "type": "array",
             "items": {
               "type": "string"
-            }
+            },
+            "description": "具体写作功能标签，可多选；网站自动归为七类，保留原始标签。"
           },
           "examples": {
             "type": "array",

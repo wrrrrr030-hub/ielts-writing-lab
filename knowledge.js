@@ -19,7 +19,7 @@ export function buildKnowledgeIndex(s){
 }
 export function candidates(s,e){
  const q=e.review.question,body=e.review.original.text.toLowerCase(),idx=buildKnowledgeIndex(s);
- const compatible=(map,values)=>new Set(['*',...(values||[])].flatMap(v=>[...(map.get(v)||[])]));
+ const compatible=(map,values)=>!values?.length?new Set(idx.records.map(k=>k.id)):new Set(['*',...values].flatMap(v=>[...(map.get(v)||[])]));
  const form=compatible(idx.byForm,q.forms),logic=compatible(idx.byLogic,q.logic);
  return idx.records.filter(k=>form.has(k.id)&&logic.has(k.id)).map(k=>({k,rank:(k.keywords||[]).filter(t=>t&&body.includes(t.toLowerCase())).length*4+(k.priority==='必背'?1:0)})).sort((a,b)=>b.rank-a.rank).map(x=>x.k);
 }

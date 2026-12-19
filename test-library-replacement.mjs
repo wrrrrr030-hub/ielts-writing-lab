@@ -182,6 +182,39 @@ await p.getByRole('button',{name:'← 写作档案',exact:true}).click();
 assert.equal(await p.locator('.essay-row').count(),2);
 console.log('PASS V1.4.3.1: stats return, filtered-origin return, clear and empty-state reset, global and essay archive navigation.');
 
+// The public protocol can be used from the import screen, with full context and no private file bytes.
+await p.getByRole('button',{name:'＋ 导入作文',exact:true}).click();
+const exportReady=p.waitForEvent('download');await p.getByRole('button',{name:'导出当前语料包'}).click();
+const exported=JSON.parse(await readFile(await (await exportReady).path(),'utf8'));
+const exportedEntry=exported.items.find(x=>x.id===matchId);
+assert.ok(exportedEntry);for(const field of ['id','title','kind','forms','logic','parts','priority','functions','function_groups','sources','condition'])assert.ok(Object.hasOwn(exportedEntry,field),field);
+assert.ok(exported.items.every(k=>!k.deleted&&!k.sources.some(src=>Object.hasOwn(src,'resourceId'))));
+const updated=structuredClone(review);updated.analysis.opening=['改写题目'];updated.analysis.overview_options=['总体下降'];updated.analysis.body1_options=['方案一：比较起止年份'];updated.analysis.body2_options=['方案一：对照其他项目'];updated.corpus_matches=[
+ {knowledge_id:matchId,quote:'decreased',occurrence:1,replacement:'',reason:'LEGACY_ORIGINAL',status:'correct_use'},
+ {knowledge_id:matchId,version_id:updated.revisions[0].id,quote:'fell sharply',occurrence:1,replacement:'',reason:'EXTERNAL_65',status:'correct_use'},
+ {knowledge_id:matchId,version_id:updated.revisions[1].id,quote:'fell by',occurrence:1,replacement:'',reason:'EXTERNAL_70',status:'correct_use'},
+ {knowledge_id:'unknown-id',version_id:updated.original.id,quote:'sports',occurrence:1,replacement:'',reason:'UNKNOWN_ID',status:'correct_use'},
+ {knowledge_id:matchId,version_id:'missing-version',quote:'sports',occurrence:1,replacement:'',reason:'UNKNOWN_VERSION',status:'correct_use'},
+ {knowledge_id:matchId,version_id:updated.revisions[1].id,quote:'NONEXISTENT_TEXT',occurrence:1,replacement:'',reason:'BAD_QUOTE',status:'improvement'}
+];
+const invalid=structuredClone(updated);invalid.analysis.opening=42;
+await p.locator('#files').setInputFiles({name:'invalid-review.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(invalid))});
+await p.getByText(/读取失败.*analysis.opening/).waitFor();
+await p.locator('#files').setInputFiles({name:'new-review.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(updated))});
+await p.getByText('导入预览',{exact:true}).waitFor();await p.getByText(/资料关联版本不存在/).waitFor();await p.getByText(/资料库 ID 尚未核实/).waitFor();await p.getByText(/资料关联引用无法定位/).waitFor();
+await p.locator('#merge').selectOption(id);await p.getByRole('button',{name:'确认导入'}).click();
+await p.getByText('已保存作文档案',{exact:true}).waitFor();
+const post=await db();assert.deepEqual(post.notes,old.notes);assert.equal(post.essays.length,2);assert.equal(post.essays.find(e=>e.id===id).review.original.text,review.original.text);assert.equal(post.essays.find(e=>e.id===id).imports.at(-1).corpus_matches.length,6);
+await p.locator('.corpus-panel').getByText('EXTERNAL_65',{exact:true}).waitFor();const external65=p.locator('.corpus-panel .change').filter({hasText:'EXTERNAL_65'});assert.equal(await external65.getByRole('button',{name:'确认独立正确运用'}).count(),0);assert.equal(await external65.getByRole('button',{name:'采纳改写'}).count(),0);
+await p.getByRole('button',{name:'知识关联',exact:true}).click();await p.locator('.knowledge-study').waitFor();
+await p.getByRole('button',{name:'Band 6.5',exact:true}).click();await p.getByRole('heading',{name:'目标 Band 6.5',exact:true}).waitFor();
+await p.locator('.work-match').filter({hasText:'fell sharply'}).filter({hasText:'外部 AI 匹配'}).click();
+await p.locator('.work-context').getByText('EXTERNAL_65',{exact:true}).waitFor();
+await p.getByRole('button',{name:'Band 7.0',exact:true}).click();await p.getByRole('heading',{name:'目标 Band 7.0',exact:true}).waitFor();await p.locator('.work-match').filter({hasText:'fell by'}).filter({hasText:'外部 AI 匹配'}).click();await p.locator('.work-context').getByText('EXTERNAL_70',{exact:true}).waitFor();
+assert.equal(await p.locator('.work-match').filter({hasText:'NONEXISTENT_TEXT'}).count(),0);
+console.log('PASS V1.4.4: full context export, strict new JSON validation, legacy original and exact external 6.5/7.0 evidence, invalid version/ID/quote warnings, non-independent target evidence, merge preservation.');
+
+
 console.log('PASS V1.4.1: two corresponding panels, 6.5/7 switch, status and view persistence, notebook tabs, recall draft, statistics and responsive layout.');
 assert.equal(errors.length,0);
 console.log('PASS Chromium: three versions, linked knowledge and reverse navigation, hide/show, external ID alias, cross-page select.');
