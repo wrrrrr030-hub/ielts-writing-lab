@@ -9,6 +9,7 @@ const review=JSON.parse(await readFile('demo-review.json','utf8')),id=randomUUID
 const oldKnowledge={id:oldId,kind:'功能句式',title:'OLD LIBRARY',text:'Old expression.',meaning:'old',condition:'old',forms:[],logic:[],parts:[],keywords:[],sources:[{resourceId,title:'old.pdf',file:'old.pdf',page:1}]};
 const old={format:'writing-lab-workspace-1',essays:[{id,review,versions:review.revisions.map(v=>({...v,localId:randomUUID()})),assets:[],status:'pending',position:'compare',goals:[],data:review.question.data,candidates:[],decisions:{},personalPlan:'',trash:false}],notes:[{id:noteId,essayId:id,versionLocal:'original',kind:'expression',title:'Synthetic note',category:'LR',rule:'Keep this exact note',condition:'Synthetic',quote:review.original.text.slice(0,12),start:0,end:12,color:'yellow',mastery:'已收藏',due:'2026-01-01'}],resources:[{id:resourceId,name:'old.pdf',hash:'old'}],knowledge:[oldKnowledge,...Array.from({length:406},(_,i)=>({...oldKnowledge,id:randomUUID(),title:'Old '+i,text:'Old expression '+i}))],knowledgeLinks:[{id:randomUUID(),knowledgeId:oldId,saved:true,memo:'Keep old saved memo',mastery:'已收藏',due:'2026-01-01'}],settings:{font:17,intervals:[1,3,7]},last:null};
 const db=()=>p.evaluate(()=>new Promise((resolve,reject)=>{const r=indexedDB.open('ielts-writing-lab-v12',1);r.onsuccess=()=>{const d=r.result,q=d.transaction('workspace').objectStore('workspace').get('state');q.onsuccess=()=>{d.close();resolve(q.result)};q.onerror=()=>reject(q.error)};r.onerror=()=>reject(r.error)}));
+async function openDisplay(){if(!await p.locator('.display-menu').evaluate(e=>e.open))await p.locator('.display-menu summary').click()}
 try{
 await p.goto('http://127.0.0.1:8812/');await p.locator('main h1').waitFor();
 await p.evaluate(s=>new Promise((resolve,reject)=>{let r=indexedDB.open('ielts-writing-lab-v12',1);r.onsuccess=()=>{let d=r.result,tx=d.transaction('workspace','readwrite');tx.objectStore('workspace').put(s,'state');tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>reject(tx.error)};r.onerror=()=>reject(r.error)}),old);
@@ -71,8 +72,11 @@ for(const m of local){let v=[snap.essays[0].review.original,...snap.essays[0].ve
 await p.evaluate(({matchEntry,grammarEntry,matches})=>new Promise((resolve,reject)=>{let r=indexedDB.open('ielts-writing-lab-v12',1);r.onsuccess=()=>{let d=r.result,tx=d.transaction('workspace','readwrite'),store=tx.objectStore('workspace'),q=store.get('state');q.onsuccess=()=>{let current=q.result;current.knowledge.push(matchEntry,grammarEntry);current.essays[0].review.corpus_matches=matches;store.put(current,'state')};tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>reject(tx.error)}}),{matchEntry,grammarEntry,matches:snap.essays[0].review.corpus_matches});
 await p.reload();await p.locator('main h1').waitFor();await p.getByRole('button',{name:'写作档案'}).click();await p.getByText(review.essay.title,{exact:true}).first().click();
 await p.locator('.knowledge-workbench').first().waitFor();assert.equal(await p.locator('.knowledge-version-group').count(),2);assert.equal(await p.locator('.textpane > .pane-knowledge').count(),2);for(const d of await p.locator('.more-evidence').all())await d.locator('summary').click();await p.locator('.knowledge-evidence:visible').filter({hasText:'Trend vocabulary'}).first().getByRole('button',{name:'查看知识'}).click();await p.locator('dialog').getByText('Synthetic source',{exact:false}).first().waitFor();await p.locator('dialog').getByRole('button',{name:'定位作文原句'}).first().click();await p.locator('.essaytext .focus-change').first().waitFor();
-await p.getByRole('button',{name:'隐藏知识关联'}).click();await p.locator('.knowledge-workbench').first().waitFor({state:'detached'});assert.equal(await p.locator('.knowledge-workbench').count(),0);await p.getByRole('button',{name:'显示知识关联'}).click();
+await openDisplay();await p.getByRole('button',{name:'隐藏知识关联'}).click();await p.locator('.knowledge-workbench').first().waitFor({state:'detached'});assert.equal(await p.locator('.knowledge-workbench').count(),0);await p.getByRole('button',{name:'显示知识关联'}).click();
 await p.getByRole('button',{name:'学习资料库'}).click();await p.getByRole('button',{name:'清除筛选'}).click();await p.locator('#lib-search').fill('Trend vocabulary');await p.locator('#lib-search').press('Enter');await p.locator('#library-detail').getByRole('button',{name:'定位作文原句'}).first().click();await p.locator('.essaytext .focus-change').first().waitFor();
+await p.getByRole('button',{name:'返回资料库',exact:true}).click();assert.equal(await p.locator('#lib-search').inputValue(),'Trend vocabulary');await p.locator('#library-detail').getByRole('button',{name:'定位作文原句'}).first().click();
+await p.locator('.actions-menu summary').click();assert.ok(await p.locator('.actions-menu > div').evaluate(e=>e.clientWidth>=200&&[...e.querySelectorAll('button')].every(b=>b.scrollWidth<=b.clientWidth+1)));
+await p.screenshot({path:'design-menu.png'});await p.keyboard.press('Escape');assert.equal(await p.locator('.actions-menu').evaluate(e=>e.open),false);
 // New architecture assertions: pane ownership, third version, independent status, persistent view settings.
 await p.getByRole('button',{name:'原文 → 6.5',exact:true}).click();
 assert.equal(await p.locator('.textpane > .pane-knowledge').count(),2);
@@ -81,11 +85,11 @@ await p.getByRole('button',{name:'6.5 → 7.0',exact:true}).click();await p.loca
 assert.equal(await p.locator('.textpane > .pane-knowledge').count(),2);
 await p.getByRole('button',{name:'标记已复盘',exact:true}).click();
 await p.locator('.detail-status').getByText('已复盘',{exact:true}).waitFor();
-await p.getByRole('button',{name:'隐藏知识关联'}).click();
+await openDisplay();await p.getByRole('button',{name:'隐藏知识关联'}).click();
 await p.getByRole('button',{name:'← 写作档案'}).click();
 await p.locator('#archive-state').selectOption('done');
 await p.locator('.essay-row').first().getByRole('button',{name:'打开'}).click();
-await p.getByRole('button',{name:'显示知识关联'}).waitFor();
+await openDisplay();await p.getByRole('button',{name:'显示知识关联'}).waitFor();
 await p.getByRole('button',{name:'显示知识关联'}).click();
 await p.getByRole('button',{name:'原文 → 7.0',exact:true}).click();await p.locator('.textpane').first().getByRole('heading',{name:'我的原文',exact:true}).waitFor();
 await p.evaluate(()=>window.scrollTo(0,0));await p.screenshot({path:'architecture-desktop.png',fullPage:false});await p.locator('.pane-knowledge').first().scrollIntoViewIfNeeded();await p.screenshot({path:'architecture-knowledge.png',fullPage:false});
@@ -95,7 +99,7 @@ await p.screenshot({path:'architecture-mobile.png',fullPage:false});
 await p.setViewportSize({width:1440,height:900});
 await p.getByRole('button',{name:'知识笔记本',exact:true}).first().click();
 await p.getByRole('button',{name:'作文笔记',exact:true}).click();
-await p.getByText('Keep this exact note',{exact:true}).waitFor();
+await p.getByText('Keep this exact note',{exact:true}).waitFor();await p.locator('#search').fill('Synthetic note');await p.locator('#search').press('Enter');await p.getByRole('button',{name:'查看来源 ↗'}).click();await p.getByRole('button',{name:'返回知识笔记本',exact:true}).click();assert.equal(await p.locator('#search').inputValue(),'Synthetic note');await p.locator('#search').fill('');await p.locator('#search').press('Enter');
 await p.getByRole('button',{name:'资料库收藏',exact:true}).click();
 await p.getByText('Keep old saved memo',{exact:true}).waitFor();
 await p.getByRole('button',{name:'回顾中心',exact:true}).first().click();
@@ -106,6 +110,9 @@ assert.equal(await p.locator('#recall-draft').inputValue(),'My recall attempt');
 await p.getByRole('button',{name:'学习统计',exact:true}).click();
 await p.locator('.stat-bars').first().waitFor();
 await p.getByText('成绩已隐藏，可按需要查看。').waitFor();
+let shells=[];for(const route of ['home','archive','library','notes','spelling','review','stats']){await p.locator('nav [data-page="'+route+'"]').click();await p.locator('main h1').waitFor();shells.push(await p.evaluate(()=>{let h=document.querySelector('main h1'),n=document.querySelector('nav'),b=h.getBoundingClientRect();return [b.x,b.y,getComputedStyle(h).fontSize,n.getBoundingClientRect().x,[...n.children].every(e=>e.getBoundingClientRect().y===n.children[0].getBoundingClientRect().y),document.documentElement.scrollWidth<=innerWidth+1]}));await p.screenshot({path:'design-'+route+'.png'});}
+for(const x of shells){assert.deepEqual(x,shells[0]);assert.equal(x[4],true);assert.equal(x[5],true)}
+console.log('PASS V1.4.2: uniform seven-page shell, horizontal navigation, menus and reversible source navigation.');
 await p.evaluate(()=>window.scrollTo(0,0));await p.screenshot({path:'architecture-stats.png',fullPage:false});
 let finalState=await db();assert.equal(finalState.essays[0].review.original.text,old.essays[0].review.original.text);
 assert.deepEqual(finalState.notes,old.notes);
@@ -129,7 +136,7 @@ await p.locator('#manual [name=v7]').fill('A second synthetic revision.');
 await p.getByRole('button',{name:'预览手动录入'}).click();
 await p.getByRole('button',{name:'确认导入'}).click();
 await p.locator('.detail-status').getByText('待复盘',{exact:true}).waitFor();
-await p.getByRole('button',{name:'隐藏知识关联'}).waitFor();
+await openDisplay();await p.getByRole('button',{name:'隐藏知识关联'}).waitFor();
 await p.getByRole('button',{name:'← 写作档案'}).click();
 await p.locator('#archive-state').selectOption('all');
 assert.equal(await p.locator('.essay-row').count(),2);
