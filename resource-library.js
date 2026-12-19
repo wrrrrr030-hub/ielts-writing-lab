@@ -76,3 +76,22 @@ export function parseCorpus2(x){
 }
 export function calculateData(a,b,mode){if(a===''||b===''||!Number.isFinite(Number(a))||!Number.isFinite(Number(b)))throw Error('请输入有效数值');a=Number(a);b=Number(b);if(mode==='percent'&&(a<0||b<0||a>100||b>100))throw Error('百分比须在0–100之间');const round=n=>Number(n.toFixed(6));return {difference:round(b-a),relative:a===0?null:round((b-a)/a*100),ratio:a===0?null:round(b/a),unit:mode==='percent'?'percentage points':'units'}}
 export function fillTemplate(k,values){const slots=k.slots||[];let text=k.text;for(const s of slots){const val=String(values[s.key]??'').trim();if(s.required&&!val)throw Error('请填写 '+s.key);if(s.type==='value'&&!/^[+-]?(?:\d+(?:,\d{3})*(?:\.\d+)?|\.\d+)(?:%|\s+[a-zA-Z]+)?$/.test(val))throw Error('数值格式无效：'+s.key);if(s.type==='year'&&!/^\d{4}$/.test(val))throw Error('年份格式无效');text=text.split('{{'+s.key+'}}').join(val)}if(/\{\{.+?\}\}/.test(text))throw Error('仍有未填写变量');return text}
+
+// Self-contained structured export for the current filtered set. Binary sources remain local.
+export function exportCorpus2(state,records,batchExternalId){
+ const documents=new Map(),items=[],ids=new Set(records.map(k=>k.id));
+ const arr=(v,allowed)=>[...new Set((Array.isArray(v)?v:[]).filter(x=>typeof x==='string'&&(!allowed||allowed.includes(x))))];
+ const getDoc=s=>{
+  const r=state.resources.find(r=>r.id===s.resourceId),key=r?.hash||s.hash||r?.id||s.file||s.title||'local-notes';
+  if(!documents.has(key)){documents.set(key,{externalDocumentId:'document-'+(documents.size+1),fileName:r?.name||s.file||'个人知识.json',title:s.title||r?.name||'个人知识',sha256:r?.hash||s.hash||null,actualPageCount:r?.pageCount||s.pageCount||null,origin:r||s.file?.endsWith('.pdf')?'pdf':'manual'})}
+  return documents.get(key);
+ };
+ for(const k of records){
+  const type=Object.hasOwn(kinds,k.type)?k.type:Object.keys(kinds).find(t=>kinds[t]===k.kind)||(k.kind==='核心词汇'?'word':'sentence_pattern');
+  const values={forms:arr(k.forms,forms),logic:arr(k.logic,logics),paragraphs:arr(k.parts,parts),subtypes:arr(k.subtypes,subtypes)},scope=Object.fromEntries(Object.entries(values).map(([n,v])=>[n,v.length?'specific':k.classification?.scope?.[n]==='general'?'general':'unknown']));
+  const raw=(k.sources?.length?k.sources:[{title:'个人知识'}]),sources=raw.map((s,i)=>({documentExternalId:getDoc(s).externalDocumentId,pageIndex:s.page??null,printedPage:s.printedPage!=null?String(s.printedPage):null,blockId:s.blockId||'local-'+k.id+'-'+i,quote:s.quote||k.content?.originalText||k.text,origin:'source'}));
+  const en=['method','data_rule','grammar_rule','question_asset'].includes(type)&&!/[A-Za-z]{2}/.test(k.text)?'':k.text,zh=k.meaning||(!en?k.text:'');
+  items.push({externalId:k.id,type,titleZh:k.title||k.text.slice(0,100),content:{en,zh,originalText:k.content?.originalText||k.text},classification:{...values,scope,functions:featureIds(k.functions),priority:{'必背':'essential','进阶':'advanced','拓展':'extension'}[k.priority]||'unknown'},usage:{conditions:k.usage?.conditions||[k.condition].filter(Boolean),restrictions:arr(k.usage?.restrictions),units:arr(k.usage?.units),requiredFacts:arr(k.usage?.requiredFacts),grammarNotes:arr(k.usage?.grammarNotes)},slots:k.slots||[],examples:arr(k.examples).map(en=>({en,zh:'',origin:'editor'})),match_phrases:arr(k.match_phrases),sources,reviewStatus:isUsable(k)?'approved':'pending'});
+ }
+ const obj={format:'writing-lab-corpus-2',schemaVersion:'2.0',taxonomyVersion,batchExternalId,documents:[...documents.values()],items,groups:(state.knowledgeGroups||[]).map(g=>({groupId:g.id,title:g.title,type:g.type,memberIds:g.memberIds.filter(id=>ids.has(id))})).filter(g=>g.memberIds.length),relations:(state.knowledgeRelations||[]).filter(r=>ids.has(r.from)&&ids.has(r.to)).map(r=>({relationId:r.id,from:r.from,to:r.to,type:r.type}))};parseCorpus2(obj);return obj;
+}

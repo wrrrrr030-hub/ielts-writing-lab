@@ -23,3 +23,6 @@ assert.deepEqual(layoutLines([{str:'English',width:10,transform:[1,0,0,1,50,20]}
 assert.equal(pageCandidates(['The figure rose steadily.','数值稳步上升。'],3,'demo.pdf')[0].reviewStatus,'pending');
 assert.throws(()=>parseCorpus({format:'writing-lab-corpus-2',schemaVersion:'2.0',taxonomyVersion:'2.0.0',items:[]}));
 console.log('PASS resource library: contextual search, quarantine, stable replacement, history, unit arithmetic, slots and PDF candidate layout.');
+const {exportCorpus2,parseCorpus2}=await import('./resource-library.js');
+const packet=exportCorpus2(s,s.knowledge.filter(k=>!k.deleted),'test-export');
+assert.equal(parseCorpus2(packet).length,packet.items.length);
