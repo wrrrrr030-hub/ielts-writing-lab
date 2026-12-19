@@ -20,7 +20,8 @@ const fold=x=>String(x??'').normalize('NFKC').toLowerCase().trim().replace(/\s+/
 const cn=/[\u3400-\u9fff]/u;
 const array=(x,allowed,name)=>{if(!Array.isArray(x)||x.length>100||x.some(v=>typeof v!=='string'||(allowed&&!allowed.includes(v))))throw Error(name+' 分类无效');return [...new Set(x)]};
 function str(x,name,max=30000,empty=false){if(typeof x!=='string'||x.length>max||(!empty&&!x.trim()))throw Error(name+' 字段无效');return x.trim()}
-export function featureIds(tags=[]){return [...new Set(tags.flatMap(t=>features.filter(f=>[f.id,f.label,...f.aliases].some(a=>fold(a)===fold(t))).map(f=>f.id)))]}
+const featureByAlias=new Map(),featureById=new Map(features.map(f=>[f.id,f]));for(const f of features)for(const alias of [f.id,f.label,...f.aliases]){const key=fold(alias),list=featureByAlias.get(key)||[];if(!list.includes(f.id))list.push(f.id);featureByAlias.set(key,list)}
+export function featureIds(tags=[]){return [...new Set(tags.flatMap(t=>featureByAlias.get(fold(t))||[]))]}
 export function qualityFlags(k){
  const out=[],t=String(k.text||'');
  if(!/[A-Za-z]{2}/.test(t)&&!['语法规则','数值表达规则','审题方法','题目资料'].includes(k.kind))out.push('独立中文或非语料');
@@ -41,9 +42,7 @@ export function searchLibrary(records,{query='',form='all',logic='all',part='all
   if(kind!=='all'&&kindOf(k)!==kind||priority!=='all'&&k.priority!==priority||saved!=='all'&&(saved==='yes')!==!!l?.saved||mastery!=='all'&&(l?.mastery||'未学习')!==mastery||source!=='all'&&!(k.sources||[]).some(s=>s.resourceId===source||s.file===source||s.title===source))continue;
   if(func!=='all'&&!((k.functions||[]).includes(func)||ids.includes(func)))continue;
   if(feature!=='all'&&!ids.includes(feature))continue;
-  const fx=features.filter(f=>ids.includes(f.id)),aliases=fx.flatMap(f=>[f.id,f.label,...f.aliases]);
-  const primary=fold([k.title,k.text,k.meaning].join(' ')),hay=fold([primary,k.condition,k.kind,k.priority,...(k.functions||[]),...(k.keywords||[]),...(k.examples||[]),...aliases,...(k.sources||[]).map(s=>s.title+' '+s.file)].join(' '));
-  if(!terms.every(t=>hay.includes(t)))continue;
+  let primary='';if(terms.length){const fx=ids.map(id=>featureById.get(id)).filter(Boolean),aliases=fx.flatMap(f=>[f.id,f.label,...f.aliases]);primary=fold([k.title,k.text,k.meaning].join(' '));const hay=fold([primary,k.condition,k.kind,k.priority,...(k.functions||[]),...(k.keywords||[]),...(k.examples||[]),...aliases,...(k.sources||[]).map(s=>s.title+' '+s.file)].join(' '));if(!terms.every(t=>hay.includes(t)))continue;}
   const score=(k.priority==='必背'?2:0)+(query&&primary.includes(fold(query))?100:0)+terms.filter(t=>primary.includes(t)).length*10+(logic!=='all'&&k.logic?.includes(logic)?8:0)+(form!=='all'&&k.forms?.includes(form)?8:0);
   ranked.push({k,score});
  }
