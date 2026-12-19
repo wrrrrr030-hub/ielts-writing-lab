@@ -201,7 +201,7 @@ const invalid=structuredClone(updated);invalid.analysis.opening=42;
 await p.locator('#files').setInputFiles({name:'invalid-review.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(invalid))});
 await p.getByText(/读取失败.*analysis.opening/).waitFor();
 await p.locator('#files').setInputFiles({name:'new-review.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(updated))});
-await p.getByText('导入预览',{exact:true}).waitFor();await p.getByText(/资料关联版本不存在/).waitFor();await p.getByText(/资料库 ID 尚未核实/).waitFor();await p.getByText(/资料关联引用无法定位/).waitFor();
+await p.getByText('导入预览',{exact:true}).waitFor({timeout:8000}).catch(async e=>{console.log('Import preview:',await p.locator('#preview').textContent());throw e});await p.getByText(/资料关联版本不存在/).waitFor();await p.getByText(/资料库 ID 尚未核实/).waitFor();await p.getByText(/资料关联引用无法定位/).waitFor();
 await p.locator('#merge').selectOption(id);await p.getByRole('button',{name:'确认导入'}).click();
 await p.getByText('已保存作文档案',{exact:true}).waitFor();
 const post=await db();assert.deepEqual(post.notes,old.notes);assert.equal(post.essays.length,2);assert.equal(post.essays.find(e=>e.id===id).review.original.text,review.original.text);assert.equal(post.essays.find(e=>e.id===id).imports.at(-1).corpus_matches.length,6);

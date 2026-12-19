@@ -15,7 +15,7 @@ export function validate(s,v,p='$',legacy=false){
  if(s.enum&&!s.enum.includes(v))fail('值不在允许范围');
  if(typeof v==='string'){if(!legacy&&s.maxLength!==undefined&&v.length>s.maxLength)fail('文字过长');if(!legacy&&s.pattern&&!new RegExp(s.pattern).test(v))fail('文字格式无效');if(s.minLength&&v.length<s.minLength)fail('不能为空');if(v.length>(s.maxLength??100000))fail('文字过长');if(s.format==='date'&&(!/^\d{4}-\d{2}-\d{2}$/.test(v)||Number.isNaN(Date.parse(v))||new Date(v).toISOString().slice(0,10)!==v))fail('日期格式无效')}
  if(typeof v==='number'&&((s.minimum!==undefined&&v<s.minimum)||(s.maximum!==undefined&&v>s.maximum)||(s.multipleOf&&v%s.multipleOf)))fail('数值不符');
- if(Array.isArray(v)){if(v.length>(s.maxItems??10000))fail('项目过多');v.forEach((e,i)=>validate(s.items,e,p+'['+i+']',legacy))}
+ if(Array.isArray(v)){if(v.length>(s.maxItems??10000))fail('项目过多');if(s.items)v.forEach((e,i)=>validate(s.items,e,p+'['+i+']',legacy))}
  if(v&&typeof v==='object'&&!Array.isArray(v)&&s.properties){for(const k of s.required||[])if(!Object.hasOwn(v,k))fail('缺少 '+k);for(const k of Object.keys(v)){if(!Object.hasOwn(s.properties,k)){if(s.additionalProperties===false)fail('未知字段 '+k)}else validate(s.properties[k],v[k],p+'.'+k,legacy)}}
 }
 export function locate(v,a){const p=v.paragraphs.find(x=>x.id===a.paragraph_id);if(!p)return null;let i=-1;for(let n=0;n<a.occurrence;n++){i=p.text.indexOf(a.quote,i+1);if(i<0)return null}return {p:p.id,start:i,end:i+a.quote.length}}
