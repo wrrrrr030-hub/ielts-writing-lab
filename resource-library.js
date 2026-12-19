@@ -47,7 +47,7 @@ export function searchLibrary(records,{query='',form='all',logic='all',part='all
   const score=(k.priority==='必背'?2:0)+(query&&primary.includes(fold(query))?100:0)+terms.filter(t=>primary.includes(t)).length*10+(logic!=='all'&&k.logic?.includes(logic)?8:0)+(form!=='all'&&k.forms?.includes(form)?8:0);
   ranked.push({k,score});
  }
- return ranked.sort((a,b)=>b.score-a.score||String(a.k.id).localeCompare(String(b.k.id))).map(x=>x.k)
+ return ranked.sort((a,b)=>b.score-a.score).map(x=>x.k)
 }
 export function parseCorpus2(x){
  if(x?.format!=='writing-lab-corpus-2'||x.schemaVersion!=='2.0'||x.taxonomyVersion!==taxonomyVersion||!Array.isArray(x.items)||x.items.length>5000||!Array.isArray(x.documents)||!Array.isArray(x.groups)||!Array.isArray(x.relations))throw Error('Corpus-2 版本或结构无效');
