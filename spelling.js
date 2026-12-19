@@ -15,7 +15,7 @@ function absolute(original, anchor) {
 }
 const word = /^[\p{L}]+(?:[-'’][\p{L}]+)*$/u;
 const spellingCategory = /^(?:拼写(?:错误|纠正|问题)?|spelling(?: error| correction| mistake)?|misspelling)$/i;
-export function spellingRecords(e, includeHidden = false) {
+export function spellingRecords(e, includeHidden = false, version = 'original') {
   const original = e.review.original, result = new Map();
   function add(anchor, correct, info) {
     if (!anchor || !word.test(anchor.quote) || !word.test(correct) || anchor.quote.toLowerCase() === correct.toLowerCase()) return;
@@ -37,11 +37,20 @@ export function spellingRecords(e, includeHidden = false) {
       }
     }
   }
+  if(version==='all'||version!=='original'){
+    if(version!=='all')result.clear();
+    for(const r of e.iterationReviews||[])if(r.type==='version_review'&&r.targetId!=='original'&&(version==='all'||r.targetId===version)){
+      const v=e.versions.find(x=>x.localId===r.targetId);if(!v)continue;
+      for(const x of r.spelling||[]){if(v.text.slice(x.start,x.end)!==x.wrong)continue;const id=r.targetId+':'+x.start;if(!result.has(id))result.set(id,{...x,id,version:r.targetId,paragraph:v.text,paragraphOffset:x.start});}
+    }
+  }
+  // External targeted diagnosis of the original shares the old offset ID.
+  if(version==='original'||version==='all')for(const r of e.iterationReviews||[])if(r.type==='version_review'&&r.targetId==='original')for(const x of r.spelling||[]){const id=String(x.start);if(original.text.slice(x.start,x.end)===x.wrong&&!result.has(id))result.set(id,{...x,id,paragraph:original.text,paragraphOffset:x.start});}
   return [...result.values()].filter(x => includeHidden || !(e.spellingHidden || []).includes(x.id)).sort((a,b)=>a.start-b.start);
 }
 export function spellingGroups(essays) {
   const groups = new Map();
-  for (const e of essays) for (const record of spellingRecords(e)) {
+  for (const e of essays) for (const record of spellingRecords(e,false,'all')) {
     const key = record.correct.toLowerCase();
     if (!groups.has(key)) groups.set(key, {key, correct: record.correct, sources: []});
     groups.get(key).sources.push({essay: e, record});

@@ -1,0 +1,9 @@
+IELTS Writing Lab V1.4.5 — 构思/个人修改稿专项诊断（独立于完整作文批改）
+输入：网站导出的 ZIP 中 context.json、题图和可选构思截图。如外部 AI 不支持 ZIP，请解压并上传这些文件。
+输出：一个 UTF-8 JSON 文件，严格使用 writing-lab-iteration-1 协议。不要输出原文改写覆盖稿。
+从 context.json 原样复制 type、essay_id、target_id、source_text（包括所有空格及换行；截图未转写时可为空）。
+对 plan_review：先看题图；以中文关键词、数据、箭头说明构思是否抓住重点。每个角色提供具体可操作建议，不虚构图表数字。截图转写放 transcript（待核对，不是用户编辑的原文）；看不清请明确说明，不猜测。feedback 角色为 intro/overview/body1/body2/overall。knowledge 和 spelling 必须为空或省略。
+对 version_review：针对该版本诊断四段组织、数据、表达和明确错误；不把可选优化判为错。不继承原稿或目标范文评分。不生成能力预测。仅引用 context.json 中真实知识 ID，用精确原文子串 quote 和 1 起始 occurrence，说明适用条件；没有证据则省略。区分真正错拼和正确英美拼写，wrong 与 correct 必须是完整单词；不能确认则不标注。
+格式：
+{"format":"writing-lab-iteration-1","type":"plan_review 或 version_review","essay_id":"复制真实ID","target_id":"复制真实ID","source_text":"原样复制","feedback":[{"role":"overview","comment":"针对当前版本的中文反馈"}],"transcript":"","knowledge":[{"knowledge_id":"真实ID","quote":"精确原文字串","occurrence":1,"reason":"关联及使用限制"}],"spelling":[{"wrong":"精确错误拼写","correct":"正确拼写","occurrence":1,"reason":"记忆提示"}]}
+数组只填写有真实依据的条目；示例内容不可照搬。正确原文不必修改。诊断文件导入前由用户预览，网站本地保存。

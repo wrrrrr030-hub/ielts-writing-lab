@@ -95,7 +95,7 @@ function anchor(v,a){
 export function localMatches(s,e){
  const records=s.knowledge.filter(k=>!k.deleted&&compatible(k,e));
  const entries=records.map(k=>({k,rule:grammarRule(k),patterns:patterns(k)})),out=[];
- const revisions=[...arr(e.versions)].filter(v=>[6.5,7].includes(v.target_band)),versions=[e.review.original,...revisions];
+ const revisions=[...arr(e.versions)].filter(v=>[6.5,7].includes(v.target_band)),versions=[e.review.original,...arr(e.versions).filter(v=>[6.5,7].includes(v.target_band)||v.kind==='personal')];
  const add=(k,v,a,status,reason,extra={})=>out.push({knowledgeId:k.id,version:v.localId||'original',band:v.target_band||null,...a,status,reason,...extra});
  for(const v of versions)for(const sentence of sentences(v)){
   let direct=[],suggestions=[],role=sentenceRole(v,sentence);
@@ -111,7 +111,7 @@ export function localMatches(s,e){
    const a={start:sentence.start+match.index,end:sentence.start+match.index+match[0].length,quote:match[0]};
    add(k,v,a,rule?(rule.id==='numeric'?'data_check':'grammar_check'):'text_match',rule?'检测到相关结构；请检查规则和图表条件。':'文字或句型吻合；不代表数据或语法已验证。',{sentence:sentence.quote});
   }
-  if(!v.localId)for(const {k,fn} of suggestions.sort((a,b)=>Number(b.k.priority==='必背')-Number(a.k.priority==='必背')).filter((x,i,all)=>all.findIndex(y=>y.fn===x.fn)===i&&!direct.some(d=>arr(d.k.functions).includes(x.fn))).slice(0,2))add(k,v,sentence,'opportunity','检测到「'+fn+'」写作意图；可参考模板，须先核对适用条件。',{sentence:sentence.quote});
+  if(!v.localId||v.kind==='personal')for(const {k,fn} of suggestions.sort((a,b)=>Number(b.k.priority==='必背')-Number(a.k.priority==='必背')).filter((x,i,all)=>all.findIndex(y=>y.fn===x.fn)===i&&!direct.some(d=>arr(d.k.functions).includes(x.fn))).slice(0,2))add(k,v,sentence,'opportunity','检测到「'+fn+'」写作意图；可参考模板，须先核对适用条件。',{sentence:sentence.quote});
  }
  for(const v of revisions)for(const c of arr(v.changes)){
   if(!c.is_error||!arr(c.criteria).includes('GRA'))continue;

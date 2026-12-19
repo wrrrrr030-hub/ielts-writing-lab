@@ -364,3 +364,48 @@ button,input,select,textarea,.button{border-radius:var(--control-radius)}
 .archive-reset{white-space:nowrap;color:var(--green);font-weight:600}.archive-back{margin-bottom:8px}.archive-back button{padding:0;min-height:32px}.archive-reset:disabled{opacity:.55}
 
 .lib-workspace .lib-function-detail{grid-column:1/-1}.lib-workspace .lib-function-detail select{max-width:100%}
+
+/* V1.4.5: preserve the existing academic design system and reveal advanced controls only on demand. */
+.iteration-primary{color:var(--green);background:#e7efe9;border-color:#c8d9cc;white-space:nowrap}
+.iteration-pairbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 3px;color:var(--green);font-size:13px}
+.iteration-pairbar>span{flex:1;font-weight:600;min-width:150px;overflow-wrap:anywhere}
+.version-extras{margin:-5px 0 12px;min-width:0}
+.version-meta{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13px}
+.version-meta button{font-size:13px;padding:6px 8px}
+.version-more,.iteration-diagnostics{margin-top:8px;border-top:1px solid var(--line);padding-top:8px;font-size:14px}
+.version-more summary,.iteration-diagnostics summary{color:var(--green);cursor:pointer;font-size:13px;font-weight:600;padding:6px 0}
+.version-more .toolbar{flex-wrap:wrap;margin:8px 0}
+.version-more small{display:block;color:var(--muted)}
+.personal-plan{border-bottom:1px solid var(--line);padding-bottom:24px;margin-bottom:26px}
+.iteration-head{display:flex;align-items:start;justify-content:space-between;gap:16px;margin-bottom:12px}
+.iteration-head h2{margin:0 0 4px}.iteration-head p{margin:0;font-size:13px}
+#plan-save-status{white-space:nowrap;font-size:12px;margin-top:4px}
+.personal-plan textarea{width:100%;min-height:90px;resize:vertical;font-family:inherit;line-height:1.6;box-sizing:border-box;background:#fff}
+.plan-structured{margin:10px 0}.plan-structured summary,.plan-history>summary{cursor:pointer;color:var(--green);font-weight:600;padding:8px 0}
+.plan-fields,.plan-compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.plan-fields label{font-size:13px;font-weight:600}
+.plan-upload-zone{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0;color:var(--muted)}
+.iteration-file{display:inline-flex;align-items:center;gap:10px;flex-wrap:wrap}
+.plan-upload-zone input{width:min(100%,210px);font-size:12px}
+.plan-images{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:10px;margin:12px 0}
+.plan-images figure{margin:0;min-width:0}
+.plan-image{display:block;width:100%;padding:0;overflow:hidden;border-radius:8px;background:#f4f6f2}
+.plan-image img{display:block;width:100%;height:110px;object-fit:contain}
+.plan-images figcaption{font-size:12px;color:var(--muted);overflow-wrap:anywhere;display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.plan-history{margin-top:20px}.plan-record{background:#f6f7f4;border:1px solid var(--line);border-radius:10px;margin:10px 0;padding:12px 14px}
+.plan-record summary{cursor:pointer;color:var(--green);overflow-wrap:anywhere}
+.plan-record summary small{font-weight:400;color:var(--muted);margin-left:10px}
+.plan-record .toolbar{flex-wrap:wrap;margin-top:12px}
+.iteration-pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.7}
+.diagnostic-line{border-top:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:minmax(72px,100px) 1fr;gap:10px}
+.diagnostic-line strong{font-size:13px;color:var(--green)}.diagnostic-line p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.plan-related{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.plan-compare-grid>section,.plan-compare-grid>div{padding:14px;background:#f6f7f4;border-radius:8px;min-width:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.plan-compare-row h3{font-size:14px;margin:12px 0 6px}
+.iteration-work-select{margin:0;max-width:220px}
+.iteration-work-select select{min-height:34px;max-width:100%;font-size:13px}
+.manual-link-result{width:100%;display:flex;flex-direction:column;text-align:left;gap:5px;padding:10px 12px;margin:8px 0;white-space:normal;overflow-wrap:anywhere}
+.manual-link-result small{color:var(--muted)}
+#manual-link-results{max-height:48vh;overflow:auto}
+.iteration-preview{margin:12px 0;background:#edf4ee;border-radius:8px;padding:14px;overflow-wrap:anywhere}
+@media(max-width:700px){.iteration-head{display:block}.iteration-head #plan-save-status{display:block;margin-top:6px}.plan-fields,.plan-compare-grid{grid-template-columns:1fr}.diagnostic-line{grid-template-columns:1fr;gap:4px}.version-meta{gap:4px}.reading-tools{flex-wrap:wrap}.plan-record summary small{display:block;margin:4px 0}.plan-record .toolbar button{white-space:normal}.iteration-work-select{max-width:100%}}

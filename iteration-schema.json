@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Writing Lab V1.4.5 targeted iteration review",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "type",
+    "essay_id",
+    "target_id",
+    "source_text",
+    "feedback"
+  ],
+  "properties": {
+    "format": {
+      "const": "writing-lab-iteration-1"
+    },
+    "type": {
+      "enum": [
+        "plan_review",
+        "version_review"
+      ]
+    },
+    "essay_id": {
+      "type": "string",
+      "maxLength": 36,
+      "minLength": 1
+    },
+    "target_id": {
+      "type": "string",
+      "maxLength": 36,
+      "minLength": 1
+    },
+    "source_text": {
+      "type": "string",
+      "maxLength": 30000,
+      "minLength": 0
+    },
+    "feedback": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "intro",
+              "overview",
+              "body1",
+              "body2",
+              "overall"
+            ]
+          },
+          "comment": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1
+          }
+        },
+        "required": [
+          "role",
+          "comment"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "transcript": {
+      "type": "string",
+      "maxLength": 30000,
+      "minLength": 0
+    },
+    "knowledge": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "properties": {
+          "knowledge_id": {
+            "type": "string",
+            "maxLength": 36,
+            "minLength": 1
+          },
+          "quote": {
+            "type": "string",
+            "maxLength": 30000,
+            "minLength": 1
+          },
+          "occurrence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 3000,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "knowledge_id",
+          "quote",
+          "occurrence",
+          "reason"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "spelling": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "properties": {
+          "wrong": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1
+          },
+          "correct": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1
+          },
+          "occurrence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 3000,
+            "minLength": 0
+          }
+        },
+        "required": [
+          "wrong",
+          "correct",
+          "occurrence"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "type": {
+            "const": "plan_review"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "knowledge": {
+            "maxItems": 0
+          },
+          "spelling": {
+            "maxItems": 0
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "transcript": {
+            "maxLength": 0
+          }
+        }
+      }
+    }
+  ]
+}
