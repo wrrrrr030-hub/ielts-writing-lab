@@ -1,7 +1,7 @@
 name: Library replacement regression
 on:
   push:
-    branches: [library-ui-rc, library-delete-rc, library-link-rc]
+    branches: [library-ui-rc, library-delete-rc, library-link-rc, architecture-141-rc]
 permissions:
   contents: read
 jobs:
@@ -18,3 +18,9 @@ jobs:
       - run: |
           python3 -m http.server 8812 --bind 127.0.0.1 > /tmp/writing-lab-http.log 2>&1 &
           node test-library-replacement.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: architecture-browser-screenshots
+          path: architecture-*.png
+          if-no-files-found: ignore

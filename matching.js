@@ -24,7 +24,7 @@ const ruleDefinitions=[
  {id:'contrast',test:/\b(?:while|whereas)\b/i,category:/对比从句|while|whereas|contrast clause|对比|从句/i,structure:'完整分句 + while / whereas + 完整分句',condition:'两项信息确实形成对照；趋势动词仅用于有变化依据的图。',wrong:'A rose, while B falling.',right:'A rose, while B fell.'},
  {id:'participle',test:/,\s*(?:reaching|rising|falling|accounting|making|representing|recording|followed)\b/i,category:/分词|非谓语|participle|before\s*\+?\s*-?ing/i,structure:'主句 + , + V-ing 补充结果（逻辑主语须一致）',condition:'检查分词逻辑主语；峰值等事实必须由题图支持。',wrong:'A rose, reaching to 60%.',right:'A rose, reaching 60%.'},
  {id:'relative',test:/,\s*which\b/i,category:/定语从句|relative clause|which/i,structure:'先行词 + , which + 谓语 + , + 主句其余部分',condition:'非限制性定语从句以逗号隔开；which 的指代必须明确。',wrong:'A, which stand at 20%, ranked first.',right:'A, which stood at 20%, ranked first.'},
- {id:'numeric',test:/\b(?:at|to|by|from)\s+(?:about\s+|approximately\s+|around\s+)?[£$€]?\d+(?:[.,]\d+)*(?:\s*(?:%|percentage points?|million|thousand|units?|tonnes?|people|visitors|students|dollars|pounds))\b|\b(?:at|to|by|from)\s+\d+(?:\.\d+)?%/i,category:/介词|preposition|百分(?:比|点)|percentage points?|数值|时态/i,structure:'at + 数值；to + 终值；by + 变化幅度；from X to Y + 起止数值',condition:'绝对百分比差用百分点；相对变化须以初值为分母。时态按时间信息判断。',wrong:'The figure rose from 10% to 20% (= 10% relative growth).',right:'The figure rose by 10 percentage points (a 100% relative increase).'}
+ {id:'numeric',test:/\b(?:at|to|by|from)\s+(?:about\s+|approximately\s+|around\s+)?[£$€]?\d+(?:[.,]\d+)*(?:\s*(?:%|percentage points?|million|thousand|units?|tonnes?|people|visitors|students|dollars|pounds))\b|\b(?:at|to|by|from)\s+\d+(?:\.\d+)?%/i,category:/介词|preposition|百分(?:比|点)|percentage points?|数值/i,structure:'at + 数值；to + 终值；by + 变化幅度；from X to Y + 起止数值',condition:'绝对百分比差用百分点；相对变化须以初值为分母。时态按时间信息判断。',wrong:'The figure rose from 10% to 20% (= 10% relative growth).',right:'The figure rose by 10 percentage points (a 100% relative increase).'}
 ];
 export function grammarRule(k){
  if(!['语法规则','语法示例','数值表达规则'].includes(k.kind))return null;
@@ -61,8 +61,16 @@ const functions=[
  ['引入数值',/\b(?:stood at|amounted to|was at)\b/i]
 ];
 function compatible(k,e){
- let q=e.review.question||{};
- return ['forms','logic'].every(p=>!arr(k[p]).length||!arr(q[p]).length||k[p].some(x=>q[p].includes(x)||x==='mixed'||q[p].includes('mixed')));
+ const q=e.review.question||{};
+ // Mixed means a mixed-chart knowledge type, not a wildcard for unrelated maps/processes.
+ return ['forms','logic'].every(p=>!arr(k[p]).length||!arr(q[p]).length||k[p].some(x=>q[p].includes(x)));
+}
+function sentenceRole(v,sentence){
+ for(const p of arr(v.paragraphs)){
+  const start=v.text.indexOf(p.text);
+  if(start>=0&&v.text.indexOf(p.text,start+1)<0&&sentence.start>=start&&sentence.end<=start+p.text.length)return p.role;
+ }
+ return null;
 }
 function patterns(k){
  if(k.kind==='核心词汇'){
@@ -90,20 +98,20 @@ export function localMatches(s,e){
  const revisions=[...arr(e.versions)].filter(v=>[6.5,7].includes(v.target_band)),versions=[e.review.original,...revisions];
  const add=(k,v,a,status,reason,extra={})=>out.push({knowledgeId:k.id,version:v.localId||'original',band:v.target_band||null,...a,status,reason,...extra});
  for(const v of versions)for(const sentence of sentences(v)){
-  let direct=[],suggestions=[];
+  let direct=[],suggestions=[],role=sentenceRole(v,sentence);
   for(const entry of entries){
    const {k,rule,patterns:ps}=entry;
    const match=rule?sentence.quote.match(rule.test):ps.map(p=>sentence.quote.match(p)).find(Boolean);
    if(match){direct.push({k,rule,match});continue}
-   if(k.kind!=='功能句式')continue;
+   if(k.kind!=='功能句式'||(role&&arr(k.parts).length&&!k.parts.includes(role)))continue;
    const fn=functions.find(([name,re])=>arr(k.functions).includes(name)&&re.test(sentence.quote));
-   if(fn&&!suggestions.some(x=>x.fn===fn[0]))suggestions.push({k,fn:fn[0]});
+   if(fn&&k.condition&&role&&arr(k.parts).includes(role))suggestions.push({k,fn:fn[0]});
   }
   for(const {k,rule,match} of direct){
    const a={start:sentence.start+match.index,end:sentence.start+match.index+match[0].length,quote:match[0]};
    add(k,v,a,rule?(rule.id==='numeric'?'data_check':'grammar_check'):'text_match',rule?'检测到相关结构；请检查规则和图表条件。':'文字或句型吻合；不代表数据或语法已验证。',{sentence:sentence.quote});
   }
-  if(!v.localId)for(const {k,fn} of suggestions.filter(x=>!direct.some(d=>arr(d.k.functions).includes(x.fn))).slice(0,2))add(k,v,sentence,'opportunity','检测到「'+fn+'」写作意图；可参考模板，须先核对适用条件。',{sentence:sentence.quote});
+  if(!v.localId)for(const {k,fn} of suggestions.sort((a,b)=>Number(b.k.priority==='必背')-Number(a.k.priority==='必背')).filter((x,i,all)=>all.findIndex(y=>y.fn===x.fn)===i&&!direct.some(d=>arr(d.k.functions).includes(x.fn))).slice(0,2))add(k,v,sentence,'opportunity','检测到「'+fn+'」写作意图；可参考模板，须先核对适用条件。',{sentence:sentence.quote});
  }
  for(const v of revisions)for(const c of arr(v.changes)){
   if(!c.is_error||!arr(c.criteria).includes('GRA'))continue;

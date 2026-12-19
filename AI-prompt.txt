@@ -13,3 +13,6 @@
 11. 仅输出实际可下载的 JSON 文件，按 Schema 自检；保留原文拼写、标点及段落。若附件字节无法打包，不要生成假图片数据。
 
 资料库联动：如提供网站导出的 corpus-context.json，corpus_matches 的 knowledge_id 必须复制实际知识的本地 id，不得编造。quote 必须逐字引用原稿并给出准确 occurrence（从1计）；语法问题使用 GRA 并提供 source/destination 的原文与优化稿精确锚点。不需要为了匹配强行替换正确表达。没有语料包时不虚构匹配，网站仍可本地匹配历史原稿及两档范文。
+
+【V1.4.1 兼容补充】
+category 使用具体中文错误名称（如“拼写”“主谓一致”“时态”“介词”“搭配”“Overview 遗漏”“数据比较”），criteria 标注对应 TA / CC / LR / GRA；正确表达和可选提升不标记为错误。真正错误才设 is_error=true、severity=required。source/destination 必须精确复制各自版本的文本，重复片段用正确 occurrence；不得为修辞变化捏造语法错误。资料库引用仅使用用户提供的真实 knowledge ID；原稿引用以精确 quote 和 occurrence 定位，不把 6.5/7.0 范文使用视为独立运用。未提供资料库时 corpus_matches 留空。保持原有 Schema，不添加自定义必填字段。

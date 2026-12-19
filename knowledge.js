@@ -1,4 +1,4 @@
-import {knowledgeKind} from './matching.js?v=1.4.0-library4';
+import {knowledgeKind} from './matching.js?v=1.4.1-architecture';
 // Pure helpers for additive workspace fields. Existing IDs and originals are never changed.
 export const FORMS=['line','bar','pie','table','mixed','process','map','diagram'];
 export const LOGICS=['dynamic','static','mixed','process','spatial'];
