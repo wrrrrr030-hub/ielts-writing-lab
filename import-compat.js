@@ -97,7 +97,7 @@ export async function prepareReview(schema,input,makeAsset){
  const normalized=normalizeReview(input);
  const embedded=await extractEmbeddedImages(normalized.review,makeAsset);
  const errors=collectImportErrors(schema,embedded.review);
- if(errors.length)throw Error('发现 '+errors.length+' 项格式问题：\n'+errors.join('\n'));
+ if(errors.length)throw Error('发现 '+errors.length+' 项格式问题：'+errors.join('\n'));
  // The canonical snapshot is validated after extracting real image attachments.
  validate(schema,embedded.review);
  return {...embedded,warnings:[...normalized.warnings,...semantic(embedded.review),...embedded.warnings]};
