@@ -1,10 +1,11 @@
+import {TEST_BASE} from './scripts/test-base.mjs';
 import {chromium} from 'playwright';
 import {readFile} from 'node:fs/promises';
 import {randomUUID,createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
 const c=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true});const p=await c.newPage();p.setDefaultTimeout(12000);let errors=[];p.on('pageerror',e=>errors.push(e.message));
-const base='http://127.0.0.1:8765/';
+const base=TEST_BASE;
 const review=JSON.parse(await readFile('demo-review.json','utf8'));
 const id=randomUUID();
 const legacy={format:'writing-lab-workspace-1',essays:[{id,review,versions:review.revisions.map(v=>({...v,localId:randomUUID()})),assets:[],status:'pending',position:'compare',goals:[],data:review.question.data,candidates:[],decisions:{},personalPlan:'Legacy plan',trash:false}],notes:[],settings:{font:17,intervals:[1,3,7]},last:null};

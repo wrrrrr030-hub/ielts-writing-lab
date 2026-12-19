@@ -1,3 +1,4 @@
+import {TEST_BASE} from './scripts/test-base.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -11,7 +12,7 @@ const old={format:'writing-lab-workspace-1',essays:[{id,review,versions:review.r
 const db=()=>p.evaluate(()=>new Promise((resolve,reject)=>{const r=indexedDB.open('ielts-writing-lab-v12',1);r.onsuccess=()=>{const d=r.result,q=d.transaction('workspace').objectStore('workspace').get('state');q.onsuccess=()=>{d.close();resolve(q.result)};q.onerror=()=>reject(q.error)};r.onerror=()=>reject(r.error)}));
 async function openDisplay(){if(!await p.locator('.display-menu').evaluate(e=>e.open))await p.locator('.display-menu summary').click()}
 try{
-await p.goto('http://127.0.0.1:8765/');await p.locator('main h1').waitFor();
+await p.goto(TEST_BASE);await p.locator('main h1').waitFor();
 await p.evaluate(s=>new Promise((resolve,reject)=>{let r=indexedDB.open('ielts-writing-lab-v12',1);r.onsuccess=()=>{let d=r.result,tx=d.transaction('workspace','readwrite');tx.objectStore('workspace').put(s,'state');tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>reject(tx.error)};r.onerror=()=>reject(r.error)}),old);
 await p.reload();await p.locator('main h1').waitFor();await p.getByRole('button',{name:'学习资料库'}).click();await p.getByText('OLD LIBRARY',{exact:true}).waitFor();await p.locator('.lib-management summary').click();
 const corpus={format:'writing-lab-corpus-1',title:'Synthetic test',items:Array.from({length:156},(_,i)=>({id:'new-'+i,title:'New test phrase '+i,text:'The figure rose to '+i+'.',meaning:'示例含义 '+i,condition:'Only in this test.',file:'synthetic.pdf',page:1,priority:i<69?'必背':'进阶',functions:i===0?['趋势','比较']:['趋势'],examples:['Example '+i],forms:['line'],logic:['dynamic'],kind:'功能句式'}))};const files=[{name:'synthetic.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(corpus))},{name:'synthetic.pdf',mimeType:'application/pdf',buffer:Buffer.from('%PDF-1.4\n%%EOF')}];const bundle={name:'synthetic.zip',mimeType:'application/zip',buffer:Buffer.from(await zip(files.map(f=>[f.name,f.buffer])).arrayBuffer())};
@@ -84,7 +85,7 @@ await p.locator('.work-section summary').filter({hasText:'本篇跨版本追踪'
 await p.setViewportSize({width:390,height:844});assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2));await p.screenshot({path:'knowledge-mobile.png'});await p.setViewportSize({width:1440,height:900});
 await p.getByRole('button',{name:'版本对比',exact:true}).click();await p.locator('.compare-toolbar').waitFor();console.log('PASS V1.4.3 nonmodal drawer, clickable underline, continuous highlight, multi-knowledge sentence, three versions, filters and cross-version trace.');
 await openDisplay();await p.getByRole('button',{name:'隐藏知识关联'}).click();await p.locator('.knowledge-workbench').first().waitFor({state:'detached'});assert.equal(await p.locator('.knowledge-workbench').count(),0);await p.getByRole('button',{name:'显示知识关联'}).click();
-await p.getByRole('button',{name:'学习资料库'}).click();await p.getByRole('button',{name:'清除筛选'}).click();await p.locator('#lib-search').fill('Trend vocabulary');await p.locator('#lib-search').press('Enter');await p.locator('#library-detail').getByRole('button',{name:'定位作文原句'}).first().click();await p.locator('.essaytext .focus-change').first().waitFor();
+await p.getByRole('button',{name:'学习资料库'}).click();await p.getByRole('button',{name:'清除筛选'}).click();await p.locator('#lib-search').fill('Trend vocabulary');await p.locator('#lib-search').press('Enter');await p.locator('.knowledge-row').filter({hasText:'Trend vocabulary'}).first().click();await p.locator('#library-detail').getByRole('button',{name:'定位作文原句'}).first().click();await p.locator('.essaytext .focus-change').first().waitFor();
 await p.getByRole('button',{name:'返回资料库',exact:true}).click();assert.equal(await p.locator('#lib-search').inputValue(),'Trend vocabulary');await p.locator('#library-detail').getByRole('button',{name:'定位作文原句'}).first().click();
 await p.locator('.actions-menu summary').click();assert.ok(await p.locator('.actions-menu > div').evaluate(e=>e.clientWidth>=200&&[...e.querySelectorAll('button')].every(b=>b.scrollWidth<=b.clientWidth+1)));
 await p.screenshot({path:'design-menu.png'});await p.keyboard.press('Escape');assert.equal(await p.locator('.actions-menu').evaluate(e=>e.open),false);

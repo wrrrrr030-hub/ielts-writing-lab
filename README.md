@@ -74,3 +74,48 @@ This branch keeps the root app's 7 navigation modules and the existing IndexedDB
 - Full legacy ZIP format retained for small backups. Large workspaces export multiple ZIPs with a common batch ID, catalog, entry sizes and SHA-256; select all parts to restore. Missing/mixed parts and invalid references reject the restore.
 - Test: `node test-library-release.mjs` covers rollback conflicts and immutable records, multi-part backup and missing-part rejection. CI runs both the new and historical browser suites. The release gate is not met until CI and visual/data quality checks have passed.
 - Full 50-page personal corpus is provided separately, not committed. It is a structured candidate pack, not an officially verified IELTS corpus. OCR, automatic semantic judgment, and guaranteed mathematical correctness are not claimed.
+
+## GitHub Pages — validated static deployment
+
+The `Writing Lab CI and Pages release` workflow builds one allowlisted static artifact for each
+pull request to main and push to main, then tests that exact artifact under
+`/ielts-writing-lab/` on loopback. Unit tests, two independent browser suites, a legacy
+preview smoke test, source checksums and stale-tab rejection must pass. Screenshots and
+individual test/HTTP logs are retained for seven days. Playwright is pinned for repeatable CI;
+it is **not** included in the website. PR checks cancel superseded runs.
+
+### Manual production release (no change of domain or IndexedDB storage)
+
+1. Confirm all product acceptance checks (including the human-reviewed corpus, accessibility
+   and offline requirements) and export a complete backup from the current production website.
+   Close other old-version tabs before upgrading. The site does not upload your backup or
+   change the IndexedDB database name.
+2. Merge only a fully accepted candidate to `main`. In the repository's **Settings → Pages →
+   Build and deployment → Source**, select **GitHub Actions** when ready to move off branch
+   publishing. This is a one-time repository setting; the workflow does not modify it.
+3. In **Actions → Writing Lab CI and Pages release → Run workflow**, select **main** and enable
+   `publish`. The explicit manual release flag is required; ordinary pushes/PRs never publish
+   via this workflow. Do not enable it for a branch that has not been accepted.
+4. The publish job waits for both browser suites, verifies the exact artifact checksums and SHA,
+   rejects a moved main, uses the `github-pages` environment, and verifies the public site's
+   release manifest after publishing. If available in repository settings, require review for that
+   environment and require the build and both browser checks before merge.
+5. Keep the same Pages URL (including project path); IndexedDB belongs to the browser origin,
+   not to the Git repository. Changing host/subdomain would require a backup and restore.
+   If a release needs to be rolled back, revert the release commit on main, rerun the workflow
+   with publish enabled after verification, then reload the original site URL. **Do not**
+   clear site data. Code rollback does not undo local data changes; restore an intact backup
+   only when needed.
+
+### Local package check
+
+```sh
+npm test
+node scripts/build-pages.mjs dist
+node scripts/verify-pages.mjs dist
+```
+
+Use a fresh output directory. The package keeps the existing preview/v2 public route and
+bundled PDF.js worker and license, adds a versioned asset URL for each release, and excludes
+repository metadata, private learning materials, scripts, workflow files, tests and dependencies.
+`release.json` identifies the Git commit, immutable asset version and file SHA-256 checksums.

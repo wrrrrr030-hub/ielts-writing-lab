@@ -1,3 +1,4 @@
+import {TEST_BASE} from './scripts/test-base.mjs';
 // Optional release gate. Requires an actual Chromium installation and Playwright.
 // Start python -m http.server 8765 from this directory, then node test-browser.mjs.
 // Always runs in a new isolated browser context with synthetic records only.
@@ -5,7 +6,7 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
-const base=process.env.TEST_URL||'http://127.0.0.1:8765/';
+const base=TEST_BASE;
 assert.match(base,/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//,'Use an isolated localhost candidate, never production');
 const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
 const context=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true});
