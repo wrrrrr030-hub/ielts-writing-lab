@@ -308,8 +308,10 @@ case'defaultPair':delete e.comparePair;pair=latest(e,7)?'o7':'o65';sourceVersion
 case'planLink':planLinkDialog(e,d.version);break;
 case'planSave':await submitPlan(e);break;
 case'planCopy':await copyPlanToDraft(e,d.id);break;
-case'planZoom':{const previous=dialog.open?dialog.innerHTML:null;planZoomReturn=previous;const a=allEssayAssets(e).find(a=>a.id===d.id);if(!a)throw Error('截图不存在');showDialog('<div class="dialog-head"><h2>构思截图</h2>'+(previous?button('planZoomBack','返回对照'):button('close','关闭'))+'</div><img class="zoom-image" src="'+objUrl(a.blob)+'" alt="'+esc(a.name)+'">');break}
+case'planZoom':{const previous=dialog.open?dialog.innerHTML:null;planZoomReturn=previous;const a=allEssayAssets(e).find(a=>a.id===d.id&&!a.removedAt);if(!a)throw Error('截图不存在');showDialog('<div class="dialog-head"><h2>构思截图</h2>'+(previous?button('planZoomBack','返回对照'):button('close','关闭'))+'</div><img class="zoom-image" src="'+objUrl(a.blob)+'" alt="'+esc(a.name)+'">');break}
 case'planZoomBack':if(planZoomReturn){showDialog(planZoomReturn);planZoomReturn=null}break;
+case'planRemoveSavedImage':await setSavedPlanImageRemoved(e,d.plan,d.id,true);break;
+case'planRestoreSavedImage':await setSavedPlanImageRemoved(e,d.plan,d.id,false);break;
 case'planRemoveDraftImage':{const draft=ensurePlanDraft(e);draft.assets=draft.assets.filter(a=>a.id!==d.id);await persistRender();break}
 case'planCompare':planCompareDialog(e,d.id);break;
 case'iterationBack':{const o=iterationOrigin;iterationOrigin=null;if(o&&live().some(x=>x.id===o.id)){detail(o.id,o.tab);if(o.tab==='question'&&o.plan){const h=$('#plan-history');if(h)h.open=true;const row=document.getElementById('plan-'+o.plan);if(row){row.open=true;requestAnimationFrame(()=>row.scrollIntoView({block:'center'}))}}else requestAnimationFrame(()=>window.scrollTo(0,o.scroll));}break}
@@ -783,8 +785,28 @@ function updatePlanDraft(el){
  clearTimeout(planTimer);planTimer=setTimeout(()=>save(),250);
  
 }
-function planImages(assets,draft=false){
- return assets.length?'<div class="plan-images">'+assets.map(a=>'<figure><button type="button" class="plan-image" data-action="planZoom" data-id="'+esc(a.id)+'"><img src="'+objUrl(a.blob)+'" alt="'+esc(a.name)+'"></button><figcaption>'+esc(a.name)+(draft?button('planRemoveDraftImage','移除','data-id="'+esc(a.id)+'" class="textbtn danger"'):'')+'</figcaption></figure>').join('')+'</div>':'';
+function visiblePlanAssets(p){return arr(p?.assets).filter(a=>!a.removedAt)}
+function planImages(assets,draft=false,savedPlan=null){
+ const visible=assets.filter(a=>!a.removedAt),removed=assets.filter(a=>a.removedAt);
+ const gallery=visible.length?'<div class="plan-images">'+visible.map(a=>'<figure><button type="button" class="plan-image" data-action="planZoom" data-id="'+esc(a.id)+'"><img src="'+objUrl(a.blob)+'" alt="'+esc(a.name)+'"></button><figcaption>'+esc(a.name)+(draft?button('planRemoveDraftImage','移除','data-id="'+esc(a.id)+'" class="textbtn danger"'):savedPlan?button('planRemoveSavedImage','移除截图','data-plan="'+esc(savedPlan)+'" data-id="'+esc(a.id)+'" class="textbtn danger" aria-label="移除截图 '+esc(a.name)+'"'):'')+'</figcaption></figure>').join('')+'</div>':'';
+ const trash=savedPlan&&removed.length?'<details class="plan-image-trash"><summary>已移除截图 · '+removed.length+' 张（可恢复）</summary>'+removed.map(a=>'<div class="plan-image-trash-row"><span>'+esc(a.name)+'</span>'+button('planRestoreSavedImage','恢复截图','data-plan="'+esc(savedPlan)+'" data-id="'+esc(a.id)+'" aria-label="恢复截图 '+esc(a.name)+'"')+'</div>').join('')+'</details>':'';
+ return gallery+trash;
+}
+async function setSavedPlanImageRemoved(e,planId,assetId,removed){
+ if(!e||planSaving)return;clearTimeout(planTimer);planSaving=true;
+ try{
+  const next=structuredClone(state),record=next.essays.find(x=>x.id===e.id&&!x.trash),p=plansOf(record||{}).find(x=>x.id===planId),a=arr(p?.assets).find(x=>x.id===assetId);
+  if(!a)throw Error('截图不存在');if(!!a.removedAt===removed)return;
+  if(removed)a.removedAt=new Date().toISOString();else delete a.removedAt;
+  const scroll=scrollY,openPlans=[...document.querySelectorAll('.plan-record[open]')].map(x=>x.id);
+  if(await save(next)){
+   state=next;render();const h=$('#plan-history');if(h)h.open=true;
+   for(const id of openPlans){const el=document.getElementById(id);if(el)el.open=true}
+   const row=document.getElementById('plan-'+planId);if(row){row.open=true;if(removed){const trash=row.querySelector('.plan-image-trash');if(trash)trash.open=true}}
+   requestAnimationFrame(()=>window.scrollTo(0,scroll));
+   toast(removed?'截图已移除，可在已移除截图中恢复；构思和作文关联不变':'截图已恢复');
+  }
+ }finally{planSaving=false}
 }
 function planLinks(e,p){
  return live().filter(x=>sameQuestion(x,e)).flatMap(owner=>versionsOf(owner).map(v=>({owner,v,ref:v===originals(owner)?owner.originalPlanRef:v.planRef}))).filter(x=>x.ref?.essayId===e.id&&x.ref?.planId===p.id);
@@ -794,7 +816,7 @@ function personalPlanHtml(e){
  return '<section class="personal-plan"><div class="iteration-head"><div><h2>我的构思</h2><p class="muted">先记录思路，再保存为版本；上传截图也可以独立保存。</p></div><span id="plan-save-status" class="muted">草稿自动保存</span></div>'+
  '<textarea id="plan" data-plan-field="text" rows="3" maxlength="30000" placeholder="记录趋势、极值、分组等草稿…">'+esc(d.text)+'</textarea><details class="plan-structured" '+(PLAN_ROLES.some(k=>d.parts?.[k])?'open':'')+'><summary>按四段整理（可选）</summary><div class="plan-fields">'+PLAN_ROLES.map(k=>'<label>'+PLAN_LABELS[k]+'<textarea data-plan-field="'+k+'" rows="3" maxlength="7000">'+esc(d.parts?.[k]||'')+'</textarea></label>').join('')+'</div></details>'+
  planImages(arr(d.assets),true)+'<div class="plan-upload-zone"><label class="button iteration-file">＋ 上传 / 拖入构思截图<input id="plan-upload" type="file" accept="image/png,image/jpeg,image/webp" multiple></label><small>可直接粘贴截图 · 每张最多 10MB</small></div><div class="toolbar"><button class="primary" type="button" data-action="planSave">保存为新构思</button></div>'+
- (ps.length?'<details id="plan-history" class="plan-history" '+(ps.length===1?'open':'')+'><summary>已保存构思 · '+ps.length+' 版</summary>'+ps.map((p,i)=>{let links=planLinks(e,p);return '<details class="plan-record" id="plan-'+esc(p.id)+'" '+(i===ps.length-1?'open':'')+'><summary><strong>构思 '+(i+1)+'</strong><small>'+esc(p.created.slice(0,10))+' · '+arr(p.assets).length+' 张截图'+(links.length?' · '+links.length+' 个写作版本':'')+'</small></summary>'+(p.text?'<p class="iteration-pre">'+esc(p.text)+'</p>':'')+PLAN_ROLES.filter(k=>p.parts?.[k]).map(k=>'<div class="diagnostic-line"><strong>'+PLAN_LABELS[k]+'</strong><p>'+esc(p.parts[k])+'</p></div>').join('')+planImages(arr(p.assets))+ (links.length?'<div class="plan-related"><small>关联写作</small>'+links.map(x=>button('versionOpen',vn(x.v)+' ↗','data-owner="'+esc(x.owner.id)+'" data-version="'+esc(key(x.v))+'" class="textbtn"')).join('')+'</div>':'')+'<div class="toolbar">'+button('personalVersion','据此添加修改稿','data-plan="'+esc(refValue(e,p))+'" class="primary"')+button('planCompare','对照构思 / 作文','data-id="'+esc(p.id)+'"')+button('planCopy','基于此构思继续修改','data-id="'+esc(p.id)+'"')+'</div><details class="version-more"><summary>外部 AI 诊断</summary><div class="toolbar">'+iterationActions('plan_review',p.id)+'</div>'+diagnosticHtml(e,'plan_review',p.id)+'</details></details>'}).reverse().join('')+'</details>':'')+'</section>';
+ (ps.length?'<details id="plan-history" class="plan-history" '+(ps.length===1?'open':'')+'><summary>已保存构思 · '+ps.length+' 版</summary>'+ps.map((p,i)=>{let links=planLinks(e,p);return '<details class="plan-record" id="plan-'+esc(p.id)+'" '+(i===ps.length-1?'open':'')+'><summary><strong>构思 '+(i+1)+'</strong><small>'+esc(p.created.slice(0,10))+' · '+visiblePlanAssets(p).length+' 张截图'+(links.length?' · '+links.length+' 个写作版本':'')+'</small></summary>'+(p.text?'<p class="iteration-pre">'+esc(p.text)+'</p>':'')+PLAN_ROLES.filter(k=>p.parts?.[k]).map(k=>'<div class="diagnostic-line"><strong>'+PLAN_LABELS[k]+'</strong><p>'+esc(p.parts[k])+'</p></div>').join('')+planImages(arr(p.assets),false,p.id)+ (links.length?'<div class="plan-related"><small>关联写作</small>'+links.map(x=>button('versionOpen',vn(x.v)+' ↗','data-owner="'+esc(x.owner.id)+'" data-version="'+esc(key(x.v))+'" class="textbtn"')).join('')+'</div>':'')+'<div class="toolbar">'+button('personalVersion','据此添加修改稿','data-plan="'+esc(refValue(e,p))+'" class="primary"')+button('planCompare','对照构思 / 作文','data-id="'+esc(p.id)+'"')+button('planCopy','基于此构思继续修改','data-id="'+esc(p.id)+'"')+'</div><details class="version-more"><summary>外部 AI 诊断</summary><div class="toolbar">'+iterationActions('plan_review',p.id)+'</div>'+diagnosticHtml(e,'plan_review',p.id)+'</details></details>'}).reverse().join('')+'</details>':'')+'</section>';
 }
 async function submitPlan(e){
  if(planSaving)return;clearTimeout(planTimer);planSaving=true;try{const next=structuredClone(state),record=next.essays.find(x=>x.id===e.id),p=savePlan(record,draftOf(record));
@@ -809,7 +831,7 @@ async function addPlanImages(e,fs){
 async function copyPlanToDraft(e,id){
  const p=plansOf(e).find(p=>p.id===id),d=draftOf(e);if(!p)throw Error('构思不存在');
  if((planText(d).trim()||d.assets.length)&&!confirm('用已保存的构思填充当前未提交草稿？已保存的历史版本不受影响。'))return;
- e.planDraft={text:p.text,parts:structuredClone(p.parts),assets:p.assets.map(a=>({...a,id:uid()}))};await persistRender();$('#plan')?.focus();
+ e.planDraft={text:p.text,parts:structuredClone(p.parts),assets:visiblePlanAssets(p).map(a=>({...a,id:uid()}))};await persistRender();$('#plan')?.focus();
 }
 function planCompareDialog(e,id){
  const p=plansOf(e).find(p=>p.id===id);if(!p)throw Error('构思不存在');
@@ -864,7 +886,7 @@ async function exportIterationContext(e,type,id){
  const context={format:'writing-lab-iteration-context-1',type,essay_id:e.id,target_id:id,source_text:type==='plan_review'?planText(t):t.text,question:e.review.question.prompt,question_forms:e.review.question.forms,question_logic:e.review.question.logic,paragraphs:type==='plan_review'?t.parts:t.paragraphs,knowledge:candidates(state,e).map(k=>({id:k.id,title:k.title,text:k.text,meaning:k.meaning,condition:k.condition,sources:k.sources.map(s=>({title:s.title,page:s.page})),functions:k.functions,parts:k.parts})),instruction:'请读取 iteration-prompt.txt，仅输出 writing-lab-iteration-1 JSON，保留准确目标和原文快照；不得上传到网站或替换源文本。'};
  const entries=[['context.json',JSON.stringify(context,null,2)],['AI-prompt.txt',await fetch('./iteration-prompt.txt?v=1.4.5.1').then(r=>{if(!r.ok)throw Error('无法读取诊断指令');return r.text()})]];
  for(const [i,a] of e.assets.entries())entries.push(['question-'+(i+1)+'.'+(a.blob.type.split('/')[1]||'png'),await a.blob.arrayBuffer()]);
- if(type==='plan_review')for(const [i,a] of t.assets.entries())entries.push(['plan-'+(i+1)+'.'+(a.blob.type.split('/')[1]||'png'),await a.blob.arrayBuffer()]);
+ if(type==='plan_review')for(const [i,a] of visiblePlanAssets(t).entries())entries.push(['plan-'+(i+1)+'.'+(a.blob.type.split('/')[1]||'png'),await a.blob.arrayBuffer()]);
  const blob=zip(entries);if(blob.size>50*1024*1024)throw Error('诊断材料超过50MB，请单独准备图片');
  dl(blob,'Writing_Lab_'+type+'_'+today()+'.zip');toast('已导出本地材料，是否交给外部 AI 由你决定');
 }
