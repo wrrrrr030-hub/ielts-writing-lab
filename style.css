@@ -451,3 +451,4 @@ body.rl-dark #app .knowledge-row strong,body.rl-dark #app .lib-detail .lib-engli
 body.rl-dark #app .muted,body.rl-dark #app .sub,body.rl-dark #app .lib-translate,body.rl-dark #app .lib-meaning,body.rl-dark #app .rl-feature small{color:#b2c3b8}
 body.rl-dark #app input,body.rl-dark #app select,body.rl-dark #app textarea{background:#283c31;border-color:#40554b;color:#e5efe9}
 body.rl-dark #app .rl-visual{color:#8fbaa4}
+.rl-history-row{border-bottom:1px solid var(--line,#e1e5ec);padding:12px 0}.rl-history-row p{margin:6px 0}.rl-history-row strong{font-size:14px}.rl-import-preview article{overflow-wrap:anywhere}.rl-import-preview article p{white-space:pre-wrap}.lib-detail-section button{margin:4px 4px 4px 0;max-width:100%;white-space:normal}.lib-english{white-space:pre-wrap}

@@ -1,7 +1,7 @@
 name: Resource Library RC regression
 on:
   push:
-    branches: [resource-library-2-rc1]
+    branches: [resource-library-2-rc1, main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -14,7 +14,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm test && node test-ui.mjs && node test-resource-library.mjs
+      - run: npm test && node test-ui.mjs && node test-resource-library.mjs && node test-library-release.mjs
       - run: npm install --no-save playwright
       - run: npx playwright install --with-deps chromium
       - name: Test isolated browser context
@@ -22,3 +22,7 @@ jobs:
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/writing-lab-http.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
           node test-resource-browser.mjs
+          node test-browser.mjs
+          node test-import-compat.mjs
+          node test-iteration.mjs
+          node test-library-replacement.mjs

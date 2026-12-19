@@ -1,5 +1,5 @@
-import {parseCorpus2,qualityFlags,isUsable,dimensionMatches,searchLibrary} from './resource-library.js';
-import {knowledgeKind} from './matching.js?v=1.4.3-knowledge';
+import {parseCorpus2,qualityFlags,isUsable,dimensionMatches,searchLibrary} from './resource-library.js?v=2.0-resource-rc2';
+import {knowledgeKind} from './matching.js?v=2.0-resource-rc2';
 // Pure helpers for additive workspace fields. Existing IDs and originals are never changed.
 export const FORMS=['line','bar','pie','table','mixed','process','map','diagram'];
 export const LOGICS=['dynamic','static','mixed','process','spatial'];
@@ -7,7 +7,7 @@ export const primaryForm=e=>{let f=[...new Set(e.review.question.forms)];return 
 export const nature=e=>{let f=primaryForm(e),l=e.review.question.logic;return ['process','map','diagram'].includes(f)?'nondata':l.includes('mixed')||l.includes('dynamic')&&l.includes('static')?'mixed':l.includes('dynamic')?'dynamic':l.includes('static')?'static':'unknown'};
 export const originalBand=e=>{let a=e.review.original.assessment;return Number.isFinite(a.overall)&&Object.values(a.criteria).every(c=>Number.isFinite(c.band))?a.overall:null};
 export function stats(es){let active=es.filter(e=>!e.trash),scored=active.map(originalBand).filter(x=>x!==null),coverage={};for(let e of active){let key=nature(e)+'/'+primaryForm(e);coverage[key]=(coverage[key]||0)+1}return {count:active.length,scored:scored.length,average:scored.length?scored.reduce((a,b)=>a+b,0)/scored.length:null,max:scored.length?Math.max(...scored):null,reached:scored.filter(x=>x>=6.5).length,coverage}}
-export function normalizeWorkspace(s){s.resources??=[];s.knowledge??=[];s.knowledgeLinks??=[];s.settings??={};s.libraryVersion??='2.0';s.importBatches??=[];s.knowledgeGroups??=[];s.knowledgeRelations??=[];return s}
+export function normalizeWorkspace(s){s.resources??=[];s.knowledge??=[];s.knowledgeLinks??=[];s.settings??={};s.libraryVersion??='2.0';s.importBatches??=[];s.knowledgeGroups??=[];s.knowledgeRelations??=[];s.libraryEvents??=[];return s}
 const clean=s=>String(s??'').trim();
 const norm=s=>clean(s).replace(/\s+/g,' ').toLowerCase();
 export function parseCorpus(x){if(x?.format==='writing-lab-corpus-2')return parseCorpus2(x);if(x?.format!=='writing-lab-corpus-1'||!Array.isArray(x.items)||x.items.length>5000)throw Error('资料 JSON 格式无效');let ids=new Set();return x.items.map(k=>{if(typeof k.id!=='string'||!k.id.trim()||ids.has(k.id)||typeof k.text!=='string'||!k.text.trim()||k.text.length>30000)throw Error('知识 ID 或内容无效');ids.add(k.id);if(k.page!=null&&(!Number.isInteger(k.page)||k.page<1))throw Error('页码无效');for(let p of ['forms','logic','parts','keywords','functions','examples','match_phrases'])if(k[p]!==undefined&&(!Array.isArray(k[p])||!k[p].every(v=>typeof v==='string')))throw Error('分类格式无效');return {externalId:k.id,title:clean(k.title)||k.text.slice(0,60),text:k.text,meaning:clean(k.meaning),condition:clean(k.condition),kind:clean(k.kind)||'功能句式',forms:k.forms||[],logic:k.logic||[],parts:k.parts||[],keywords:k.keywords||[],functions:k.functions||[],examples:k.examples||[],match_phrases:k.match_phrases||[],priority:['必背','进阶','拓展'].includes(k.priority)?k.priority:'',origin:clean(k.origin),page:k.page??null,source:clean(k.source)||clean(x.title),file:clean(k.file)}})}

@@ -1,4 +1,4 @@
-import {isUsable,dimensionMatches} from './resource-library.js';
+import {isUsable,dimensionMatches} from './resource-library.js?v=2.0-resource-rc2';
 // Deterministic local evidence, never a claim of semantic or factual correctness.
 // No imported text leaves this browser. Derived results are not persisted.
 const arr=x=>Array.isArray(x)?x:[];
@@ -40,10 +40,10 @@ export function knowledgeKind(k){
  return k.kind;
 }
 function templatePattern(txt){
- const chunks=String(txt||'').split(/(\[[^\]]+\]|\b[A-Z]\b|£X)/g);
+ const chunks=String(txt||'').split(/(\{\{[a-z0-9_]+\}\}|\[[^\]]+\]|\b[A-Z]\b|£X)/g);
  let fixed=0,hasSlot=false;
  const pat=chunks.map(c=>{
-  if(/^(?:\[[^\]]+\]|[A-Z]|£X)$/.test(c)){hasSlot=true;return '[^.!?;\\n]{1,90}?'}
+  if(/^(?:\{\{[a-z0-9_]+\}\}|\[[^\]]+\]|[A-Z]|£X)$/.test(c)){hasSlot=true;return '[^.!?;\\n]{1,90}?'}
   fixed+=(c.match(/[a-zA-Z]{2,}/g)||[]).length;
   return escapeRE(c).replace(/\s+/g,'\\s+');
  }).join('').replace(/(?:\\\.|\\;)+$/,'');
@@ -74,14 +74,14 @@ function sentenceRole(v,sentence){
  return null;
 }
 function patterns(k){
- if(k.kind==='核心词汇'){
+ if(['核心词汇','单词','短语'].includes(k.kind)){
   return k.text.split(/[,;\/]/).map(x=>x.trim()).filter(x=>/^[a-z]+(?: [a-z]+)*$/i.test(x)&&x.length>2).map(x=>{
    const irregular={rise:'rise|rises|rose|risen|rising',fall:'fall|falls|fell|fallen|falling',grow:'grow|grows|grew|grown|growing',halve:'halve|halves|halved|halving'};
    let stem=x.endsWith('e')?x.slice(0,-1):x;
    return new RegExp('\\b(?:'+(irregular[x]||escapeRE(x)+'|'+escapeRE(stem)+'(?:ed|ing|es)|'+escapeRE(x)+'s')+')\\b','i')
   });
  }
- if(k.kind==='审题方法')return [];
+ if(['审题方法','范文','题目资料','写作模板'].includes(k.kind))return [];
  const custom=arr(k.match_phrases).filter(x=>typeof x==='string'&&x.trim().length>=3&&x.length<=200).map(x=>new RegExp('\\b'+escapeRE(x.trim()).replace(/\s+/g,'\\s+')+'\\b','i'));
  const template=templatePattern(k.text);
  return [...custom,...(template?[template]:[])];
@@ -102,6 +102,7 @@ export function localMatches(s,e){
   let direct=[],suggestions=[],role=sentenceRole(v,sentence);
   for(const entry of entries){
    const {k,rule,patterns:ps}=entry;
+   if(role&&!dimensionMatches(k,'parts',role))continue;
    const match=rule?sentence.quote.match(rule.test):ps.map(p=>sentence.quote.match(p)).find(Boolean);
    if(match){direct.push({k,rule,match});continue}
    if(k.kind!=='功能句式'||(role&&arr(k.parts).length&&!k.parts.includes(role)))continue;

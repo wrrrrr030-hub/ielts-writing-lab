@@ -15,12 +15,15 @@ export function pageCandidates(lines,page,file){
 }
 export function layoutLines(items){
  const rows=[];for(const item of items){if(typeof item.str!=='string'||!item.str.trim())continue;const [,,,,x,y]=item.transform||[];if(!Number.isFinite(x)||!Number.isFinite(y))continue;let row=rows.find(r=>Math.abs(r.y-y)<=3);if(!row){row={y,cells:[]};rows.push(row)}row.cells.push({x,text:item.str,width:item.width||0})}
- return rows.sort((a,b)=>b.y-a.y).map(r=>r.cells.sort((a,b)=>a.x-b.x).map(x=>x.text).join(' ').trim());
+ return rows.sort((a,b)=>b.y-a.y).flatMap(r=>{const cells=r.cells.sort((a,b)=>a.x-b.x);let chunks=[],chunk=[],end=-Infinity;for(const c of cells){if(chunk.length&&c.x-end>35){chunks.push(chunk.join(' ').trim());chunk=[]}chunk.push(c.text);end=Math.max(end,c.x+c.width)}if(chunk.length)chunks.push(chunk.join(' ').trim());return chunks});
 }
-export async function extractLocalPDF(blob,file,onProgress=()=>{},signal){
+async function openLocalPDF(blob){
  const lib=await import('./preview/v2/vendor/pdfjs/pdf.min.mjs');
  lib.GlobalWorkerOptions.workerSrc=new URL('./preview/v2/vendor/pdfjs/pdf.worker.min.mjs',import.meta.url).href;
- const task=lib.getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false,useSystemFonts:false,disableFontFace:true,useWasm:false});
+ return lib.getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false,useSystemFonts:false,disableFontFace:true,useWasm:false});
+}
+export async function getLocalPDFPageCount(blob){const task=await openLocalPDF(blob);try{const n=(await task.promise).numPages;if(n<1||n>200)throw Error('PDF 页数不在1–200范围');return n}finally{await task.destroy()}}
+export async function extractLocalPDF(blob,file,onProgress=()=>{},signal){const task=await openLocalPDF(blob);
  try{const doc=await task.promise;if(doc.numPages>200)throw Error('PDF 超过200页，请拆分');const result={pages:doc.numPages,items:[],failed:[],scanned:[]};
   for(let i=1;i<=doc.numPages;i++){if(signal?.aborted)throw Error('已取消PDF解析');try{const p=await doc.getPage(i);const content=await p.getTextContent();const lines=layoutLines(content.items);if(lines.length)result.items.push(...pageCandidates(lines,i,file));else result.scanned.push(i);p.cleanup()}catch{result.failed.push(i)}if(result.items.length>5000)throw Error('候选超过5000条，请拆分');onProgress(i,doc.numPages)}
   return result;

@@ -1,4 +1,4 @@
-import {features,groups,qualityFlags,featureIds} from './resource-library.js';
+import {features,groups,qualityFlags,featureIds} from './resource-library.js?v=2.0-resource-rc2';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const btn=(action,label,attrs='')=>'<button type="button" data-action="'+action+'" '+attrs+'>'+esc(label)+'</button>';
 const paths={increase:'M8 49 L30 39 L51 25 L76 10',decrease:'M8 10 L30 24 L51 36 L76 49',stable:'M8 29 L76 29',fluctuate:'M8 42 L25 14 L43 39 L58 10 L76 28',peak:'M8 49 L42 9 L76 37',trough:'M8 10 L42 49 L76 30',recovery:'M8 16 L42 49 L76 12',reversal:'M8 49 L42 10 L76 41',level_off:'M8 49 L40 14 L76 14',overtake:'M8 48 L76 9 M8 10 L76 45',gap_narrow:'M8 8 L76 22 M8 50 L76 31',gap_widen:'M8 23 L76 6 M8 31 L76 50'};
