@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
 import {localMatches,resolveKnowledgeId,knowledgeKind} from './matching.js';
-import {zip} from './core.js';import {candidates} from './knowledge.js';
+import {zip,unzip} from './core.js';import {candidates} from './knowledge.js';
 const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});const context=await browser.newContext({acceptDownloads:true});let p=await context.newPage();let errors=[];p.on('pageerror',e=>errors.push(e.message));let dialogs=[];let accept=true;p.on('dialog',async d=>{dialogs.push(d.message());if(accept)await d.accept();else await d.dismiss()});
 const review=JSON.parse(await readFile('demo-review.json','utf8')),id=randomUUID(),oldId=randomUUID(),noteId=randomUUID(),resourceId=randomUUID();
 const oldKnowledge={id:oldId,kind:'功能句式',title:'OLD LIBRARY',text:'Old expression.',meaning:'old',condition:'old',forms:[],logic:[],parts:[],keywords:[],sources:[{resourceId,title:'old.pdf',file:'old.pdf',page:1}]};
@@ -67,7 +67,8 @@ assert.equal(knowledgeKind(gRule),'语法示例');assert.ok(localMatches({knowle
 
  assert.equal(knowledgeKind(grammarEntry),'数值表达规则');let local=localMatches(snap,snap.essays[0]);assert.ok(local.some(m=>m.knowledgeId===matchId&&m.version==='original'));assert.ok(local.some(m=>m.knowledgeId===gId&&m.status==='data_check'));
 for(const m of local){let v=[snap.essays[0].review.original,...snap.essays[0].versions].find(v=>(v.localId||'original')===m.version);assert.equal(v.text.slice(m.start,m.end),m.quote)}
-await p.evaluate(s=>new Promise((resolve,reject)=>{let r=indexedDB.open('ielts-writing-lab-v12',1);r.onsuccess=()=>{let d=r.result,tx=d.transaction('workspace','readwrite');tx.objectStore('workspace').put(s,'state');tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>reject(tx.error)}}),snap);
+// Mutate only matching fields inside IndexedDB; Playwright's Node serialization cannot round-trip Blob.
+await p.evaluate(({matchEntry,grammarEntry,matches})=>new Promise((resolve,reject)=>{let r=indexedDB.open('ielts-writing-lab-v12',1);r.onsuccess=()=>{let d=r.result,tx=d.transaction('workspace','readwrite'),store=tx.objectStore('workspace'),q=store.get('state');q.onsuccess=()=>{let current=q.result;current.knowledge.push(matchEntry,grammarEntry);current.essays[0].review.corpus_matches=matches;store.put(current,'state')};tx.oncomplete=()=>{d.close();resolve()};tx.onerror=()=>reject(tx.error)}}),{matchEntry,grammarEntry,matches:snap.essays[0].review.corpus_matches});
 await p.reload();await p.locator('main h1').waitFor();await p.getByRole('button',{name:'写作档案'}).click();await p.getByText(review.essay.title,{exact:true}).first().click();
 await p.locator('.knowledge-workbench').first().waitFor();assert.equal(await p.locator('.knowledge-version-group').count(),2);assert.equal(await p.locator('.textpane > .pane-knowledge').count(),2);for(const d of await p.locator('.more-evidence').all())await d.locator('summary').click();await p.locator('.knowledge-evidence:visible').filter({hasText:'Trend vocabulary'}).first().getByRole('button',{name:'查看知识'}).click();await p.locator('dialog').getByText('Synthetic source',{exact:false}).first().waitFor();await p.locator('dialog').getByRole('button',{name:'定位作文原句'}).first().click();await p.locator('.essaytext .focus-change').first().waitFor();
 await p.getByRole('button',{name:'隐藏知识关联'}).click();await p.locator('.knowledge-workbench').first().waitFor({state:'detached'});assert.equal(await p.locator('.knowledge-workbench').count(),0);await p.getByRole('button',{name:'显示知识关联'}).click();
@@ -115,7 +116,8 @@ await p.locator('.essay-row').getByText('已复盘',{exact:true}).waitFor();
 await p.getByRole('button',{name:'设置',exact:true}).click();
 const download=p.waitForEvent('download',{timeout:12000});await p.getByRole('button',{name:'导出 ZIP'}).click();
 const backupFile=await (await download.catch(async e=>{console.log('Backup toast:',await p.locator('#toast').textContent());throw e})).path();
-await p.locator('#restore').setInputFiles(backupFile);
+const backupBytes=await readFile(backupFile);const contents=await unzip(backupBytes.buffer.slice(backupBytes.byteOffset,backupBytes.byteOffset+backupBytes.byteLength));assert.equal(new TextDecoder().decode(contents.get('resource-'+rid+'.pdf')),'%PDF-1.4\n%%EOF');
+await p.locator('#restore').setInputFiles({name:'backup.zip',mimeType:'application/zip',buffer:backupBytes});
 await p.getByRole('button',{name:'合并（保留已有记录）'}).click();
 await p.getByText('恢复完成',{exact:true}).waitFor();
 const restored=await db();assert.equal(restored.essays.length,finalState.essays.length);assert.deepEqual(restored.notes,finalState.notes);assert.equal(restored.knowledge.length,finalState.knowledge.length);
