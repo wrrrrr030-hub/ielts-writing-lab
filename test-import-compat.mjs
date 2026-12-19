@@ -1,3 +1,4 @@
+import {TEST_BASE} from './scripts/test-base.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -28,7 +29,7 @@ const browser=await chromium.launch({headless:true,args:['--no-sandbox']}),conte
 const file=(name,obj)=>({name,mimeType:'application/json',buffer:Buffer.from(JSON.stringify(obj))});
 const db=()=>p.evaluate(()=>new Promise((resolve,reject)=>{const r=indexedDB.open('ielts-writing-lab-v12',1);r.onsuccess=()=>{const d=r.result,q=d.transaction('workspace').objectStore('workspace').get('state');q.onsuccess=()=>{const state=q.result;for(const e of state.essays)for(const a of e.assets)a.blob={type:a.blob.type,size:a.blob.size};d.close();resolve(state)};q.onerror=()=>reject(q.error)};r.onerror=()=>reject(r.error)}));
 try{
- await p.goto('http://127.0.0.1:8812/');await p.locator('main h1').waitFor();
+ await p.goto(TEST_BASE);await p.locator('main h1').waitFor();
  await p.getByRole('button',{name:'＋ 导入作文',exact:true}).click();
  await p.locator('#files').setInputFiles(file('bad.json',invalid));await p.getByText(/读取失败.*analysis.opening/s).waitFor();assert.match(await p.locator('#preview').textContent(),/essay.title/);
  for(const [index,d] of [alternate,{...alternate,question:{...alternate.question,data:alternate.question.data.map(x=>({...x,item:x.country}))}}].entries()){

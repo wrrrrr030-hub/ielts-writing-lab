@@ -1,0 +1,166 @@
+name: Writing Lab CI and Pages release
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish main to GitHub Pages only after every CI and manual release gate is satisfied'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: writing-lab-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Unit and integrity regression
+        run: npm test && node test-ui.mjs && node test-resource-library.mjs && node test-library-release.mjs
+      - name: Build exact static site and verify assets
+        env:
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          node scripts/build-pages.mjs dist
+          node scripts/verify-pages.mjs dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: writing-lab-site
+          path: dist/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 7
+
+  browser:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [library, legacy]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: writing-lab-site
+          path: site-origin/ielts-writing-lab
+      - run: node scripts/verify-pages.mjs site-origin/ielts-writing-lab
+      - name: Install pinned browser test tools (not part of site)
+        run: |
+          npm install --no-save --package-lock=false playwright@1.62.1
+          npx --no-install playwright install --with-deps chromium
+      - name: Regression against the exact Pages package under its project path
+        env:
+          TEST_URL: http://127.0.0.1:8765/ielts-writing-lab/
+          SUITE: ${{ matrix.suite }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory site-origin > /tmp/writing-lab-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          ready=0
+          for i in $(seq 1 30); do
+            if curl -fsS "${TEST_URL}release.json" >/dev/null; then ready=1; break; fi
+            sleep 1
+          done
+          test "$ready" -eq 1
+          if [[ "$SUITE" = library ]]; then
+            tests=(test-pages-smoke.mjs test-resource-browser.mjs test-resource-v2-browser.mjs test-library-replacement.mjs)
+          else
+            tests=(test-browser.mjs test-import-compat.mjs test-iteration.mjs test-archive-preview.mjs)
+          fi
+          mkdir -p ci-logs
+          rc=0
+          for test in "${tests[@]}"; do
+            echo "=== $test ==="
+            if node "$test" 2>&1 | tee "ci-logs/${test%.mjs}.log"; then
+              echo "PASS $test" >> "$GITHUB_STEP_SUMMARY"
+            else
+              echo "FAIL $test" >> "$GITHUB_STEP_SUMMARY"
+              rc=1
+            fi
+          done
+          cp /tmp/writing-lab-http.log ci-logs/http.log
+          exit "$rc"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: browser-${{ matrix.suite }}-diagnostics
+          path: |
+            ci-logs/
+            *.png
+          if-no-files-found: ignore
+          retention-days: 7
+
+  publish:
+    needs: [build, browser]
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.publish == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: writing-lab-production-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/download-artifact@v4
+        with:
+          name: writing-lab-site
+          path: dist
+      - name: Verify exact previously tested artifact and ensure main did not move
+        env:
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          node scripts/verify-pages.mjs dist
+          node -e "if(require('./dist/release.json').commit!==process.env.RELEASE_SHA)process.exit(1)"
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$RELEASE_SHA"
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - name: Deploy tested package
+        id: deployment
+        uses: actions/deploy-pages@v4
+      - name: Verify published commit
+        env:
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          for i in $(seq 1 12); do
+            if curl -fsS "${PAGE_URL%/}/release.json?v=${RELEASE_SHA}" -o /tmp/release.json &&
+              node -e "if(require('/tmp/release.json').commit!==process.env.RELEASE_SHA)process.exit(1)"; then
+              echo "Published and verified ${RELEASE_SHA} at ${PAGE_URL}" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1

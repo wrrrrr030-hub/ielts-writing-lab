@@ -1,3 +1,4 @@
+import {TEST_BASE} from './scripts/test-base.mjs';
 // Optional release gate. Requires an actual Chromium installation and Playwright.
 // Start python -m http.server 8765 from this directory, then node test-browser.mjs.
 // Always runs in a new isolated browser context with synthetic records only.
@@ -5,7 +6,7 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
-const base=process.env.TEST_URL||'http://127.0.0.1:8765/';
+const base=TEST_BASE;
 assert.match(base,/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?\//,'Use an isolated localhost candidate, never production');
 const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{})});
 const context=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true});
@@ -26,17 +27,17 @@ try{
  await page.reload();await nav('archive');await page.locator('[data-action="open"][data-id="'+id+'"]').first().click();
  await page.locator('.reading-grid').waitFor();
  assert.equal(await page.locator('.reading-grid .essaytext').count(),2);
- await click('syncScroll');await waitSaved();assert.equal((await dbState()).settings.syncScroll,false);
- await click('syncScroll');await waitSaved();assert.equal((await dbState()).settings.syncScroll,true);
+ if(!await page.locator('.display-menu').evaluate(e=>e.open))await page.locator('.display-menu summary').click();await click('syncScroll');await waitSaved();assert.equal((await dbState()).settings.syncScroll,false);
+ if(!await page.locator('.display-menu').evaluate(e=>e.open))await page.locator('.display-menu summary').click();await click('syncScroll');await waitSaved();assert.equal((await dbState()).settings.syncScroll,true);
  await page.locator('.review-tabs [data-action="tab"][data-tab="question"]').click();await click('contextLibrary');
  await page.locator('.library-context').waitFor();
  const fixture={format:'writing-lab-corpus-1',title:'Synthetic',items:[{id:'test-source',title:'Trend',text:'rose steadily',meaning:'上升',condition:'增长',kind:'功能句式',file:'synthetic.pdf',page:1}]};
  // Local-only synthetic PDF with a valid PDF header; browser native viewer is a separate manual test.
  const pdf=Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Count 0 /Kids [] >>\nendobj\n%%EOF\n');
  await page.locator('#library-import').setInputFiles([{name:'synthetic.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))},{name:'synthetic.pdf',mimeType:'application/pdf',buffer:pdf}]);
- await waitSaved();await page.getByText('1 条知识',{exact:true}).waitFor();
- await click('knowledgeOpen');await page.locator('#dialog [data-action=pdfView]').waitFor();await click('knowledgeSave');await waitSaved();
- await page.locator('#lib-saved').selectOption('yes');await page.getByText('1 条知识',{exact:true}).waitFor();
+ await page.getByRole('heading',{name:'资料导入审核'}).waitFor();await page.locator('#rl-import-approve').check();await click('rlImportApply');await waitSaved();await page.getByText('1 条知识',{exact:true}).waitFor();
+ await page.locator('.knowledge-row').first().click();await click('knowledgeOpen');await page.locator('#dialog [data-action=pdfView]').waitFor();await click('knowledgeSave',page.locator('#dialog'));await waitSaved();
+ if(!await page.locator('.lib-advanced').evaluate(e=>e.open))await page.locator('.lib-advanced summary').click();await page.locator('#lib-saved').selectOption('yes');await page.getByText('1 条知识',{exact:true}).waitFor();
  await click('backToEssay');await page.locator('.review-tabs [data-action="tab"][data-tab="summary"]').click();
  await page.locator('[data-action="rewrite"]').last().click();
  await page.locator('#rewriteform [name="original"]').fill('This is an independently written synthetic essay.');

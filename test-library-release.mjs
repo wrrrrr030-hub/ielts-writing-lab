@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import {captureBatch,rollbackBatch,recordUsage,validateLibraryReferences} from './library-history.js';
+import {makeBackupParts,readBackupParts} from './backup-parts.js';
+import {zip} from './core.js';
+const old={knowledge:[{id:'old',text:'old text'}],resources:[],knowledgeGroups:[],knowledgeRelations:[],importBatches:[],libraryEvents:[],essays:[{id:'e',review:{original:{text:'exact original'}}}],notes:[{id:'n',quote:'exact'}],knowledgeLinks:[{knowledgeId:'old',saved:true}]},next=structuredClone(old);
+next.knowledge[0].deleted=true;next.knowledge.push({id:'new',text:'new pattern'});next.knowledgeGroups.push({id:'g',memberIds:['new']});next.resources.push({id:'pdf',blob:new Blob(['%PDF-1.7'])});next.importBatches.push(captureBatch(old,next,'batch'));recordUsage(next,'new','apply_plan','new pattern',{essayId:'e'},()=> 'event');next.knowledgeLinks.push({knowledgeId:'new',saved:true});
+validateLibraryReferences(next);let conflict=structuredClone(next);conflict.knowledge[1].text='user changed';assert.throws(()=>rollbackBatch(conflict,'batch'),/后续编辑/);
+rollbackBatch(next,'batch');assert.equal(next.knowledge[0].deleted,undefined);assert.equal(next.knowledge[1].deleted,true);assert.deepEqual(next.essays,old.essays);assert.deepEqual(next.notes,old.notes);assert.equal(next.knowledgeLinks.length,2);assert.equal(next.libraryEvents.length,1);assert.equal(next.resources[0].blob.size,8);assert.equal(next.knowledgeGroups.length,0);
+const entries=[['manifest.json','{"format":"writing-lab-backup-1"}'],['database.json',JSON.stringify(next)],['resource.pdf',new Uint8Array(9*1024*1024).fill(65)]];
+let parts=await makeBackupParts(entries,'batch',8*1024*1024);assert(parts.length>1);let map=await readBackupParts(parts.reverse());assert.equal(map.get('resource.pdf').length,9*1024*1024);assert.throws(()=>validateLibraryReferences({...next,knowledgeGroups:[{id:'wrong',memberIds:['absent']}]}),/引用/);await assert.rejects(readBackupParts(parts.slice(1)),/缺卷/);assert.equal((await readBackupParts([zip(entries.slice(0,2))])).size,2);
+console.log('PASS release: conflict-safe batch rollback, immutable essay/notes, retained links/PDF, split backup and legacy backup, missing part rejection.');

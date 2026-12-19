@@ -1,0 +1,648 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Writing Lab Corpus 2.0",
+  "type": "object",
+  "properties": {
+    "format": {
+      "const": "writing-lab-corpus-2"
+    },
+    "schemaVersion": {
+      "const": "2.0"
+    },
+    "taxonomyVersion": {
+      "const": "2.0.0"
+    },
+    "batchExternalId": {
+      "type": "string",
+      "maxLength": 200
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "externalDocumentId": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "fileName": {
+            "type": "string",
+            "maxLength": 240
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "sha256": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-fA-F0-9]{64}$"
+          },
+          "actualPageCount": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 200
+          },
+          "origin": {
+            "enum": [
+              "pdf",
+              "manual",
+              "json"
+            ]
+          }
+        },
+        "required": [
+          "externalDocumentId",
+          "fileName",
+          "title",
+          "sha256",
+          "actualPageCount",
+          "origin"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 200,
+      "uniqueItems": true
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "externalId": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "type": {
+            "enum": [
+              "method",
+              "essay_template",
+              "paragraph_template",
+              "sentence_pattern",
+              "phrase",
+              "word",
+              "grammar_rule",
+              "grammar_example",
+              "data_rule",
+              "model_essay",
+              "question_asset"
+            ]
+          },
+          "titleZh": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "content": {
+            "type": "object",
+            "properties": {
+              "en": {
+                "type": "string",
+                "maxLength": 30000
+              },
+              "zh": {
+                "type": "string",
+                "maxLength": 30000
+              },
+              "originalText": {
+                "type": "string",
+                "maxLength": 30000
+              }
+            },
+            "required": [
+              "en",
+              "zh",
+              "originalText"
+            ],
+            "additionalProperties": false
+          },
+          "classification": {
+            "type": "object",
+            "properties": {
+              "scope": {
+                "type": "object",
+                "properties": {
+                  "logic": {
+                    "enum": [
+                      "specific",
+                      "general",
+                      "unknown"
+                    ]
+                  },
+                  "forms": {
+                    "enum": [
+                      "specific",
+                      "general",
+                      "unknown"
+                    ]
+                  },
+                  "subtypes": {
+                    "enum": [
+                      "specific",
+                      "general",
+                      "unknown"
+                    ]
+                  },
+                  "paragraphs": {
+                    "enum": [
+                      "specific",
+                      "general",
+                      "unknown"
+                    ]
+                  }
+                },
+                "required": [
+                  "logic",
+                  "forms",
+                  "subtypes",
+                  "paragraphs"
+                ],
+                "additionalProperties": false
+              },
+              "logic": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "dynamic",
+                    "static",
+                    "mixed",
+                    "process",
+                    "spatial"
+                  ]
+                },
+                "maxItems": 100,
+                "uniqueItems": true
+              },
+              "forms": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "line",
+                    "bar",
+                    "pie",
+                    "table",
+                    "mixed",
+                    "process",
+                    "map",
+                    "diagram",
+                    "other"
+                  ]
+                },
+                "maxItems": 100,
+                "uniqueItems": true
+              },
+              "subtypes": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "dynamic_line",
+                    "dynamic_bar",
+                    "dynamic_pie",
+                    "dynamic_table",
+                    "static_bar",
+                    "static_pie",
+                    "static_table",
+                    "mixed_dd",
+                    "mixed_ss",
+                    "mixed_ds",
+                    "manufacturing",
+                    "natural_cycle",
+                    "natural_linear",
+                    "map_change",
+                    "map_layout"
+                  ]
+                },
+                "maxItems": 100,
+                "uniqueItems": true
+              },
+              "paragraphs": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "intro",
+                    "overview",
+                    "body",
+                    "body1",
+                    "body2",
+                    "other",
+                    "general"
+                  ]
+                },
+                "maxItems": 100,
+                "uniqueItems": true
+              },
+              "functions": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "prompt_paraphrase",
+                    "grouping",
+                    "overview",
+                    "linking_chart",
+                    "increase",
+                    "decrease",
+                    "stable",
+                    "fluctuate",
+                    "peak",
+                    "trough",
+                    "recovery",
+                    "reversal",
+                    "level_off",
+                    "overtake",
+                    "change_extent",
+                    "value_at",
+                    "value_to",
+                    "value_by",
+                    "start_end",
+                    "percentage_point",
+                    "relative_change",
+                    "approximation",
+                    "range",
+                    "share",
+                    "combined_share",
+                    "remainder",
+                    "share_change",
+                    "dominance",
+                    "higher_lower",
+                    "rank",
+                    "extreme",
+                    "multiple",
+                    "exact_difference",
+                    "similar",
+                    "gap_narrow",
+                    "gap_widen",
+                    "far_ahead",
+                    "respectively",
+                    "multi_time",
+                    "with_clause",
+                    "participle_result",
+                    "combined_compare",
+                    "step_order",
+                    "cycle",
+                    "branch",
+                    "transform",
+                    "simultaneous",
+                    "location",
+                    "addition",
+                    "expansion",
+                    "replacement",
+                    "retained",
+                    "removal",
+                    "relocation",
+                    "tense",
+                    "agreement",
+                    "preposition",
+                    "collocation",
+                    "grammar",
+                    "linking",
+                    "article"
+                  ]
+                },
+                "maxItems": 100,
+                "uniqueItems": true
+              },
+              "priority": {
+                "enum": [
+                  "essential",
+                  "advanced",
+                  "extension",
+                  "unknown"
+                ]
+              }
+            },
+            "required": [
+              "scope",
+              "logic",
+              "forms",
+              "subtypes",
+              "paragraphs",
+              "functions",
+              "priority"
+            ],
+            "additionalProperties": false
+          },
+          "usage": {
+            "type": "object",
+            "properties": {
+              "conditions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 30000
+                },
+                "maxItems": 100,
+                "uniqueItems": true
+              },
+              "restrictions": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 30000
+                },
+                "maxItems": 100,
+                "uniqueItems": true
+              },
+              "units": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 30000
+                },
+                "maxItems": 100,
+                "uniqueItems": true
+              },
+              "requiredFacts": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 30000
+                },
+                "maxItems": 100,
+                "uniqueItems": true
+              },
+              "grammarNotes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 30000
+                },
+                "maxItems": 100,
+                "uniqueItems": true
+              }
+            },
+            "required": [
+              "conditions",
+              "restrictions",
+              "units",
+              "requiredFacts",
+              "grammarNotes"
+            ],
+            "additionalProperties": false
+          },
+          "slots": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z][a-zA-Z0-9_]*$"
+                },
+                "type": {
+                  "enum": [
+                    "subject",
+                    "value",
+                    "year",
+                    "unit",
+                    "category",
+                    "free_text"
+                  ]
+                },
+                "required": {
+                  "type": "boolean"
+                },
+                "unit": {
+                  "type": "string",
+                  "maxLength": 30000
+                },
+                "constraints": {
+                  "type": "object"
+                }
+              },
+              "required": [
+                "key",
+                "type",
+                "required"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 30,
+            "uniqueItems": true
+          },
+          "examples": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "en": {
+                  "type": "string",
+                  "maxLength": 30000
+                },
+                "zh": {
+                  "type": "string",
+                  "maxLength": 30000
+                },
+                "origin": {
+                  "enum": [
+                    "source",
+                    "editor",
+                    "ai_suggestion"
+                  ]
+                },
+                "sourceRef": {
+                  "type": "string",
+                  "maxLength": 30000
+                },
+                "verified": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "en",
+                "zh",
+                "origin"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 50,
+            "uniqueItems": true
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "documentExternalId": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "pageIndex": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1,
+                  "maximum": 200
+                },
+                "printedPage": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "blockId": {
+                  "type": "string",
+                  "maxLength": 200
+                },
+                "quote": {
+                  "type": "string",
+                  "maxLength": 30000
+                },
+                "origin": {
+                  "enum": [
+                    "source",
+                    "editor",
+                    "ai_suggestion"
+                  ]
+                },
+                "bbox": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  },
+                  "minItems": 4,
+                  "maxItems": 4
+                }
+              },
+              "required": [
+                "documentExternalId",
+                "pageIndex",
+                "blockId",
+                "quote",
+                "origin"
+              ],
+              "additionalProperties": false
+            },
+            "maxItems": 20,
+            "uniqueItems": true
+          },
+          "reviewStatus": {
+            "enum": [
+              "pending",
+              "needs_source",
+              "approved",
+              "rejected"
+            ]
+          },
+          "match_phrases": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "maxItems": 100,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "externalId",
+          "type",
+          "titleZh",
+          "content",
+          "classification",
+          "usage",
+          "slots",
+          "examples",
+          "sources",
+          "reviewStatus"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 5000,
+      "uniqueItems": true
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "groupId": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "type": {
+            "type": "string",
+            "maxLength": 50
+          },
+          "title": {
+            "type": "string",
+            "maxLength": 300
+          },
+          "memberIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "maxItems": 5000,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "groupId",
+          "type",
+          "title",
+          "memberIds"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 5000,
+      "uniqueItems": true
+    },
+    "relations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "relationId": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "from": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "to": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "type": {
+            "enum": [
+              "related",
+              "variant_of",
+              "uses_word",
+              "exemplifies",
+              "part_of",
+              "conflicts_with",
+              "supersedes"
+            ]
+          }
+        },
+        "required": [
+          "relationId",
+          "from",
+          "to",
+          "type"
+        ],
+        "additionalProperties": false
+      },
+      "maxItems": 20000,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "format",
+    "schemaVersion",
+    "taxonomyVersion",
+    "batchExternalId",
+    "documents",
+    "items",
+    "groups",
+    "relations"
+  ],
+  "additionalProperties": false
+}
