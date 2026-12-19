@@ -28,7 +28,7 @@ jobs:
         with:
           node-version: '22'
       - name: Unit and integrity regression
-        run: npm test && node test-ui.mjs && node test-resource-library.mjs && node test-library-release.mjs
+        run: npm test && node test-feature-contracts.mjs && node test-ui.mjs && node test-resource-library.mjs && node test-library-release.mjs
       - name: Build exact static site and verify assets
         env:
           RELEASE_SHA: ${{ github.sha }}
