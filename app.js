@@ -295,8 +295,9 @@ case'libBack':libMobileDetail=false;render();break;
 case'libSidebar':libSidebar=!libSidebar;render();break;
 case'libCategory':libKind=d.kind||'all';libPriority=d.priority||'all';libSaved=d.saved||'all';libSelected=null;libPage=0;libMobileDetail=false;render();break;
 case'knowledgeOpen':if(page==='detail'&&['compare','knowledge'].includes(tab))openKnowledgeId(d.k,d.version,d.start,d.end);else knowledgeDialog(d.k);break;
-case'workVersion':{closeKnowledgePanel();workSelected=null;workFilter='all';workPart='all';e.knowledgeReviewVersion=d.version;await persistRender();break}
+case'workVersion':{closeKnowledgePanel();workSelected=null;workFilter='all';workPart='all';e.knowledgeReviewVersion=d.version;render();await save();break}
 case'workPick':case'workTrace':{const m=essayMatches(e).find(x=>matchKey(x)===d.match);if(m){if(tab==='knowledge'&&currentWorkVersion(e)&&key(currentWorkVersion(e))!==m.version){e.knowledgeReviewVersion=m.version;workSelected={version:m.version,start:m.start,end:m.end,id:m.knowledgeId,match:matchKey(m)};render();requestAnimationFrame(()=>locateKnowledgeRange(m.version,m.start,m.end));save()}else if(tab==='compare'&&![...document.querySelectorAll('.essaytext[data-version]')].some(x=>x.dataset.version===m.version)){jumpToEvidence(e,m.version,m.start,m.end);chooseKnowledgeMatch(m)}else chooseKnowledgeMatch(m)}break}
+case'workLocate':{const s=tab==='knowledge'?workSelected:drawerState;if(s?.version)locateKnowledgeRange(s.version,s.start,s.end,true);break}
 case'workClear':workSelected=null;clearKnowledgeFocus();refreshKnowledgeWorkspace();break;
 case'knowledgePanelClose':closeKnowledgePanel();break;
 case'knowledgeSave':{let k=state.knowledge.find(x=>x.id===d.k);let l=state.knowledgeLinks.find(x=>x.knowledgeId===k.id);if(!l){l={id:uid(),knowledgeId:k.id,saved:true,mastery:'已收藏',memo:'',due:today()};state.knowledgeLinks.push(l)}else l.saved=!l.saved;await save();if(dialog.open)dialog.close();if(page==='detail'&&tab==='knowledge')refreshKnowledgeWorkspace();else if(drawerState)renderKnowledgeDrawer();else render();break}
@@ -429,7 +430,7 @@ function clearKnowledgeFocus(){document.querySelectorAll('.essaytext .focus-chan
 function locateKnowledgeRange(version,start,end,scroll=true){
  clearKnowledgeFocus();const pane=[...document.querySelectorAll('.essaytext[data-version]')].find(x=>x.dataset.version===version);
  if(!pane)return false;const spans=[...pane.querySelectorAll('span[data-offset]')].filter(x=>+x.dataset.offset<end&&+x.dataset.offset+x.textContent.length>start);
- if(!spans.length)return false;spans.forEach(x=>x.classList.add('focus-change'));if(scroll)spans[0].scrollIntoView({block:'nearest',inline:'nearest'});return true;
+ if(!spans.length)return false;spans.forEach(x=>x.classList.add('focus-change'));if(scroll)spans[0].scrollIntoView({block:'center',inline:'nearest'});return true;
 }
 function contextualMatches(e,s,ms=essayMatches(e)){
  if(!s?.version)return [];let v=[originals(e),...e.versions].find(x=>key(x)===s.version);if(!v)return [];
@@ -439,8 +440,9 @@ function contextualMatches(e,s,ms=essayMatches(e)){
 }
 function chooseKnowledgeMatch(m,scroll=true){
  const context={version:m.version,start:m.start,end:m.end,id:m.knowledgeId,match:matchKey(m)};
- if(tab==='knowledge'){workSelected=context;refreshKnowledgeWorkspace()}else{drawerState=context;renderKnowledgeDrawer()}
+ if(tab==='knowledge'){workSelected=context;refreshKnowledgeWorkspace()}else{drawerState=context;const old=$('#knowledge-drawer');if(old)old.scrollTop=0;renderKnowledgeDrawer()}
  locateKnowledgeRange(m.version,m.start,m.end,scroll);
+ if(tab==='knowledge'&&matchMedia('(max-width: 900px)').matches)$('#work-right')?.scrollIntoView({block:'start'});
 }
 function openKnowledgeSpan(el){
  if(page!=='detail')return;const e=active(),version=el.closest('.essaytext')?.dataset.version,start=+el.dataset.offset,end=start+el.textContent.length;
@@ -462,7 +464,7 @@ function detailKnowledgeContent(e,s,ms=essayMatches(e)){
  const meaning=k.meaning?.trim(),condition=k.condition?.trim();
  const source=k.sources.map(src=>'<div class="work-source"><div>'+esc(src.title||src.file||'个人资料')+(src.page?' · P.'+esc(src.page):'')+'</div>'+(src.resourceId?'<div class="toolbar">'+button('pdfView','预览第 '+(src.page||1)+' 页','data-id="'+esc(src.resourceId)+'" data-page="'+(src.page||1)+'"')+button('pdfDownload','下载 PDF','data-id="'+esc(src.resourceId)+'"')+'</div>':'')+'</div>').join('');
  const choice=candidates.length>1?'<div class="work-choices"><h3>本句关联知识 · '+candidates.length+'</h3>'+candidates.map(x=>{let entry=state.knowledge.find(y=>y.id===x.knowledgeId);return button('workPick',entry?.title||'知识','data-match="'+esc(matchKey(x))+'" class="'+(x.knowledgeId===k.id?'active':'')+'"')}).join('')+'</div>':'';
- const contextual=m?'<section class="work-context"><small>'+esc(matchLabels[m.status]||m.status)+' · '+esc(vn([originals(e),...e.versions].find(v=>key(v)===m.version)))+'</small><p class="work-quote">'+esc(m.quote)+'</p><p>'+esc(m.reason)+'</p>'+(m.replacement?'<small>导入批改建议（请核对）</small><p>'+esc(m.replacement)+'</p>':'')+'</section>':'<p class="muted">尚无当前句子定位证据，仅显示资料内容。</p>';
+ const contextual=m?'<section class="work-context"><small>'+esc(matchLabels[m.status]||m.status)+' · '+esc(vn([originals(e),...e.versions].find(v=>key(v)===m.version)))+'</small><p class="work-quote">'+esc(m.quote)+'</p><p>'+esc(m.reason)+'</p>'+button('workLocate','定位原句','class="textbtn"')+(m.replacement?'<small>导入批改建议（请核对）</small><p>'+esc(m.replacement)+'</p>':'')+'</section>':'<p class="muted">尚无当前句子定位证据，仅显示资料内容。</p>';
  const traces=[originals(e),latest(e,6.5),latest(e,7)].filter(Boolean).map(v=>{let entries=ms.filter(x=>x.knowledgeId===k.id&&x.version===key(v));return '<div class="work-trace"><small>'+esc(vn(v))+'</small>'+(entries.length?entries.map(x=>button('workTrace',x.quote,'data-match="'+esc(matchKey(x))+'" title="'+esc(matchLabels[x.status]||x.status)+'" class="textbtn"')).join(''):'<span class="muted">暂无匹配证据</span>')+'</div>'}).join('');
  return '<div class="work-detail-body"><div class="work-detail-title"><small>'+esc(knowledgeKind(k))+'</small><h2>'+esc(k.title)+'</h2></div>'+contextual+choice+'<p class="work-expression">'+esc(k.text)+'</p>'+(meaning?'<p>'+esc(meaning)+'</p>':'')+(condition&&condition!==meaning?'<section class="work-section"><h3>适用条件</h3><p>'+esc(condition)+'</p></section>':'')+(g?'<details class="work-section"><summary>规则与补充示例（非 PDF 原文）</summary><p>'+esc(g.structure)+'</p>'+(g.condition!==condition?'<p>'+esc(g.condition)+'</p>':'')+'<p class="grammar-wrong">✗ '+esc(g.wrong)+'</p><p class="grammar-right">✓ '+esc(g.right)+'</p></details>':'')+'<section class="work-section"><h3>资料来源</h3>'+(source||'<p class="muted">尚未提供来源</p>')+'</section>'+button('knowledgeSave',l?.saved?'已收藏 · 取消收藏':'收藏至笔记本','data-k="'+esc(k.id)+'" class="primary work-save"')+(l?.saved?'<details class="work-section"><summary>个人笔记与掌握状态</summary><form id="workKnowledgeMemo" data-k="'+esc(k.id)+'"><label>笔记<textarea name="memo" rows="3">'+esc(l.memo)+'</textarea></label><label>掌握状态<select name="mastery">'+['已收藏','已理解','能回忆','已应用','稳定掌握'].map(x=>'<option '+(x===l.mastery?'selected':'')+'>'+x+'</option>').join('')+'</select></label><button>保存笔记</button></form></details>':'')+'<details class="work-section"><summary>本篇跨版本追踪</summary>'+traces+'</details><details class="work-section"><summary>历史作文引用</summary>'+referenceRows(knowledgeReferences(k.id).filter(x=>x.e.id!==e.id))+'</details></div>';
 }
