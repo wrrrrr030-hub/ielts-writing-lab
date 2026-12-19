@@ -35,7 +35,7 @@ try{
  const pdf=Buffer.from('%PDF-1.4\n1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n2 0 obj\n<< /Type /Pages /Count 0 /Kids [] >>\nendobj\n%%EOF\n');
  await page.locator('#library-import').setInputFiles([{name:'synthetic.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(fixture))},{name:'synthetic.pdf',mimeType:'application/pdf',buffer:pdf}]);
  await page.getByRole('heading',{name:'资料导入审核'}).waitFor();await page.locator('#rl-import-approve').check();await click('rlImportApply');await waitSaved();await page.getByText('1 条知识',{exact:true}).waitFor();
- await page.locator('.knowledge-row').first().click();await click('knowledgeOpen');await page.locator('#dialog [data-action=pdfView]').waitFor();await click('knowledgeSave');await waitSaved();
+ await page.locator('.knowledge-row').first().click();await click('knowledgeOpen');await page.locator('#dialog [data-action=pdfView]').waitFor();await click('knowledgeSave',page.locator('#dialog'));await waitSaved();
  if(!await page.locator('.lib-advanced').evaluate(e=>e.open))await page.locator('.lib-advanced summary').click();await page.locator('#lib-saved').selectOption('yes');await page.getByText('1 条知识',{exact:true}).waitFor();
  await click('backToEssay');await page.locator('.review-tabs [data-action="tab"][data-tab="summary"]').click();
  await page.locator('[data-action="rewrite"]').last().click();
