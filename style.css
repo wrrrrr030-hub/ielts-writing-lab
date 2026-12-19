@@ -318,3 +318,42 @@ button,input,select,textarea,.button{border-radius:var(--control-radius)}
 .notebook-controls .notebook-toolbar{border:0;padding:0;min-height:0}
 .notebook-controls .notebook-toolbar .toolbar{margin:0}
 @media(max-width:700px){.notebook-controls{align-items:stretch}.notebook-controls .notebook-toolbar{width:100%}.pagehead{flex-wrap:wrap}}
+
+/* V1.4.3 — continuous evidence highlighting and a non-modal knowledge workspace. */
+.essaytext .focus-change{outline:none!important;border-radius:0!important;background-color:#dcece0;box-shadow:none;scroll-margin-top:155px}
+.essaytext .my-highlight.focus-change{background-color:inherit;box-shadow:inset 0 -3px #769982}
+.essaytext .knowledge-mark{border-bottom:0;text-decoration:underline dotted #557a67 1.5px;text-underline-offset:4px}
+.essaytext [data-knowledge]:focus-visible{outline:0;text-decoration:underline solid #355c4d 2px;text-underline-offset:4px}
+.knowledge-drawer{position:fixed;right:0;top:66px;bottom:0;width:min(420px,100vw);background:var(--paper);border-left:1px solid var(--line);box-shadow:-8px 0 28px #23352e14;z-index:25;padding:0 20px 24px;overflow-y:auto;overscroll-behavior:contain;box-sizing:border-box}
+.drawer-head,.work-right-head{position:sticky;top:0;background:var(--paper);z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:12px 0;margin-bottom:16px}
+.drawer-head strong{font-size:15px}.work-right-head h2{font-size:18px;margin:0}
+@media(min-width:1150px){body.knowledge-drawer-open main{max-width:calc(100% - 420px);margin-left:0;margin-right:420px;padding-right:20px}body.knowledge-drawer-open .workspace-nav{top:66px}}
+@media(max-width:1149px){.knowledge-drawer{top:108px;width:min(400px,95vw)}}
+@media(max-width:700px){.knowledge-drawer{top:auto;bottom:0;height:min(75dvh,640px);width:100%;border-radius:14px 14px 0 0;padding-inline:16px}}
+.work-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.work-top .toolbar{margin:0}
+.knowledge-study{display:grid;grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);gap:16px;align-items:start}
+.work-reading,.work-right{min-width:0;margin:0;padding:20px}
+.work-reading .essaytext{max-height:calc(100dvh - 260px);min-height:220px;overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:8px 12px 14px 0}
+.work-reading .essaytext span{cursor:default}.work-reading .essaytext [data-knowledge]{cursor:pointer}
+.work-right{max-height:calc(100dvh - 210px);overflow:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding-top:0}
+.work-hint{font-size:12px;margin:10px 0 0}
+.work-detail-title small,.work-match small,.work-context small{color:var(--muted);font-size:12px;display:block}
+.work-detail-title h2{font-size:21px;line-height:1.35;margin:5px 0 12px;overflow-wrap:anywhere}
+.work-context{background:#e7efe9;border-radius:8px;padding:12px 14px;margin-bottom:14px;overflow-wrap:anywhere}
+.work-context p{font-size:13px;line-height:1.6;margin:6px 0 0}.work-context .work-quote{font:17px/1.5 Georgia,serif;color:var(--green)}
+.work-expression{font:20px/1.5 Georgia,serif;color:var(--green);overflow-wrap:anywhere}
+.work-detail-body>p,.work-section p{font-size:14px;line-height:1.7;overflow-wrap:anywhere}
+.work-section,.work-choices{border-top:1px solid var(--line);padding:12px 0;margin-top:8px}
+.work-section h3,.work-choices h3,.work-list-head h3{font-size:14px;margin:0 0 8px;color:var(--green)}
+.work-section summary{font-size:14px;font-weight:600;cursor:pointer;color:var(--green)}
+.work-section details p,.work-section summary+p{margin-top:9px}
+.work-source{padding:10px;background:#f4f7f3;border-radius:7px;font-size:13px;overflow-wrap:anywhere}.work-source .toolbar{margin:6px 0 0}
+.work-save{width:100%;margin:8px 0}
+.work-choices button{font-size:12px;margin:0 4px 6px 0}.work-choices button.active,.work-match.active{background:var(--pale);border-color:#9fbaa6}
+.work-trace{border-bottom:1px solid var(--line);padding:9px 0}.work-trace small{display:block;color:var(--muted)}.work-trace button{display:block;text-align:left;white-space:normal;overflow-wrap:anywhere}
+.work-list-head{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:14px;margin-top:12px}.work-list-head h3{margin:0}
+.work-filter{display:flex;gap:8px;margin:10px 0}.work-filter select{flex:1;min-width:0;font-size:12px}
+.work-match{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;width:100%;padding:12px;border:1px solid transparent;border-bottom:1px solid var(--line);border-radius:7px;white-space:normal;background:white;overflow-wrap:anywhere}
+.work-match:hover{background:#f2f6f2}.work-match strong{font-size:14px}.work-match span{font:15px/1.5 Georgia,serif;color:var(--ink)}
+.work-empty{padding:12px;background:var(--bg);border-radius:8px;color:var(--muted)}
+@media(max-width:900px){.knowledge-study{grid-template-columns:1fr}.work-reading .essaytext{max-height:56vh;min-height:0}.work-right{max-height:65vh}.work-reading,.work-right{padding-inline:15px}}

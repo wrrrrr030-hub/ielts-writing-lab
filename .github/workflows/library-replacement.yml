@@ -1,7 +1,7 @@
 name: Library replacement regression
 on:
   push:
-    branches: [library-ui-rc, library-delete-rc, library-link-rc, architecture-141-rc, design-142-rc]
+    branches: [library-ui-rc, library-delete-rc, library-link-rc, architecture-141-rc, design-142-rc, knowledge-143-rc]
 permissions:
   contents: read
 jobs:
@@ -25,4 +25,5 @@ jobs:
           path: |
             architecture-*.png
             design-*.png
+            knowledge-*.png
           if-no-files-found: ignore
