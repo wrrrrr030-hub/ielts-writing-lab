@@ -20,11 +20,37 @@ const btn=name=>p.getByRole('button',{name,exact:true});const nav=()=>p.locator(
 try {
  await p.goto(TEST_BASE);await p.locator('main h1').waitFor();await seed(old);await p.reload();await p.locator('main h1').waitFor();await nav();
  assert.equal(await p.locator('.nb-row').count(),24);
- await btn('重复待核对').click();await p.waitForFunction(()=>document.querySelectorAll('.nb-row').length===2,undefined,{timeout:5000}).catch(async e=>{console.log('Notebook debug',await p.locator('#toast').textContent(),await p.locator('.nb-row').count());throw e});
+ await btn('筛选').click();await btn('重复待核对').click();await p.waitForFunction(()=>document.querySelectorAll('.nb-row').length===2,undefined,{timeout:5000}).catch(async e=>{console.log('Notebook debug',await p.locator('#toast').textContent(),await p.locator('.nb-row').count());throw e});
  await btn('遮挡释义').click();await p.getByRole('button',{name:'显示本条释义'}).first().waitFor();assert.equal(await p.locator('.nb-explanation').filter({hasText:'Private test meaning'}).count(),0);
- await p.locator('.nb-row').filter({hasText:'Original annotation'}).count();await p.locator('.nb-row').first().getByRole('button',{name:'显示本条释义'}).click();await p.locator('.nb-explanation').filter({hasText:'Private test meaning'}).first().waitFor();assert.equal(await p.locator('.nb-explanation').filter({hasText:'Private test meaning'}).count(),1);
+ await p.locator('.nb-row').first().getByRole('button').click();await btn('显示本条释义').click();await p.locator('.nb-explanation').filter({hasText:'Private test meaning'}).first().waitFor();assert.equal(await p.locator('.nb-explanation').filter({hasText:'Private test meaning'}).count(),1);
  await btn('显示释义').click();await btn('重置筛选').click();await btn('管理笔记').click();await btn('全选筛选结果').click();await btn('批量整理').click();await p.locator('#nb-batch-form [name=purpose]').selectOption('suggest');await p.locator('#nb-batch-form [name=mastery]').selectOption('已理解');await btn('确认整理').click();await p.locator('dialog').waitFor({state:'hidden'});await p.waitForFunction(()=>document.querySelector('#save-status')?.textContent.includes('已保存'));let s=await db();assert(s.notes.every(x=>x.purpose==='trend'&&x.mastery==='已理解'));assert.equal(s.knowledgeLinks[0].purpose,'trend');assert.equal(s.notes[0].quote,n.quote);assert.equal(s.notes[0].start,n.start);assert.equal(s.notes[0].color,n.color);assert.equal(s.essays[0].review.original.text,review.original.text);
- await p.reload();await p.locator('main h1').waitFor();await nav();await p.locator('#nb-purpose').selectOption('trend');await p.locator('#nb-mastery').selectOption('已理解');await p.waitForFunction(()=>document.querySelectorAll('.nb-row').length===24);assert.equal(await p.locator('.nb-row').count(),24);await btn('资料库收藏').click();await p.waitForFunction(()=>document.querySelectorAll('.nb-row').length===1);assert.equal(await p.locator('.nb-row').count(),1);await btn('加入今日回顾').click();await p.getByText('资料库主动回忆',{exact:true}).waitFor();await btn('查看答案').click();await btn('能回忆').click();await p.waitForFunction(()=>document.querySelector('#save-status')?.textContent.includes('已保存'));assert.equal((await db()).knowledgeLinks[0].mastery,'能回忆');
- await nav();await btn('重置筛选').click();await btn('作文笔记').click();await btn('重复待核对').click();await p.locator('.nb-row').getByRole('button',{name:'查看来源 ↗'}).click();await p.locator('.essaytext[data-version=original]').waitFor();await btn('返回知识笔记本').click();await p.locator('.nb-row').waitFor();assert.equal(await p.locator('#nb-purpose').inputValue(),'all');await p.screenshot({path:'notebook-150.png'});
+ await p.reload();await p.locator('main h1').waitFor();await nav();await btn('筛选').click();await p.locator('#nb-purpose').selectOption('trend');await p.locator('#nb-mastery').selectOption('已理解');await p.waitForFunction(()=>document.querySelectorAll('.nb-row').length===24);assert.equal(await p.locator('.nb-row').count(),24);await btn('资料库收藏').click();await p.waitForFunction(()=>document.querySelectorAll('.nb-row').length===1);assert.equal(await p.locator('.nb-row').count(),1);await btn('加入今日回顾').click();await p.getByText('资料库主动回忆',{exact:true}).waitFor();await btn('查看答案').click();await btn('能回忆').click();await p.waitForFunction(()=>document.querySelector('#save-status')?.textContent.includes('已保存'));assert.equal((await db()).knowledgeLinks[0].mastery,'能回忆');
+ await nav();await btn('重置筛选').click();await btn('作文笔记').click();await btn('重复待核对').click();await btn('查看来源 ↗').click();await p.locator('.essaytext[data-version=original]').waitFor();await btn('返回知识笔记本').click();await p.locator('.nb-row').first().waitFor();assert.equal(await p.locator('#nb-purpose').inputValue(),'all');await btn('仅重复 · 开').click();await btn('重置筛选').click();
+ await btn('筛选').click();
+ await p.locator('#search').fill('Synthetic source');assert.equal(await p.locator('.nb-row').count(),1);
+ await p.locator('#search').fill('');assert.equal(await p.locator('.nb-row').count(),24);
+ await p.locator('.nb-row').nth(1).getByRole('button').click();
+ assert.equal(await p.locator('.nb-row.selected').count(),1);
+ assert.equal(await p.locator('.nb-expression').innerText(),await p.locator('.nb-row.selected button').innerText());
+ await p.locator('.nb-scroll-list').evaluate(el=>el.scrollTop=el.scrollHeight);const scroll=await p.locator('.nb-scroll-list').evaluate(el=>el.scrollTop);assert(scroll>0);
+ await p.locator('.nb-row').last().getByRole('button').click();assert.equal(await p.locator('.nb-scroll-list').evaluate(el=>el.scrollTop),scroll);
+ await p.locator('.nb-scroll-list').evaluate(el=>el.scrollTop=0);
+ await p.locator('.nb-row').first().getByRole('button').click();
+ // Visual fixture based on the reference layout, not the user's browser data.
+ const visual=structuredClone(old);visual.notes=[];visual.knowledge=[];visual.knowledgeLinks=[];
+ for(const [text,kind,meaning,condition,example,purpose,mastery] of [
+ ['initial','单词','最初的；初始的','initial figure / initial stage','The initial figure stood at 5,000.','other','已收藏'],
+ ['account for','固定搭配','占……比例','account for + percentage','Coal accounted for 56% of electricity production.','number','已理解'],
+ ['whereas another region did not use this energy source.','句型','而另一个地区并未使用这种能源。','A ..., whereas B ...','One region relied heavily on coal, whereas another region did not use this energy source.','comparison','已收藏'],
+ ['remain relatively stable','短语','保持相对稳定','remain stable at + 数值','The number remained relatively stable.','trend','稳定掌握']
+ ]){const id=uid();visual.knowledge.push({id,title:text,text,kind,meaning,condition,examples:[example],forms:[],logic:[],parts:[],keywords:[],functions:[],sources:[{title:'Synthetic writing example',page:1}]});visual.knowledgeLinks.push({id:uid(),knowledgeId:id,saved:true,purpose,mastery})}
+ await seed(visual);await p.reload();await p.locator('main h1').waitFor();await nav();await p.locator('.nb-row').nth(2).getByRole('button').click();
+ await p.screenshot({path:'notebook-151-light.png'});
+ await btn('深色模式').click();await p.screenshot({path:'notebook-151-dark.png'});
+ await p.setViewportSize({width:390,height:844});await btn('返回列表').click();
+ assert(await p.locator('.nb-list-pane').isVisible());assert(!(await p.locator('.nb-detail-pane').isVisible()));
+ await p.locator('.nb-row').first().getByRole('button').click();assert(await p.locator('.nb-detail-pane').isVisible());assert(!(await p.locator('.nb-list-pane').isVisible()));
+ assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await p.screenshot({path:'notebook-151-mobile.png',fullPage:true});await btn('返回列表').click();assert(await p.locator('.nb-list-pane').isVisible());
  assert.deepEqual(errors,[]);console.log('PASS notebook: legacy data, mixed-source duplicate flag, hidden/revealed meaning, 27-record cross-page batch, classification, mastery/due, review rating, source return and reload.');
 }finally{await browser.close()}

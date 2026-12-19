@@ -120,6 +120,14 @@ bundled PDF.js worker and license, adds a versioned asset URL for each release, 
 repository metadata, private learning materials, scripts, workflow files, tests and dependencies.
 `release.json` identifies the Git commit, immutable asset version and file SHA-256 checksums.
 
+### V1.5.1 · Knowledge Notebook UI & Interaction Refinement
+
+- Notebook-only three-column workspace: writing-purpose navigation, compact selectable list, persistent detail pane; desktop independent scrolling, narrow-screen list/detail navigation.
+- Live search includes existing source titles; filters and batch controls are collapsed by default. All five stored mastery levels and original note categories remain unchanged.
+- New presentation files `notebook-ui.js` and `notebook-ui.css`; existing `notebook.js`, IndexedDB, schemas and backup format unchanged. No new runtime dependencies or external requests.
+- Local light/dark toggle defaults to the resource-library theme; changes are session-only and do not affect other modules.
+- Browser regression uses synthetic local fixtures only; screenshots are test artifacts, never real learning records.
+
 ### V1.5.0 · Knowledge notebook UX (on Resource Library RC2)
 - Compact, mixed-source list with writing-purpose and mastery filters, across-page selection and explicit batch organization.
 - Existing annotation categories, anchors, knowledge references and source records remain unchanged. Optional `purpose` is saved on an annotation or collection link; old records remain unclassified until confirmed.
