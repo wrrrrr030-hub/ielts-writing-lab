@@ -18,8 +18,14 @@ for(const f of manifest.files){
  assert(!/(^|\/)(?:test[^/]*\.mjs|node_modules|\.github|\.git|package(?:-lock)?\.json)(?:\/|$)/.test(f.path),f.path);
  if(/\.(?:html|js)$/.test(f.path)&&!f.path.includes('/vendor/')){
   const src=bytes.toString('utf8');
-  for(const [,url] of src.matchAll(/['"](\.\/[\w./-]+\.(?:m?js|css|json|txt)(?:\?v=[\w.-]+)?)['"]/g)){
-   const target=resolve(dirname(p),url.split('?')[0]);
+  for(const match of src.matchAll(/['"](\.\/[\w./-]+\.(?:m?js|css|json|txt)(?:\?v=[\w.-]+)?)['"]/g)){
+   const url=match[1];
+   // Import specifiers resolve from the module file. In extracted browser code
+   // fetch('./...') and emitted href="./..." resolve from the HTML document.
+   // The new src modules are used by the root document, not the legacy preview.
+   const context=src.slice(Math.max(0,match.index-35),match.index);
+   const documentRelative=f.path.startsWith('src/')&&/(?:\bhref\s*=\s*|\bfetch\s*\(\s*)$/.test(context);
+   const target=resolve(documentRelative?root:dirname(p),url.split('?')[0]);
    assert(target.startsWith(root+'/')&&allowed.has(relative(root,target).replaceAll('\\','/')),f.path+' references omitted '+url);
    assert(url.endsWith('?v='+manifest.assetVersion),'Unversioned asset '+url);
   }
