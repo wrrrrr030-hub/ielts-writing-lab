@@ -103,6 +103,7 @@ await p.getByText('Keep this exact note',{exact:true}).waitFor();await p.locator
 await p.getByRole('button',{name:'资料库收藏',exact:true}).click();
 await p.getByText('Keep old saved memo',{exact:true}).waitFor();
 await p.getByRole('button',{name:'回顾中心',exact:true}).first().click();
+await p.locator('#review-type').selectOption('library');await p.locator('#knowledge-draft').fill('Independent knowledge recall');await p.getByRole('button',{name:'查看答案',exact:true}).click();assert.equal(await p.locator('#knowledge-draft').inputValue(),'Independent knowledge recall');await p.getByRole('button',{name:'隐藏答案',exact:true}).click();
 await p.locator('#review-type').selectOption('notes');
 await p.locator('#recall-draft').fill('My recall attempt');
 await p.getByRole('button',{name:'查看答案',exact:true}).click();

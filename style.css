@@ -310,3 +310,11 @@ button,input,select,textarea,.button{border-radius:var(--control-radius)}
 @media(max-width:1120px){header{grid-template-columns:1fr 1fr;height:auto;min-height:66px;padding:10px 24px 0;gap:8px}header nav{grid-column:1/-1;grid-row:2;justify-content:flex-start;overflow-x:auto;min-height:42px;max-width:100%;width:100%}header .topright{grid-column:2;grid-row:1}.workspace-nav{top:104px}}
 @media(max-width:700px){:root{--gutter:16px}header{position:relative;padding:10px 16px 0}header nav button{font-size:13px;padding:8px 10px}main,.detail-page main{padding:24px var(--gutter) 42px}.pagehead,.dashboard-heading{align-items:flex-start;margin-bottom:20px}.pagehead h1,.dashboard-heading h1,.detail-title h1{font-size:24px}.pagehead p{font-size:13px}.detail-title{flex-wrap:wrap}.detail-actions{margin-left:auto}.detail-title h1{flex-basis:100%}.workspace-nav{position:relative;top:auto}.notebook-scope{display:flex;flex-wrap:nowrap;overflow-x:auto}.notebook-scope button{white-space:nowrap;flex:none}.notebook-toolbar .toolbar{width:100%;margin-left:0}.notebook-toolbar input{flex:1;min-width:0;max-width:none}.display-menu .sync-control{display:none}}
 @media print{header{display:none!important}}
+/* Align title baselines independently of header actions. */
+.pagehead{align-items:flex-start}
+.pagehead>.toolbar{margin:0}
+.notebook-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:20px}
+.notebook-controls .notebook-scope,.notebook-controls .notebook-toolbar{margin:0}
+.notebook-controls .notebook-toolbar{border:0;padding:0;min-height:0}
+.notebook-controls .notebook-toolbar .toolbar{margin:0}
+@media(max-width:700px){.notebook-controls{align-items:stretch}.notebook-controls .notebook-toolbar{width:100%}.pagehead{flex-wrap:wrap}}
