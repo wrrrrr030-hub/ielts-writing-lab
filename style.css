@@ -258,3 +258,9 @@ button:disabled{opacity:.48;cursor:not-allowed}
 .stat-track i{height:100%;display:block;background:#789483;border-radius:8px}
 .stat-bar strong{text-align:right;font-variant-numeric:tabular-nums}
 @media(max-width:700px){.stats-overview{grid-template-columns:1fr}.review-overview{grid-template-columns:1fr 1fr}.review-overview>div:last-child{grid-column:1/-1}.detail-status{justify-content:flex-start}.pane-knowledge{padding-top:13px;margin-top:16px}.notebook-scope{gap:4px}.notebook-scope button{font-size:12px}}
+/* Fit short essays without an arbitrary blank panel; keep full essays aligned. */
+@media(min-width:901px){.reading-grid.has-pair .essaytext{height:min(var(--pane-height,480px),54vh);min-height:100px}}
+.question-empty-strip .question-upload{min-height:88px;height:auto;padding:12px}
+.question-empty-strip .question-content{align-items:center}
+.stats-subhead{border-top:1px solid var(--line);font-size:14px;padding-top:12px;margin:16px 0 0}
+@media(max-width:700px){.workspace-nav{position:relative;top:auto}.question-empty-strip .question-upload{min-height:70px}}
