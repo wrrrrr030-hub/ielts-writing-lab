@@ -58,7 +58,7 @@ await p.reload();await p.locator('main h1').waitFor();await p.getByRole('button'
 await trash();await p.getByRole('button',{name:'恢复全部'}).click();await p.getByText('已恢复 563 条',{exact:true}).waitFor();await close();await p.getByRole('button',{name:'清除筛选'}).click();await count(563);
 // Use only synthetic data for the public repository; exercise the new matching with all three versions.
 const matchId=randomUUID(),gId=randomUUID(),reviewCopy=structuredClone(review);
-const matchEntry={id:matchId,externalId:'synthetic-expression',kind:'核心词汇',title:'Trend vocabulary',text:'rise, decrease, fall',meaning:'Trend vocabulary',condition:'Time series only.',forms:['bar'],logic:['dynamic'],parts:[],keywords:[],sources:[{title:'Synthetic source',externalId:'synthetic-expression',page:4}]};
+const matchEntry={id:matchId,externalId:'synthetic-expression',kind:'核心词汇',title:'Trend vocabulary',text:'rise, decrease, fall',meaning:'Trend vocabulary',condition:'Time series only.',forms:['bar'],logic:['dynamic'],parts:['body1'],keywords:[],sources:[{title:'Synthetic source',externalId:'synthetic-expression',page:4}]};
 const grammarEntry={...matchEntry,id:gId,externalId:'synthetic-grammar',kind:'语法规则',title:'数值介词',text:'at X; to X; by X; from X to Y',sources:[{title:'Synthetic grammar',page:5}]};
 let snap=await db();snap.knowledge.push(matchEntry,grammarEntry);
 snap.essays[0].review.corpus_matches=[{knowledge_id:'synthetic-expression',quote:'decreased',occurrence:1,status:'correct_use',replacement:'',reason:'synthetic imported reference'}];
