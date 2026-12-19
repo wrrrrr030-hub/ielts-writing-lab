@@ -155,7 +155,8 @@
               "note"
             ],
             "additionalProperties": false
-          }
+          },
+          "description": "每个项目、每个时期一个数据点：item/period/value/unit/status/note。无时期填 null；不使用 country 或 values 字典。"
         },
         "verification": {
           "enum": [
@@ -642,7 +643,8 @@
             "word_count",
             "limitations"
           ],
-          "additionalProperties": false
+          "additionalProperties": false,
+          "description": "评分放在 criteria.TA/CC/LR/GRA 内；word_count 仅在 assessment 内，limitations 为字符串数组。"
         }
       },
       "required": [
@@ -977,7 +979,8 @@
               "word_count",
               "limitations"
             ],
-            "additionalProperties": false
+            "additionalProperties": false,
+            "description": "评分放在 criteria.TA/CC/LR/GRA 内；word_count 仅在 assessment 内，limitations 为字符串数组。"
           },
           "changes": {
             "type": "array",
@@ -1192,7 +1195,8 @@
           "caution"
         ],
         "additionalProperties": false
-      }
+      },
+      "description": "每条使用 original_example、revised_example 字符串，不另设 examples。"
     },
     "band_gap": {
       "type": "object",
@@ -1248,7 +1252,8 @@
         "priorities",
         "takeaways"
       ],
-      "additionalProperties": false
+      "additionalProperties": false,
+      "description": "三项字符串数组：strengths、priorities、takeaways。"
     },
     "next_goals": {
       "type": "array",
@@ -1378,5 +1383,5 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "urn:writing-lab:review:1.2",
   "title": "Writing Lab import 1.2",
-  "description": "V1.4.1: category retains detailed error labels; UI groups them without rewriting historical JSON. Source/destination quotes must match the relevant immutable version."
+  "description": "V1.4.1: category retains detailed error labels; UI groups them without rewriting historical JSON. Source/destination quotes must match the relevant immutable version. V1.4.5.1 canonical output: import compatibility converts recognized alternate AI formats before validation; generators must still use this canonical schema."
 }
