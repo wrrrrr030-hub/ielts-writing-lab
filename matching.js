@@ -1,3 +1,4 @@
+import {isUsable,dimensionMatches} from './resource-library.js';
 // Deterministic local evidence, never a claim of semantic or factual correctness.
 // No imported text leaves this browser. Derived results are not persisted.
 const arr=x=>Array.isArray(x)?x:[];
@@ -63,7 +64,7 @@ const functions=[
 function compatible(k,e){
  const q=e.review.question||{};
  // Mixed means a mixed-chart knowledge type, not a wildcard for unrelated maps/processes.
- return ['forms','logic'].every(p=>!arr(k[p]).length||!arr(q[p]).length||k[p].some(x=>q[p].includes(x)));
+ return ['forms','logic'].every(p=>!arr(q[p]).length||arr(q[p]).some(x=>dimensionMatches(k,p,x)));
 }
 function sentenceRole(v,sentence){
  for(const p of arr(v.paragraphs)){
@@ -93,7 +94,7 @@ function anchor(v,a){
  return {start:base+pos,end:base+pos+a.quote.length,quote:a.quote};
 }
 export function localMatches(s,e){
- const records=s.knowledge.filter(k=>!k.deleted&&compatible(k,e));
+ const records=s.knowledge.filter(k=>isUsable(k)&&compatible(k,e));
  const entries=records.map(k=>({k,rule:grammarRule(k),patterns:patterns(k)})),out=[];
  const revisions=[...arr(e.versions)].filter(v=>[6.5,7].includes(v.target_band)),versions=[e.review.original,...arr(e.versions).filter(v=>[6.5,7].includes(v.target_band)||v.kind==='personal')];
  const add=(k,v,a,status,reason,extra={})=>out.push({knowledgeId:k.id,version:v.localId||'original',band:v.target_band||null,...a,status,reason,...extra});

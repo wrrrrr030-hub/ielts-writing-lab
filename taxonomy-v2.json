@@ -1,0 +1,619 @@
+{
+  "version": "2.0.0",
+  "forms": [
+    "line",
+    "bar",
+    "pie",
+    "table",
+    "mixed",
+    "process",
+    "map",
+    "diagram",
+    "other"
+  ],
+  "logics": [
+    "dynamic",
+    "static",
+    "mixed",
+    "process",
+    "spatial"
+  ],
+  "paragraphs": [
+    "intro",
+    "overview",
+    "body",
+    "body1",
+    "body2",
+    "other",
+    "general"
+  ],
+  "subtypes": [
+    "dynamic_line",
+    "dynamic_bar",
+    "dynamic_pie",
+    "dynamic_table",
+    "static_bar",
+    "static_pie",
+    "static_table",
+    "mixed_dd",
+    "mixed_ss",
+    "mixed_ds",
+    "manufacturing",
+    "natural_cycle",
+    "natural_linear",
+    "map_change",
+    "map_layout"
+  ],
+  "kinds": {
+    "method": "审题方法",
+    "essay_template": "写作模板",
+    "paragraph_template": "段落模板",
+    "sentence_pattern": "功能句式",
+    "phrase": "短语",
+    "word": "单词",
+    "grammar_rule": "语法规则",
+    "grammar_example": "语法示例",
+    "data_rule": "数值表达规则",
+    "model_essay": "范文",
+    "question_asset": "题目资料"
+  },
+  "features": [
+    {
+      "id": "prompt_paraphrase",
+      "label": "开头改写",
+      "group": "structure",
+      "aliases": [
+        "介绍图表",
+        "改写",
+        "首段"
+      ]
+    },
+    {
+      "id": "grouping",
+      "label": "审题分组",
+      "group": "structure",
+      "aliases": [
+        "分组",
+        "审题",
+        "段落组织"
+      ]
+    },
+    {
+      "id": "overview",
+      "label": "概括",
+      "group": "structure",
+      "aliases": [
+        "概述",
+        "Overview",
+        "整体变化"
+      ]
+    },
+    {
+      "id": "linking_chart",
+      "label": "衔接",
+      "group": "structure",
+      "aliases": [
+        "切换第二图",
+        "转向另一组",
+        "衔接"
+      ]
+    },
+    {
+      "id": "increase",
+      "label": "上升",
+      "group": "trend",
+      "aliases": [
+        "增长",
+        "急升",
+        "rise",
+        "increase",
+        "surge"
+      ]
+    },
+    {
+      "id": "decrease",
+      "label": "下降",
+      "group": "trend",
+      "aliases": [
+        "减少",
+        "急降",
+        "fall",
+        "decline",
+        "drop"
+      ]
+    },
+    {
+      "id": "stable",
+      "label": "稳定",
+      "group": "trend",
+      "aliases": [
+        "平稳",
+        "unchanged",
+        "stable"
+      ]
+    },
+    {
+      "id": "fluctuate",
+      "label": "波动",
+      "group": "trend",
+      "aliases": [
+        "fluctuation",
+        "fluctuate"
+      ]
+    },
+    {
+      "id": "peak",
+      "label": "峰值",
+      "group": "trend",
+      "aliases": [
+        "最高点",
+        "peak"
+      ]
+    },
+    {
+      "id": "trough",
+      "label": "谷值",
+      "group": "trend",
+      "aliases": [
+        "最低点",
+        "trough"
+      ]
+    },
+    {
+      "id": "recovery",
+      "label": "先降后升",
+      "group": "trend",
+      "aliases": [
+        "回暖",
+        "恢复",
+        "recover",
+        "rebound"
+      ]
+    },
+    {
+      "id": "reversal",
+      "label": "先升后降",
+      "group": "trend",
+      "aliases": [
+        "反转",
+        "reversal"
+      ]
+    },
+    {
+      "id": "level_off",
+      "label": "趋于平稳",
+      "group": "trend",
+      "aliases": [
+        "level off",
+        "levelling off"
+      ]
+    },
+    {
+      "id": "overtake",
+      "label": "反超",
+      "group": "trend",
+      "aliases": [
+        "赶超",
+        "交叉",
+        "overtake",
+        "overtook"
+      ]
+    },
+    {
+      "id": "change_extent",
+      "label": "变化幅度",
+      "group": "trend",
+      "aliases": [
+        "变化速度",
+        "增幅",
+        "降幅"
+      ]
+    },
+    {
+      "id": "value_at",
+      "label": "引入数值",
+      "group": "number",
+      "aliases": [
+        "数值",
+        "stood at"
+      ]
+    },
+    {
+      "id": "value_to",
+      "label": "变化终点",
+      "group": "number",
+      "aliases": [
+        "终点",
+        "to X"
+      ]
+    },
+    {
+      "id": "value_by",
+      "label": "变化幅度数值",
+      "group": "number",
+      "aliases": [
+        "by X"
+      ]
+    },
+    {
+      "id": "start_end",
+      "label": "起止值",
+      "group": "number",
+      "aliases": [
+        "from X to Y"
+      ]
+    },
+    {
+      "id": "percentage_point",
+      "label": "百分点",
+      "group": "number",
+      "aliases": [
+        "percentage points",
+        "pp"
+      ]
+    },
+    {
+      "id": "relative_change",
+      "label": "相对变化",
+      "group": "number",
+      "aliases": [
+        "relative change",
+        "百分比变化"
+      ]
+    },
+    {
+      "id": "approximation",
+      "label": "约数",
+      "group": "number",
+      "aliases": [
+        "近似",
+        "approximately",
+        "roughly"
+      ]
+    },
+    {
+      "id": "range",
+      "label": "范围",
+      "group": "number",
+      "aliases": [
+        "ranged from"
+      ]
+    },
+    {
+      "id": "share",
+      "label": "占比",
+      "group": "number",
+      "aliases": [
+        "比例",
+        "份额",
+        "account for",
+        "make up"
+      ]
+    },
+    {
+      "id": "combined_share",
+      "label": "合计",
+      "group": "number",
+      "aliases": [
+        "合计占比",
+        "combined"
+      ]
+    },
+    {
+      "id": "remainder",
+      "label": "剩余",
+      "group": "number",
+      "aliases": [
+        "remainder",
+        "remaining"
+      ]
+    },
+    {
+      "id": "share_change",
+      "label": "份额变化",
+      "group": "number",
+      "aliases": [
+        "占比变化"
+      ]
+    },
+    {
+      "id": "dominance",
+      "label": "主要构成",
+      "group": "number",
+      "aliases": [
+        "主导",
+        "主要由…构成"
+      ]
+    },
+    {
+      "id": "higher_lower",
+      "label": "比较",
+      "group": "compare",
+      "aliases": [
+        "对比",
+        "高低",
+        "higher than",
+        "lower than"
+      ]
+    },
+    {
+      "id": "rank",
+      "label": "排名",
+      "group": "compare",
+      "aliases": [
+        "排序",
+        "ranked"
+      ]
+    },
+    {
+      "id": "extreme",
+      "label": "极值",
+      "group": "compare",
+      "aliases": [
+        "最高",
+        "最低",
+        "largest",
+        "smallest"
+      ]
+    },
+    {
+      "id": "multiple",
+      "label": "倍数",
+      "group": "compare",
+      "aliases": [
+        "翻倍",
+        "twice",
+        "double",
+        "倍数变化"
+      ]
+    },
+    {
+      "id": "exact_difference",
+      "label": "差值",
+      "group": "compare",
+      "aliases": [
+        "差距",
+        "exceeded",
+        "difference"
+      ]
+    },
+    {
+      "id": "similar",
+      "label": "相近",
+      "group": "compare",
+      "aliases": [
+        "相似",
+        "similar"
+      ]
+    },
+    {
+      "id": "gap_narrow",
+      "label": "差距缩小",
+      "group": "compare",
+      "aliases": [
+        "narrowed"
+      ]
+    },
+    {
+      "id": "gap_widen",
+      "label": "差距扩大",
+      "group": "compare",
+      "aliases": [
+        "widened"
+      ]
+    },
+    {
+      "id": "far_ahead",
+      "label": "显著领先",
+      "group": "compare",
+      "aliases": [
+        "远超",
+        "far surpassed"
+      ]
+    },
+    {
+      "id": "respectively",
+      "label": "分别对应",
+      "group": "combined",
+      "aliases": [
+        "分别",
+        "对应",
+        "respectively"
+      ]
+    },
+    {
+      "id": "multi_time",
+      "label": "多个时间点",
+      "group": "combined",
+      "aliases": [
+        "连续比较",
+        "多时间点"
+      ]
+    },
+    {
+      "id": "with_clause",
+      "label": "with 结构",
+      "group": "combined",
+      "aliases": [
+        "with结构"
+      ]
+    },
+    {
+      "id": "participle_result",
+      "label": "分词补充",
+      "group": "combined",
+      "aliases": [
+        "分词",
+        "非谓语"
+      ]
+    },
+    {
+      "id": "combined_compare",
+      "label": "组合比较",
+      "group": "combined",
+      "aliases": [
+        "复杂比较"
+      ]
+    },
+    {
+      "id": "step_order",
+      "label": "流程顺序",
+      "group": "process",
+      "aliases": [
+        "顺序",
+        "流程衔接"
+      ]
+    },
+    {
+      "id": "cycle",
+      "label": "自然过程",
+      "group": "process",
+      "aliases": [
+        "循环",
+        "自然循环"
+      ]
+    },
+    {
+      "id": "branch",
+      "label": "分支",
+      "group": "process",
+      "aliases": [
+        "分流"
+      ]
+    },
+    {
+      "id": "transform",
+      "label": "转化",
+      "group": "process",
+      "aliases": [
+        "转换"
+      ]
+    },
+    {
+      "id": "simultaneous",
+      "label": "同时",
+      "group": "process",
+      "aliases": [
+        "同步"
+      ]
+    },
+    {
+      "id": "location",
+      "label": "位置",
+      "group": "map",
+      "aliases": [
+        "方位",
+        "地图",
+        "location"
+      ]
+    },
+    {
+      "id": "addition",
+      "label": "新增",
+      "group": "map",
+      "aliases": [
+        "增建"
+      ]
+    },
+    {
+      "id": "expansion",
+      "label": "扩建",
+      "group": "map",
+      "aliases": [
+        "扩大"
+      ]
+    },
+    {
+      "id": "replacement",
+      "label": "替换",
+      "group": "map",
+      "aliases": [
+        "改建"
+      ]
+    },
+    {
+      "id": "retained",
+      "label": "保留",
+      "group": "map",
+      "aliases": [
+        "unchanged"
+      ]
+    },
+    {
+      "id": "removal",
+      "label": "拆除",
+      "group": "map",
+      "aliases": [
+        "移除"
+      ]
+    },
+    {
+      "id": "relocation",
+      "label": "搬迁",
+      "group": "map",
+      "aliases": [
+        "迁移"
+      ]
+    },
+    {
+      "id": "tense",
+      "label": "时态",
+      "group": "grammar",
+      "aliases": [
+        "tense"
+      ]
+    },
+    {
+      "id": "agreement",
+      "label": "主谓一致",
+      "group": "grammar",
+      "aliases": [
+        "agreement"
+      ]
+    },
+    {
+      "id": "preposition",
+      "label": "介词",
+      "group": "grammar",
+      "aliases": [
+        "at to by from"
+      ]
+    },
+    {
+      "id": "collocation",
+      "label": "搭配",
+      "group": "grammar",
+      "aliases": [
+        "词汇",
+        "collocation"
+      ]
+    },
+    {
+      "id": "grammar",
+      "label": "语法",
+      "group": "grammar",
+      "aliases": [
+        "句式",
+        "语法规则"
+      ]
+    },
+    {
+      "id": "linking",
+      "label": "连接词",
+      "group": "grammar",
+      "aliases": [
+        "转折",
+        "让步",
+        "衔接"
+      ]
+    },
+    {
+      "id": "article",
+      "label": "冠词",
+      "group": "grammar",
+      "aliases": [
+        "article"
+      ]
+    }
+  ]
+}

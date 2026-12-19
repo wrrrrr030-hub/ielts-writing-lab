@@ -418,3 +418,36 @@ button,input,select,textarea,.button{border-radius:var(--control-radius)}
 .note-pagination select{max-width:150px}
 .notebook-select{display:flex;gap:6px;align-items:center;color:var(--muted);font-size:12px;padding:0 0 6px;margin:0}
 @media(max-width:700px){.note-pagination{margin-left:0}}
+
+/* Resource Library 2.0: content-first, optional detail, responsive feature navigation */
+.rl-tabs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 18px;padding:5px;border:1px solid var(--line,#d7e1d8);background:var(--surface,#fff);border-radius:12px}
+.rl-tabs button{border:0;border-radius:8px;padding:10px 16px;background:transparent;font-weight:650}
+.rl-tabs button.rl-current{background:#31594b;color:white}
+.rl-section{margin:0 0 18px}.rl-section h2{font-size:18px;margin:10px 0}
+.rl-guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.rl-guide-card{padding:16px;background:var(--surface,#fff);border:1px solid #d7e1d8;border-radius:12px}.rl-guide-card h3{margin:6px 0 12px;font-size:19px}.rl-guide-forms{display:flex;gap:6px;flex-wrap:wrap}
+.rl-visual{display:block;width:84px;height:60px;color:#54816b;margin:auto}.rl-guide-card .rl-visual{width:120px;height:70px; margin:0}
+.rl-data-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:8px;max-height:320px;overflow:auto;padding:2px}
+.rl-feature{display:flex;flex-direction:column;align-items:center;padding:9px 4px;gap:4px;border:1px solid #d7e1d8;background:#fff;border-radius:10px;color:#31594b}
+.rl-feature small{color:#607469;font-size:11px}.rl-feature-active{background:#e8efe8;border-color:#477d66;box-shadow:inset 0 0 0 1px #477d66}
+.lib-workspace.rl-no-detail{grid-template-columns:minmax(170px,215px) minmax(0,1fr)}
+.lib-workspace.rl-no-detail.lib-collapsed{grid-template-columns:minmax(0,1fr)}
+.rl-no-detail #library-detail{display:none}
+.rl-detail-open #library-detail{display:block}
+.rl-detail-close{display:flex;justify-content:flex-end;margin-bottom:8px}
+.rl-warning{padding:8px 10px;background:#fff3dc;border-radius:7px;color:#795119;font-size:13px}
+.rl-import-preview{max-height:420px;overflow:auto}.rl-import-preview article{padding:10px 0;border-bottom:1px solid #d9e3da}.rl-import-preview article p{margin:6px 0;overflow-wrap:anywhere}
+.rl-calculator{margin-top:14px}#rl-calculated{display:block;margin:8px 0;color:#31594b;font-weight:600}
+#rl-template-form,#rl-data-form{display:grid;gap:8px;margin-top:12px}
+.lib-workspace .knowledge-row strong{font-size:18px}.lib-workspace .knowledge-row{min-height:100px}
+@media(max-width:900px){.lib-workspace.rl-no-detail,.lib-workspace.rl-no-detail.lib-collapsed{grid-template-columns:minmax(0,1fr)}.rl-data-grid{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}.rl-tabs button{padding:10px;font-size:13px}.rl-guide-grid{grid-template-columns:repeat(auto-fit,minmax(145px,1fr))}}
+.rl-filter-chip{display:inline-flex;align-items:center;gap:8px;background:#e8efe8;padding:6px 10px;border-radius:8px;margin-bottom:10px;font-size:13px}
+body.rl-dark #app{background:#121b17;color:#e5efe9;--surface:#1d2a23;--line:#40554b}
+body.rl-dark #app .pagehead,body.rl-dark #app .pagehead h1{color:#e5efe9}
+body.rl-dark #app .card,body.rl-dark #app .rl-guide-card,body.rl-dark #app .rl-tabs,body.rl-dark #app .rl-feature{background:#1d2a23;border-color:#40554b;color:#e5efe9}
+body.rl-dark #app .knowledge-row{background:#1d2a23;border-color:#40554b;color:#e5efe9}
+body.rl-dark #app .knowledge-row.selected,body.rl-dark #app .rl-feature-active{background:#2a4337}
+body.rl-dark #app .knowledge-row strong,body.rl-dark #app .lib-detail .lib-english,body.rl-dark #app .lib-detail-section h3,body.rl-dark #app h2,body.rl-dark #app h3{color:#e5efe9}
+body.rl-dark #app .muted,body.rl-dark #app .sub,body.rl-dark #app .lib-translate,body.rl-dark #app .lib-meaning,body.rl-dark #app .rl-feature small{color:#b2c3b8}
+body.rl-dark #app input,body.rl-dark #app select,body.rl-dark #app textarea{background:#283c31;border-color:#40554b;color:#e5efe9}
+body.rl-dark #app .rl-visual{color:#8fbaa4}
