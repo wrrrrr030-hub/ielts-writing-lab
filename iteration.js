@@ -22,7 +22,8 @@ export function validatePlanRef(s,e,value){if(!value)return null;const x=planOpt
 export function makePersonalVersion(e,text,title,planRef=null){
  if(typeof text!=='string'||!text.trim()||text.length>30000)throw Error('请输入有效的作文全文（最多30000字符）');
  if(typeof title!=='string'||title.length>100)throw Error('版本标题过长');
- return {id:uid(),localId:uid(),kind:'personal',title:title.trim()||'我的修改稿 '+(e.versions.filter(v=>v.kind==='personal').length+1),text,paragraphs:paras(text),assessment:blankAssessment(),changes:[],structural_reason:[],created:new Date().toISOString(),planRef,status:'pending'};
+ let paragraphs=paras(text);if(paragraphs.length===1){const blocks=text.split(/\n/).filter(x=>x.trim());if(blocks.length===4)paragraphs=blocks.map((text,i)=>({id:'p'+i,role:PLAN_ROLES[i],text}));}if(paragraphs.length!==4)paragraphs=paragraphs.map(p=>({...p,role:'other'}));
+ return {id:uid(),localId:uid(),kind:'personal',title:title.trim()||'我的修改稿 '+(e.versions.filter(v=>v.kind==='personal').length+1),text,paragraphs,assessment:blankAssessment(),changes:[],structural_reason:[],created:new Date().toISOString(),planRef,status:'pending'};
 }
 export function targetOf(e,type,id){return type==='plan_review'?plansOf(e).find(p=>p.id===id):versionsOf(e).find(v=>versionId(v)===id)}
 export function exactRange(text,quote,occurrence=1){if(typeof quote!=='string'||!quote.trim()||!Number.isInteger(occurrence)||occurrence<1)return null;let start=-1;for(let i=0;i<occurrence;i++){start=text.indexOf(quote,start+1);if(start<0)return null;}return {start,end:start+quote.length,quote};}
