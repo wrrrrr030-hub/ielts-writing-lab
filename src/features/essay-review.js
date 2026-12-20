@@ -1,4 +1,9 @@
 // Feature functions with explicit live dependencies. No implicit application globals.
+export function reviewNavigation(__lab,e){
+ const rows=[...__lab.live()].sort((a,b)=>(b.review.essay.written_at||'').localeCompare(a.review.essay.written_at||'')||String(b.created||'').localeCompare(String(a.created||''))),index=rows.findIndex(x=>x.id===e.id),total=rows.length;
+ return '<div class="review-navigation" aria-label="作文复盘导航">'+__lab.button('reviewPrev','← 上一篇','class="review-nav-button" '+(index<=0?'disabled aria-disabled="true"':''))+'<span class="review-nav-count">第 <strong>'+(index<0?0:index+1)+'</strong> / '+total+' 篇</span>'+__lab.button('reviewNext','下一篇 →','class="review-nav-button" '+(index<0||index>=total-1?'disabled aria-disabled="true"':''))+'</div>';
+}
+
 export function detailView(__lab){
  let e=__lab.active();if(!e)return '<p>档案不存在</p>';let r=e.review;
  return '<div class="detail-heading"><div class="crumb">'+__lab.button('nav','← 写作档案','data-page="archive" class="textbtn"')+(__lab.iterationOrigin?__lab.button('iterationBack','← 返回关联来源','class="textbtn"'):'')+(__lab.origin&&(__lab.origin.page!=='archive'||__lab.origin.archiveLimit!==null||__lab.origin.archiveState!=='all'||__lab.origin.archiveForm!=='all'||__lab.origin.archiveNature!=='all'||__lab.origin.query)?__lab.button('returnOrigin',__lab.origin.page==='library'?'返回资料库':__lab.origin.page==='notes'?'返回知识笔记本':'返回筛选结果','class="textbtn"'):'')+'<span>'+__lab.esc(r.question.logic.join(' / ')||'未分类')+' · '+__lab.esc(r.essay.written_at||'日期未填')+'</span></div><div class="detail-title"><h1>'+__lab.esc(r.essay.title)+'</h1><div class="detail-actions">'+__lab.button('editmeta','编辑标题与分类')+'<details class="actions-menu"><summary>更多 ···</summary><div>'+__lab.button('append','追加版本')+__lab.button('rewrite','同题独立重写')+__lab.button('trash','移入回收站','class="danger"')+'</div></details></div></div></div>'+__lab.reviewNavigation(e)+
