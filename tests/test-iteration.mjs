@@ -33,9 +33,25 @@ try{
  await btn('保存新版本').click();await p.getByText('修改稿已保存 · 原文不变',{exact:true}).waitFor();e=await getRecord();const v=e.versions.at(-1);
  assert.equal(v.kind,'personal');assert.equal(v.title,'Self revision A');assert.equal(v.text,text);assert.equal(v.target_band,undefined);assert.equal(v.planRef.planId,second.id);assert.equal(v.assessment.overall,null);assert.equal(e.review.original.text,review.original.text);
  assert.equal(await p.locator('.essaytext[data-version="'+v.localId+'"]').textContent(),text);await p.screenshot({path:'iteration-compare.png'});
+ const editDraft=async body=>{
+  await p.locator('[data-mode=edit][data-version="'+v.localId+'"]').click();
+  await p.locator('#draft-body').fill(body);await p.locator('#draft-commit').click();
+  await p.locator('dialog').waitFor({state:'hidden'});
+ };
+ await editDraft(text.replace('increasd','increased'));
+ assert.equal((await getRecord()).versions.at(-1).text,text.replace('increasd','increased'));
+ await editDraft(text);
  await p.locator('[data-action=planLink][data-version=original]').click();await p.locator('#plan-link-form [name=plan]').selectOption(essayId+'/'+first.id);await btn('保存关联').click();await p.locator('dialog').waitFor({state:'hidden'});assert.equal((await getRecord()).originalPlanRef.planId,first.id);
 
  await selection(v.localId,'figure rose');await btn('仅高亮').click();await p.getByText('已高亮，不新增收藏',{exact:true}).waitFor();let s=await db();assert.ok(s.notes.find(n=>n.versionLocal===v.localId&&n.highlightOnly));
+ await editDraft(text+' More evidence.');
+ const savedCopy=(await getRecord()).versions.at(-1);
+ assert.notEqual(savedCopy.localId,v.localId);
+ const removeDraft=()=>p.locator('[data-mode=remove][data-version="'+savedCopy.localId+'"]').click();
+ await removeDraft();await btn('取消').click();assert.equal((await getRecord()).versions.at(-1).localId,savedCopy.localId);
+ await removeDraft();await btn('确认删除此稿').click();await p.locator('dialog').waitFor({state:'hidden'});
+ assert.equal((await getRecord()).versions.at(-1).localId,v.localId);
+ assert.ok((await db()).notes.some(n=>n.versionLocal===v.localId));
  await selection(v.localId,'second group');await btn('＋ 笔记').click();await p.locator('#noteform textarea').fill('Personal note');await btn('保存笔记').click();await p.getByText('笔记已保存并收藏',{exact:true}).waitFor();s=await db();assert.ok(s.notes.some(n=>n.versionLocal===v.localId&&n.rule==='Personal note'&&!n.highlightOnly));
  await selection(v.localId,'second group');await btn('关联资料').click();await p.locator('#manual-link-search').fill('Rise');await p.locator('.manual-link-result').first().click();await p.getByText('已建立个人知识关联',{exact:true}).waitFor();assert.equal((await getRecord()).manualKnowledge[0].knowledgeId,knowledgeId);
  await btn('知识关联').click();await p.locator('#work-version').selectOption(v.localId);await p.waitForFunction(t=>document.querySelector('.work-reading .essaytext')?.textContent===t,text);assert.equal(await p.locator('.work-reading .essaytext').textContent(),text);await p.locator('.work-match').filter({hasText:'second group'}).first().click();await p.getByText('个人手动关联',{exact:false}).first().waitFor();await btn('不适用此关联').click();await p.getByText('已隐藏这处关联',{exact:true}).waitFor();assert.ok((await getRecord()).rejectedKnowledge.length);await btn('恢复隐藏关联').click();await p.locator('.work-match').filter({hasText:'second group'}).first().waitFor();
@@ -91,6 +107,7 @@ try{
  await rwClick('closePin');await btn('Overview').click();await rwClick('read');
  assert.equal(await p.locator('.rw-solo [data-part=body1]:visible').count(),0);
  await p.locator('[data-pair=o65]').click();await p.locator('.rw-solo').waitFor();
+ await p.locator('.rw-solo [data-part=overview]:visible').nth(1).waitFor();
  assert.ok(await p.locator('.rw-solo [data-part=overview]:visible').count()>1);
  await rwClick('all');await selection('original','participation droped');await rwClick('color');await rwClick('undo');
  assert.equal(await p.locator('.my-highlight').count(),0);
