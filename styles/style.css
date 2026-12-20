@@ -732,3 +732,28 @@ body.rl-dark #app .lib-example,body.rl-dark #app .lib-source{background:#263b30}
 .rw-dark #selection-menu .swatch.highlight-blue{background:#cce5f3}
 @media(max-width:760px){.detail-page .rw-tools{width:100%;gap:2px}.detail-page .rw-tools button{font-size:12px;padding:4px}.rw-key summary{font-size:11px}}
 
+
+/* Library: per-sentence reading and scoped reset */
+.ds-call,.ds-status{display:flex;align-items:center;flex-wrap:wrap;gap:8px;font-size:13px;color:var(--muted);margin:9px 0}
+.ds-call{border-radius:10px;padding:10px 14px;background:var(--pale);color:var(--ink)}
+.ds-call button,.ds-status button,.ds-unit button{font-size:12px;white-space:nowrap;padding:5px 9px;color:var(--ink);background:var(--paper);border:1px solid var(--line)}
+.ds-call button{margin-left:auto}
+.lib-workspace .lib-select-row.ds-multi{display:grid;grid-template-columns:minmax(0,1fr) 42px;gap:0;padding:6px 0}
+.lib-workspace .ds-multi .knowledge-row{width:100%;padding-bottom:5px}
+.lib-workspace .ds-multi .knowledge-row strong{font:500 13px/1.5 system-ui;color:var(--muted)}
+.ds-multi .lib-row-tools{grid-column:2;grid-row:1}
+.ds-lines{grid-column:1/-1;margin:2px 9px 6px;min-width:0}
+.ds-unit{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 0;border-top:1px solid var(--line)}
+.ds-unit span{font:16px/1.6 Georgia,serif;color:var(--ink);overflow-wrap:anywhere;min-width:0}
+.ds-unit button{flex-shrink:0}
+#lib-reset-options{min-width:0;border:1px solid var(--line);border-radius:10px;margin:12px 0;padding:12px}
+#lib-reset-options label{display:flex;align-items:center;gap:8px;margin:6px 0;padding:8px;cursor:pointer}
+#lib-reset-options label:has(:checked){background:var(--pale);border-radius:6px}
+#lib-reset-options input{width:17px;flex:none;margin:0}
+dialog:has(#lib-reset-options){width:min(550px,94vw);max-height:92dvh;overflow:auto}
+#lib-install-confirm.danger{background:#913c34;color:white}
+#lib-install-error{color:#af463c}
+.rl-data-grid{max-height:254px;scrollbar-gutter:stable}
+.rl-feature.rl-feature-active{outline:2px solid var(--green);outline-offset:-3px}
+.library-list{scroll-margin-top:85px}
+
