@@ -111,7 +111,7 @@ function examineSelection(...args){return essay_review.examineSelection(essay_re
 document.addEventListener('selectionchange',()=>{clearTimeout(selectionTimer);selectionTimer=setTimeout(examineSelection,150)});
 document.addEventListener('pointerup',ev=>{if(ev.target.closest('.essaytext')){clearTimeout(selectionTimer);selectionTimer=setTimeout(examineSelection,25)}});
 document.addEventListener('pointerdown',ev=>{if(ev.target.closest('#selection-menu'))ev.preventDefault();else hideSelectionMenu()});
-document.addEventListener('keydown',ev=>{if(ev.key==='Escape')hideSelectionMenu();if((ev.key==='ArrowLeft'||ev.key==='ArrowRight')&&page==='detail'&&!dialog.open&&!ev.target.closest('input,textarea,select,[contenteditable="true"]')&&window.getSelection()?.isCollapsed!==false){ev.preventDefault();navigateReview(ev.key==='ArrowLeft'?-1:1)}});
+document.addEventListener('keydown',ev=>{if(ev.key==='Escape')hideSelectionMenu();if(!ev.defaultPrevented&&!ev.repeat&&!ev.isComposing&&!ev.altKey&&!ev.ctrlKey&&!ev.metaKey&&!ev.shiftKey&&(ev.key==='ArrowLeft'||ev.key==='ArrowRight')&&page==='detail'&&!dialog.open&&!ev.target.closest('input,textarea,select,[contenteditable="true"]')&&window.getSelection()?.isCollapsed!==false){ev.preventDefault();navigateReview(ev.key==='ArrowLeft'?-1:1)}});
 window.addEventListener('scroll',hideSelectionMenu,{passive:true});
 function selectionRecord(...args){return essay_review.selectionRecord(essay_review_context,...args)}
 function quickHighlight(...args){return essay_review.quickHighlight(essay_review_context,...args)}

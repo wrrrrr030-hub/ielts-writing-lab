@@ -27,6 +27,17 @@ try{
  await page.reload();await nav('archive');await page.locator('[data-action="open"][data-id="'+id+'"]').first().click();
  await page.locator('.reading-grid').waitFor();
  assert.equal(await page.locator('.reading-grid .essaytext').count(),2);
+ for(const width of [1440,1024,390,320]){
+  await page.setViewportSize({width,height:850});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Review overflow at '+width);
+ }
+ await page.setViewportSize({width:1440,height:900});
+ await click('toggleQuestion');await waitSaved();assert.equal(await page.locator('.question-strip').count(),0);
+ await click('toggleQuestion');await waitSaved();await page.locator('.question-strip').waitFor();
+ await click('mode');await waitSaved();assert.equal(await page.locator('.reading-grid .diff-del').count(),0);
+ await click('mode');await waitSaved();assert.ok(await page.locator('.reading-grid .diff-del,.reading-grid .diff-add').count());
+ assert.ok(await page.locator('[data-action="reviewPrev"]').isDisabled());
+ assert.ok(await page.locator('[data-action="reviewNext"]').isDisabled());
  if(!await page.locator('.display-menu').evaluate(e=>e.open))await page.locator('.display-menu summary').click();await click('syncScroll');await waitSaved();assert.equal((await dbState()).settings.syncScroll,false);
  if(!await page.locator('.display-menu').evaluate(e=>e.open))await page.locator('.display-menu summary').click();await click('syncScroll');await waitSaved();assert.equal((await dbState()).settings.syncScroll,true);
  await page.locator('.review-tabs [data-action="tab"][data-tab="question"]').click();await click('contextLibrary');
