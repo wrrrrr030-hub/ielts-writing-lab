@@ -711,3 +711,24 @@ body.rl-dark #app .lib-example,body.rl-dark #app .lib-source{background:#263b30}
 }
 @media print{.rw-bar,.rw-question,.rw-float,.rw-hint,.rw-data,.rw-finish,.detail-page .workspace-nav{display:none!important}}
 
+
+.detail-page .rw-plain .essaygrid .essaytext span:not(.focus-change){background:transparent!important;color:inherit!important;text-decoration:none!important;border:0;box-shadow:none}
+.detail-page .rw-plain .essaygrid .essaytext span:after{display:none}
+.detail-page .rw-plain .essaygrid .essaytext span{cursor:text}
+.detail-page .rw-bar .rw-tools [aria-pressed=true]{background:var(--green);color:var(--paper);border-color:transparent}
+.detail-page .detail-status .muted{font-weight:400;text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line)}
+.detail-page .essaytext .knowledge-mark{ text-decoration-color:#527761 }
+.detail-page .rw-solo .essaytext span[hidden]{display:none!important}
+.detail-page .rw-solo .essaytext{white-space:pre-wrap}
+.detail-page .rw-solo .pane-heading{margin-bottom:8px}
+.detail-page .display-menu label{color:var(--ink)}
+.detail-page .rw-guide ol{padding-left:19px;margin-bottom:0}
+.rw-dark .essaytext .knowledge-mark{text-decoration-color:#94cdb4}
+.rw-dark :is(.thought-intro,.thought-question-content,.thought-main,.thought-option,.thought-data,.work-hint,.thought-source,.thought-draft,.work-context,.work-section,.work-quote,.thought-feedback,.pane-knowledge,.work-empty,.thought-title,.work-source,.personal-plan,.work-expression,.plan-structured,.plan-record,.iteration-primary,.question-upload,.thought-upload,.plan-upload-zone,.warn,.change,.work-choices,.review-tabs button.active,.detail-status button,.rw-bar .rw-parts [aria-pressed=true],.rw-matrix .rw-proof){color:var(--ink);background-color:var(--paper);border-color:var(--line)}
+.rw-dark :is(.display-menu,.actions-menu)>div,.rw-dark .display-menu summary,.rw-dark .actions-menu summary,.rw-dark .display-menu button,.rw-dark .reading-tools button,.rw-dark .segments button,.rw-dark .review-navigation button,.rw-dark .work-right button{background:var(--paper);color:var(--ink);border-color:var(--line)}
+.rw-dark .segments button.active,.rw-dark .rw-parts button[aria-pressed=true]{background:var(--pale);color:var(--green)}
+.rw-dark #selection-menu .swatch.highlight-yellow{background:#f7ebc4}
+.rw-dark #selection-menu .swatch.highlight-purple{background:#eae5f4}
+.rw-dark #selection-menu .swatch.highlight-blue{background:#cce5f3}
+@media(max-width:760px){.detail-page .rw-tools{width:100%;gap:2px}.detail-page .rw-tools button{font-size:12px;padding:4px}.rw-key summary{font-size:11px}}
+
