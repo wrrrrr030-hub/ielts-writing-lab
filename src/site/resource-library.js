@@ -1,3 +1,4 @@
+import {resolveIntent,intentMatch} from '../shared/library-intent.js';
 // Resource Library 2.0: additive adapter; never rewrites historical essay or knowledge IDs.
 export const taxonomyVersion='2.0.0';
 export const groups=[
@@ -34,7 +35,7 @@ export function qualityFlags(k){
 export function isUsable(k){return !k.deleted&&(!k.reviewStatus||k.reviewStatus==='approved')&&!qualityFlags(k).length}
 export function dimensionMatches(k,field,value){if(!value||value==='all')return true;const values=k[field]||[],scope=k.classification?.scope?.[{forms:'forms',logic:'logic',parts:'paragraphs',subtypes:'subtypes'}[field]];if(scope==='general')return true;if(scope==='unknown'||!values.length)return false;return values.includes(value)||(field==='parts'&&((['body1','body2'].includes(value)&&values.includes('body'))||(value==='body'&&values.some(x=>['body1','body2'].includes(x)))))}
 export function searchLibrary(records,{query='',form='all',logic='all',part='all',kind='all',saved='all',priority='all',func='all',feature='all',source='all',mastery='all',pending=false,subtype='all'}={},links=[],kindOf=k=>k.kind){
- const linkBy=new Map(links.map(l=>[l.knowledgeId,l]));const terms=fold(query).split(' ').filter(Boolean);
+ const linkBy=new Map(links.map(l=>[l.knowledgeId,l]));const terms=fold(query).split(' ').filter(Boolean),intent=resolveIntent(query);
  const ranked=[];
  for(const k of records){if(k.deleted)continue;const usable=isUsable(k);if(pending?usable:!usable)continue;
   const ids=featureIds(k.functions||[]),l=linkBy.get(k.id);
@@ -42,8 +43,8 @@ export function searchLibrary(records,{query='',form='all',logic='all',part='all
   if(kind!=='all'&&kindOf(k)!==kind||priority!=='all'&&k.priority!==priority||saved!=='all'&&(saved==='yes')!==!!l?.saved||mastery!=='all'&&(l?.mastery||'未学习')!==mastery||source!=='all'&&!(k.sources||[]).some(s=>s.resourceId===source||s.file===source||s.title===source))continue;
   if(func!=='all'&&!((k.functions||[]).includes(func)||ids.includes(func)))continue;
   if(feature!=='all'&&!ids.includes(feature))continue;
-  let primary='';if(terms.length){const fx=ids.map(id=>featureById.get(id)).filter(Boolean),aliases=fx.flatMap(f=>[f.id,f.label,...f.aliases]);primary=fold([k.title,k.text,k.meaning].join(' '));const hay=fold([primary,k.condition,k.kind,k.priority,...(k.functions||[]),...(k.keywords||[]),...(k.examples||[]),...aliases,...(k.sources||[]).map(s=>s.title+' '+s.file)].join(' '));if(!terms.every(t=>hay.includes(t)))continue;}
-  const score=(k.priority==='必背'?2:0)+(query&&primary.includes(fold(query))?100:0)+terms.filter(t=>primary.includes(t)).length*10+(logic!=='all'&&k.logic?.includes(logic)?8:0)+(form!=='all'&&k.forms?.includes(form)?8:0);
+  let primary='';if(terms.length){const fx=ids.map(id=>featureById.get(id)).filter(Boolean),aliases=fx.flatMap(f=>[f.id,f.label,...f.aliases]);primary=fold([k.title,k.text,k.meaning].join(' '));const hay=fold([primary,k.condition,k.kind,k.priority,...(k.functions||[]),...(k.keywords||[]),...(k.examples||[]),...aliases,...(k.sources||[]).map(s=>s.title+' '+s.file)].join(' '));if(!terms.every(t=>hay.includes(t))&&!intentMatch(k,intent,ids))continue;}
+  const score=(intent&&intentMatch(k,intent,ids)?(ids.includes(intent)?70:45):0)+(k.priority==='必背'?2:0)+(query&&primary.includes(fold(query))?100:0)+terms.filter(t=>primary.includes(t)).length*10+(logic!=='all'&&k.logic?.includes(logic)?8:0)+(form!=='all'&&k.forms?.includes(form)?8:0);
   ranked.push({k,score});
  }
  return ranked.sort((a,b)=>b.score-a.score).map(x=>x.k)

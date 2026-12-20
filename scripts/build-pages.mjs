@@ -9,7 +9,7 @@ const sha=process.env.RELEASE_SHA||'local';
 assert(/^(local|[0-9a-f]{40})$/.test(sha),'RELEASE_SHA must be a Git commit SHA');
 const hash=b=>createHash('sha256').update(b).digest('hex');
 const assets=[
- "src/features/archive-dashboard.js","src/features/archive-stats.js","src/features/essay-import.js","src/features/essay-review.js","src/features/knowledge-workspace.js","src/features/notebook.js","src/features/resource-library.js","src/features/settings-backup.js","src/features/shared-components.js","src/features/spelling-review.js","src/features/version-iteration.js","src/actions/archive.js","src/actions/iteration.js","src/actions/knowledge-library.js","src/actions/notebook.js","src/actions/practice-review.js","src/actions/shell.js","src/shared/ui.js",
+ "src/features/archive-dashboard.js","src/features/archive-stats.js","src/features/essay-import.js","src/features/essay-review.js","src/features/knowledge-workspace.js","src/features/notebook.js","src/features/resource-library.js","src/features/settings-backup.js","src/features/shared-components.js","src/features/spelling-review.js","src/features/version-iteration.js","src/actions/archive.js","src/actions/iteration.js","src/actions/knowledge-library.js","src/actions/notebook.js","src/actions/practice-review.js","src/actions/shell.js","src/shared/ui.js","src/shared/library-intent.js",
  'index.html','style.css','app.js','notebook.js','notebook-ui.js','notebook-ui.css','core.js','backup-parts.js','import-compat.js','iteration.js','knowledge.js','library-history.js','library-ui.js','matching.js','pdf-parser.js','resource-library.js','spelling.js',
  'AI-prompt.txt','corpus-prompt.txt','corpus-prompt-v2.txt','iteration-prompt.txt','schema.json','corpus-schema.json','corpus-schema-v2.json','iteration-schema.json','taxonomy-v2.json','demo-review.json','demo-import.zip',
  // Keep previously published preview URL and its demo assets; do not deploy its tests or workflows.
@@ -48,7 +48,7 @@ const sourcePaths = {
 const sourcePath = file => sourcePaths[file] || file;
 // Emit the old public URLs and the exact previous module specifiers; source imports remain valid in src/site/.
 function publicBytes(file,input){
- if(file==='app.js')return Buffer.from(input.toString('utf8').replace(/from '\.\.\/(shared|features|actions)\//g,"from './src/$1/"));
+ if(file==='app.js'||file==='resource-library.js')return Buffer.from(input.toString('utf8').replace(/from '\.\.\/(shared|features|actions)\//g,"from './src/$1/"));
  if(file==='pdf-parser.js')return Buffer.from(input.toString('utf8').replace("import('../../preview/","import('./preview/"));
  return input;
 }
@@ -59,7 +59,7 @@ for(const file of assets){
 const digest=hash(Buffer.from(assets.map(p=>p+':'+hash(raw.get(p))).join('\n')));
 const version=sha==='local'?digest.slice(0,16):sha.slice(0,16);
 // Only local versioned/executable references; leave dependency code and content intact.
-const stamp=(src)=>src.replace(/(['"])(\.\/[\w./-]+\.(?:m?js|css|json|txt))(?:\?v=[\w.-]+)?\1/g,(m,q,path)=>q+path+'?v='+version+q);
+const stamp=(src)=>src.replace(/(['"])(\.{1,2}\/[\w./-]+\.(?:m?js|css|json|txt))(?:\?v=[\w.-]+)?\1/g,(m,q,path)=>q+path+'?v='+version+q);
 try{await mkdir(out,{recursive:false})}catch(e){throw Error('Create a fresh output directory: '+out,{cause:e})}
 const entries=[];
 for(const [file,input] of raw){

@@ -1,0 +1,44 @@
+import {TEST_BASE} from '../scripts/test-base.mjs';
+import {chromium} from 'playwright';
+import assert from 'node:assert/strict';
+const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
+const context=await browser.newContext({viewport:{width:1440,height:900},permissions:['clipboard-read','clipboard-write']});
+const p=await context.newPage();p.setDefaultTimeout(12000);const errors=[];p.on('pageerror',e=>errors.push(e.message));
+const row=(id,text,meaning='',functions=[])=>({id,title:id,text,meaning,forms:['line'],logic:['dynamic'],parts:['body1'],functions,kind:'功能句式',priority:'必背'});
+const legacy='The [chart] shows changes in [A] P1 over time. 首段 描述变化。';
+const packet={format:'writing-lab-corpus-1',items:[row('mixed-template',legacy),row('trend-transition','A rose steadily before declining to X.'),row('opposite-transition','A fell sharply before recovering.'),...Array.from({length:30},(_,i)=>row('extra-'+i,'The figure rose to '+i+'.','增长',['趋势']))]};
+const db=()=>p.evaluate(()=>new Promise((resolve,reject)=>{let r=indexedDB.open('ielts-writing-lab-v12',1);r.onsuccess=()=>{let d=r.result,q=d.transaction('workspace').objectStore('workspace').get('state');q.onsuccess=()=>{resolve(q.result);d.close()};q.onerror=()=>reject(q.error)};r.onerror=()=>reject(r.error)}));
+const query=async q=>{await p.locator('#lib-search').fill(q);await p.locator('#lib-search').press('Enter')};
+try{
+ await p.goto(TEST_BASE);await p.locator('main h1').waitFor();await p.locator('nav [data-page=library]').click();
+ await p.locator('.lib-management summary').click();
+ await p.locator('#library-import').setInputFiles({name:'synthetic-v3.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(packet))});
+ await p.getByRole('heading',{name:'资料导入审核'}).waitFor();
+ await p.locator('#rl-import-approve').check();await p.locator('[data-action=rlImportApply]').click();await p.locator('#toast').filter({hasText:'已导入'}).waitFor();
+ const before=await db(),id=before.knowledge.find(k=>k.externalId==='mixed-template').id,trend=before.knowledge.find(k=>k.externalId==='trend-transition').id;
+ assert.equal(before.knowledge.length,33);
+ await query('先上升后下降');await p.getByText('1 条知识',{exact:true}).waitFor();
+ assert.equal(await p.locator('.knowledge-row').getAttribute('data-k'),trend);
+ assert(!await p.locator('.knowledge-row').getByText('A fell sharply before recovering.').count());
+ await p.locator('.knowledge-row').click();await p.locator('#library-detail').getByText('A rose steadily before declining to X.',{exact:true}).waitFor();
+ await p.getByRole('button',{name:'清除筛选'}).click();
+ await p.locator('[data-intent=trend]').click();assert(await p.locator('.knowledge-row').count()>1);
+ await p.getByRole('button',{name:'清除筛选'}).click();await query('mixed-template');
+ const mixedRow=p.locator('.knowledge-row');await mixedRow.click();
+ assert.equal(await mixedRow.locator('strong').textContent(),'The [chart] shows changes in [A] over time.');
+ await p.locator('#library-detail').getByText('查看未修改的原记录',{exact:true}).click();
+ assert(await p.locator('#library-detail').getByText(legacy,{exact:true}).isVisible());
+ await p.locator('.lib-row-tools [data-action=rlCopy]').click();
+ assert.equal(await p.evaluate(()=>navigator.clipboard.readText()),'The [chart] shows changes in [A] over time.');
+ await p.locator('.lib-row-tools [data-action=knowledgeSave]').click();await p.locator('#save-status').filter({hasText:'已保存'}).waitFor();
+ let after=await db();assert.deepEqual(after.knowledge,before.knowledge);assert.deepEqual(after.essays,before.essays);assert.deepEqual(after.notes,before.notes);assert(after.knowledgeLinks.some(l=>l.knowledgeId===id&&l.saved));
+ await p.getByRole('button',{name:'清除筛选'}).click();
+ await p.locator('.lib-scroll-list').evaluate(e=>e.scrollTop=250);const scroll=await p.locator('.lib-scroll-list').evaluate(e=>e.scrollTop);assert(scroll>0);
+ await p.locator('.knowledge-row').nth(5).click();assert(Math.abs(await p.locator('.lib-scroll-list').evaluate(e=>e.scrollTop)-scroll)<5);
+ for(const width of [1440,1024,768,390,320]){
+  await p.setViewportSize({width,height:850});assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'overflow '+width);
+  if(width<=900){await p.locator('.knowledge-row').first().click();await p.locator('#library-detail').waitFor({state:'visible'});await p.getByRole('button',{name:'← 返回列表'}).click();await p.locator('.library-list').waitFor({state:'visible'})}
+ }
+ await p.setViewportSize({width:1440,height:900});await p.locator('[data-action=rlTheme]').click();await p.locator('body.rl-dark').waitFor();await p.reload();await p.locator('nav [data-page=library]').click();await p.locator('[data-action=rlView][data-view=saved]').click();await p.getByText('1 条知识',{exact:true}).waitFor();assert.equal(await p.locator('.knowledge-row').getAttribute('data-k'),id);assert.deepEqual((await db()).knowledge,before.knowledge);assert.deepEqual(errors,[]);
+ console.log('PASS Resource Library 3.0 browser: bilingual intent, category, source-preserving projection, scoped copy, saved link, scroll preservation, 5 widths, dark theme, reload/data integrity.');
+}finally{await browser.close()}

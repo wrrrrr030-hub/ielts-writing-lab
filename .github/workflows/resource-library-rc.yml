@@ -28,7 +28,7 @@ jobs:
         with:
           node-version: '22'
       - name: Unit and integrity regression
-        run: npm test && node tests/test-feature-contracts.mjs && node tests/test-ui.mjs && node tests/test-resource-library.mjs && node tests/test-library-release.mjs
+        run: npm test && node tests/test-feature-contracts.mjs && node tests/test-ui.mjs && node tests/test-resource-library.mjs && node tests/test-library-release.mjs && node tests/test-resource-v3.mjs
       - name: Build exact static site and verify assets
         env:
           RELEASE_SHA: ${{ github.sha }}
@@ -85,7 +85,7 @@ jobs:
           done
           test "$ready" -eq 1
           if [[ "$SUITE" = library ]]; then
-            tests=(test-pages-smoke.mjs test-resource-browser.mjs test-resource-v2-browser.mjs test-library-replacement.mjs)
+            tests=(test-pages-smoke.mjs test-resource-browser.mjs test-resource-v2-browser.mjs test-library-replacement.mjs test-resource-v3-browser.mjs)
           else
             tests=(test-browser.mjs test-import-compat.mjs test-iteration.mjs test-archive-preview.mjs test-notebook.mjs)
           fi

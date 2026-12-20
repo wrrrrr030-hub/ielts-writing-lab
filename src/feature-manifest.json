@@ -427,6 +427,7 @@
       "dueKnowledge",
       "esc",
       "extractLocalPDF",
+      "featureIds",
       "filterKnowledge",
       "flagsMarkup",
       "fmt",

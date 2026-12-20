@@ -486,3 +486,64 @@ body.rl-dark #app .rl-visual{color:#8fbaa4}
 /* Notebook 1.5: compact, single reading column with controls aligned to the right. */
 .nb-list{padding:0;overflow:hidden}.nb-row.notebook-note{display:grid;grid-template-columns:minmax(0,1fr) minmax(190px,245px);align-items:start;padding:15px 20px;gap:20px;border-bottom:1px solid #e3e8e2;border-radius:0}.nb-row:last-child{border-bottom:0}.nb-row:has(>input){grid-template-columns:22px minmax(0,1fr) minmax(190px,245px)}.nb-content,.nb-organize{min-width:0;display:flex;flex-direction:column;gap:7px}.nb-organize{gap:5px}.nb-organize select{width:100%;font-size:13px;padding:6px 10px}.nb-organize button{font-size:12px;padding:6px 8px;white-space:normal}.nb-content .quote-link{font-size:17px;line-height:1.55}.nb-explanation{font-size:14px;line-height:1.55;color:#4c5c52;white-space:pre-wrap}.nb-row .note-source{font-size:12px;margin:0}.nb-row .note-meta{justify-content:flex-start;gap:10px}.nb-duplicate{font-size:12px;color:#765820;background:#f5eedb;border-radius:4px;padding:2px 6px}.nb-filters{justify-content:flex-start;margin-bottom:10px}.nb-filters label{display:flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}.nb-legacy{font-size:13px;margin-bottom:15px}.nb-legacy summary{cursor:pointer}.nb-row details{font-size:13px;color:#4c5c52}.nb-row details p{margin:4px 0}.nb-row .note-actions{flex-wrap:wrap;gap:4px}.nb-row .note-actions button{min-height:30px}.nb-filters [aria-pressed=true]{background:#e7efe9;border-color:#688674;color:#355c4d}
 @media(max-width:760px){.nb-row.notebook-note,.nb-row:has(>input){grid-template-columns:minmax(0,1fr);gap:8px;padding:12px}.nb-organize{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.nb-organize .note-actions{grid-column:1/-1}.nb-filters .toolbar{width:100%}.nb-filters input{min-width:0;flex:1}}
+
+/* Resource Library 3.0 — compact scan list, independent detail and unchanged data actions. */
+.lib-workspace{gap:12px;align-items:start}
+.lib-workspace .card{padding:12px;min-width:0}
+.lib-workspace .lib-nav{gap:2px}
+.lib-workspace .lib-nav-item{padding:7px 9px;font-size:13px}
+.lib-workspace .lib-nav-label{margin:9px 9px 3px}
+.lib-kind-menu{padding-top:8px;margin-top:7px;border-top:1px solid var(--line);font-size:12px}
+.lib-kind-menu summary{padding:6px 8px;cursor:pointer;font-weight:600}
+.lib-workspace .lib-management{margin-top:9px;padding-top:10px}
+.lib-workspace .library-search{gap:6px}
+.lib-workspace .library-search input{padding:8px 10px;font-size:14px}
+.lib-workspace .library-filters{padding:5px 0;gap:6px}
+.lib-workspace .library-filters label{font-size:12px}
+.lib-workspace .library-results{margin:5px 0;padding:4px 0;gap:5px}
+.lib-workspace .library-results .toolbar{gap:4px}
+.lib-scroll-list{min-width:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.lib-workspace .lib-select-row{position:relative;gap:4px;border-bottom:1px solid var(--line);align-items:stretch}
+.lib-workspace .knowledge-row{min-height:76px;padding:8px 9px;gap:3px;border-bottom-color:transparent;min-width:0;text-align:left;border-radius:6px}
+.lib-workspace .knowledge-row strong{font-size:15px;font-weight:500;line-height:1.42;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.lib-workspace .knowledge-row .lib-translate{font-size:12px;line-height:1.35;-webkit-line-clamp:2;white-space:normal;overflow-wrap:anywhere}
+.lib-workspace .lib-row-meta{font-size:11px;line-height:1.2}
+.lib-row-title{font-size:11px;line-height:1.2;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;width:100%;text-align:left}
+.lib-row-tools{display:flex;flex-direction:column;gap:3px;padding:6px 2px;align-items:center;flex:0 0 35px;justify-content:center}
+.lib-row-tools button{font-size:17px;line-height:1;min-width:34px;min-height:32px;padding:3px;border:1px solid transparent;background:transparent;color:var(--muted)}
+.lib-row-tools button:hover,.lib-row-tools button[aria-pressed=true]{color:#315c45;background:#e4eee6}
+.lib-workspace .lib-detail .lib-english{font-size:17px;font-weight:500;line-height:1.5;letter-spacing:0;margin:8px 0}
+.lib-workspace .lib-detail .lib-meaning{font-size:13px;white-space:pre-line;line-height:1.55}
+.lib-workspace .lib-detail-section{margin:10px 0;padding-top:10px}
+.lib-workspace .lib-detail-section p{font-size:13px;line-height:1.5}
+.lib-workspace .lib-detail-section h3{margin-bottom:5px}
+.lib-detail-quick{display:flex;gap:5px;flex-wrap:wrap;margin:10px 0}
+.lib-detail-quick button,.lib-original button{font-size:12px;padding:6px 8px}
+.lib-original{border-top:1px solid var(--line);padding:8px 0;font-size:12px;overflow-wrap:anywhere}
+.lib-original summary{cursor:pointer;color:var(--muted)}
+.lib-original p{white-space:pre-wrap;font-size:13px}
+.lib-sentence{border-bottom:1px solid var(--line);padding:6px 0}
+.rl-intent-hint{margin:3px 0;font-size:12px;color:var(--muted)}
+.lib-workspace .lib-example,.lib-workspace .lib-source{padding:8px}
+@media(min-width:901px){
+ .lib-workspace.rl-detail-open{grid-template-columns:minmax(154px,0.7fr) minmax(0,1.65fr) minmax(245px,1.2fr)}
+ .lib-workspace.rl-detail-open.lib-collapsed{grid-template-columns:minmax(0,1.55fr) minmax(245px,1fr)}
+ .lib-workspace.rl-no-detail{grid-template-columns:minmax(154px,210px) minmax(0,1fr)}
+ .lib-workspace.rl-no-detail.lib-collapsed{grid-template-columns:minmax(0,1fr)}
+ .lib-workspace .library-sources{position:sticky;top:96px;max-height:calc(100vh - 110px);overflow:auto;scrollbar-width:thin}
+ .lib-scroll-list{max-height:clamp(300px,calc(100vh - 315px),720px)}
+ .lib-workspace #library-detail{position:sticky;top:96px;max-height:calc(100vh - 110px);overflow:auto}
+}
+@media(max-width:900px){
+ .lib-scroll-list{max-height:none;overflow:visible}
+ .lib-workspace .lib-nav{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .lib-kind-menu{grid-column:1/-1}
+ .lib-workspace.lib-mobile-detail .library-sources{display:none}
+ .lib-workspace.lib-mobile-detail .library-list{display:none}
+ .lib-workspace.lib-mobile-detail #library-detail{display:block;position:static;max-height:none;overflow:visible}
+ .lib-workspace:not(.lib-mobile-detail) #library-detail{display:none}
+ .lib-row-tools button{min-width:36px;min-height:36px}
+}
+body.rl-dark #app .lib-row-tools button{color:#b2c3b8}
+body.rl-dark #app .lib-row-tools button:hover,body.rl-dark #app .lib-row-tools button[aria-pressed=true]{background:#2a4337;color:#b7e1c9}
+body.rl-dark #app .lib-example,body.rl-dark #app .lib-source{background:#263b30}

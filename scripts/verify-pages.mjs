@@ -18,7 +18,7 @@ for(const f of manifest.files){
  assert(!/(^|\/)(?:test[^/]*\.mjs|node_modules|\.github|\.git|package(?:-lock)?\.json)(?:\/|$)/.test(f.path),f.path);
  if(/\.(?:html|js)$/.test(f.path)&&!f.path.includes('/vendor/')){
   const src=bytes.toString('utf8');
-  for(const match of src.matchAll(/['"](\.\/[\w./-]+\.(?:m?js|css|json|txt)(?:\?v=[\w.-]+)?)['"]/g)){
+  for(const match of src.matchAll(/['"](\.{1,2}\/[\w./-]+\.(?:m?js|css|json|txt)(?:\?v=[\w.-]+)?)['"]/g)){
    const url=match[1];
    // Import specifiers resolve from the module file. In extracted browser code
    // fetch('./...') and emitted href="./..." resolve from the HTML document.
