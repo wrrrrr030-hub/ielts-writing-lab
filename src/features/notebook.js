@@ -1,6 +1,6 @@
 // Feature functions with explicit live dependencies. No implicit application globals.
 export function notebookRows(__lab){
- return [...__lab.noteLive().slice().reverse().map(n=>({id:n.id,r:n,k:null,text:n.quote||n.title||n.rule,source:'essay'})),...__lab.state.knowledgeLinks.filter(l=>l.saved).flatMap(l=>{let k=__lab.state.knowledge.find(x=>x.id===l.knowledgeId);return k?[{id:'library:'+l.id,r:l,k,text:k.text||k.title,source:'library'}]:[]})];
+ return [...__lab.noteLive().slice().reverse().map(n=>({id:n.id,r:n,k:null,text:n.quote||n.title||n.rule,source:'essay'})),...__lab.state.knowledgeLinks.filter(l=>l.saved).flatMap(l=>{let k=__lab.state.knowledge.find(x=>x.id===l.knowledgeId);if(!k&&l.detached)k={id:l.knowledgeId,title:'来源已永久删除',text:l.memo||'来源已永久删除',kind:'个人笔记',deleted:true,sources:[],forms:[],logic:[],parts:[],functions:[],keywords:[],examples:[]};return k?[{id:'library:'+l.id,r:l,k,text:k.text||k.title,source:'library'}]:[]})];
 }
 
 export function nbSelect(__lab,name,options,value,id){return '<select aria-label="'+name+'" data-nb-field="'+name+'" data-id="'+__lab.esc(id)+'">'+options.map(([v,label])=>'<option value="'+__lab.esc(v)+'" '+(v===value?'selected':'')+'>'+__lab.esc(label)+'</option>').join('')+'</select>'}
