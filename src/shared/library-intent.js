@@ -17,6 +17,16 @@ export function projectCorpus(k){
  }
  // Never remove arbitrary tokens, guesses, labels or facts from the underlying record.
  const examples=arr(k.examples).length?k.examples:(String(k.meaning??'').includes('｜例：')?[String(k.meaning).split('｜例：')[1]]:[]);
+ if(cn.test(english)&&/[A-Za-z]{2}/.test(english)&&!k.classification){
+  const row=splitMixed(english);
+  if(row.sentences.length&&row.sentences.some(x=>/[a-z]{2}\s+[a-zA-Z]+/.test(x))){
+   return {raw,english:row.sentences.join(' '),chinese:[meaning,row.notes].filter(Boolean).join('\n'),separated:true,examples,sentences:row.sentences};
+  }
+ }
+ if(/\.[ ]*\/\s*[A-Z]/.test(english)){
+  const sentences=english.split(/(?<=[.!?])\s*\/\s*(?=[A-Z])/);
+  return {english:sentences.join(' '),chinese,examples,separated:true,raw,sentences};
+ }
  const sentences=typeof Intl.Segmenter==='function'&&!cn.test(english)?[...new Intl.Segmenter('en',{granularity:'sentence'}).segment(english)].map(x=>x.segment.trim()).filter(Boolean):[english];
  return {english,chinese,examples,separated,raw,sentences:sentences.length>1?sentences:[english]};
 }
@@ -73,3 +83,57 @@ export function categoryMatches(k,id,explicit=[]){
  default:return false;
  }
 }
+
+// Derive missing data tags at read time. Explicit typed classifications take precedence.
+const dataRules={
+ level_off:/\blevel(?:led|ed|ling|ing)? off|趋于平稳/,
+ overtake:/\bovert(?:ake|ook|aken)|surpass|反超|赶超/,
+ change_extent:/\b(?:sharply|dramatically|gradually|steadily|slightly|significantly)\b|增幅|降幅|变化幅度/,
+ value_at:/\b(?:stood|standing|remained|peaked|stable|was) at|引入数值/,
+ value_to:/\b(?:rose|fell|grew|increased|declined|climbed|dropped|recovered)\b.{0,25}\bto\b|变化终点/,
+ value_by:/\b(?:rose|fell|grew|increased|declined|dropped|decreased|higher|lower)\b.{0,24}\bby\b|变化量/,
+ start_end:/\bfrom\s+(?:[£$]?\d|[xyz]\b|\[|\{).{0,55}\bto\s+(?:[£$]?\d|[xyz]\b|\[|\{)|起止值/,
+ percentage_point:/percentage points?|百分点/,
+ relative_change:/relative to|relative change|相对变化|百分比变化/,
+ approximation:/approximately|roughly|about |nearly|just (?:under|over)|约数|大约/,
+ range:/rang(?:ed|es|ing) from|between .+ and |范围/,
+ combined_share:/made up|combined (?:share|proportion)|together,|合计/,
+ remainder:/remaining|rest of|remainder|剩余|其余/,
+ share_change:/(?:share|proportion|percentage).{0,50}(?:rose|fell|declined|increased)|份额变化/,
+ dominance:/dominat|主导/,
+ higher_lower:/(?:higher|lower|greater|smaller|larger|more|less) than|compared (?:with|to)|高于|低于/,
+ rank:/ranked|rankings?|followed by|排名/,
+ extreme:/highest|lowest|largest|smallest|最多|最少|最高|最低/,
+ exact_difference:/exceeded|difference of|gap of|差值/,
+ similar:/similar|almost equal|roughly the same|相近/,
+ far_ahead:/well ahead|far (?:ahead|higher|exceeded|surpassed)|远超/,
+ respectively:/respectively|分别/,
+ multi_time:/(?:\b(?:19|20)\d\d\b.*){3}|多个时间点/,
+ with_clause:/,\s*with\s+\S+.{0,45}(?:ing\b|at\b)|with 结构/,
+ participle_result:/,\s*(?:reaching|rising|falling|accounting|representing|making up|overtaking)\b|分词补充/,
+ combined_compare:/(?:combined|together).{0,100}(?:compared|than|whereas)|组合比较/
+};
+export function dataFeatures(k,explicit=[]){
+ if(k.classification?.functions?.length)return [...new Set([...explicit,...k.classification.functions])];
+ const t=fold([k.text,k.meaning,...arr(k.functions)].join(' '));
+ const ids=new Set(inferredFeatures(k,explicit));
+ for(const [id,re] of Object.entries(dataRules))if(re.test(t))ids.add(id);
+ if(/after peaking.{0,60}(?:fell|declined|dropped)|先升后降/.test(t))ids.add('reversal');
+ return [...ids];
+}
+function splitMixed(raw){
+ const sentences=[],notes=[];
+ for(const line of raw.split(/\n+|(?<=[.!?])\s*\/\s*(?=[A-Za-z])/)){
+  const clean=line.trim().replace(/^(?:P[1-4]\s*)?(?:Body\s*[12]|Introduction|Overview)\s*[/／]\s*[\u3400-\u9fff]+\s*/i,'');
+  if(!clean)continue;
+  for(const part of clean.match(/[^\u3400-\u9fff。；：！？]+|[\u3400-\u9fff。；：！？]+/gu)||[]){
+   const t=part.trim().replace(/^[/：:]\s*/,'');
+   if(!t)continue;
+   if(cn.test(t)||!/[a-zA-Z]{2}/.test(t)){notes.push(t);continue}
+   const bits=t.split(/(?<=[.!?])\s+(?=[A-Z[])/).filter(Boolean);
+   for(const b of bits)if(/[a-zA-Z]{2}/.test(b))sentences.push(b);
+  }
+ }
+ return {sentences,notes:notes.join('')};
+}
+

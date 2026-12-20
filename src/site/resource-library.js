@@ -1,4 +1,4 @@
-import {resolveIntent,intentMatch} from '../shared/library-intent.js';
+import {resolveIntent,intentMatch,dataFeatures} from '../shared/library-intent.js';
 // Resource Library 2.0: additive adapter; never rewrites historical essay or knowledge IDs.
 export const taxonomyVersion='2.0.0';
 export const groups=[
@@ -38,13 +38,13 @@ export function searchLibrary(records,{query='',form='all',logic='all',part='all
  const linkBy=new Map(links.map(l=>[l.knowledgeId,l]));const terms=fold(query).split(' ').filter(Boolean),intent=resolveIntent(query);
  const ranked=[];
  for(const k of records){if(k.deleted)continue;const usable=isUsable(k);if(pending?usable:!usable)continue;
-  const ids=featureIds(k.functions||[]),l=linkBy.get(k.id);
+  const ids=feature!=='all'||terms.length?dataFeatures(k,featureIds(k.functions||[])):featureIds(k.functions||[]),l=linkBy.get(k.id);
   if(!dimensionMatches(k,'forms',form)||!dimensionMatches(k,'logic',logic)||!dimensionMatches(k,'parts',part)||!dimensionMatches(k,'subtypes',subtype))continue;
   if(kind!=='all'&&kindOf(k)!==kind||priority!=='all'&&k.priority!==priority||saved!=='all'&&(saved==='yes')!==!!l?.saved||mastery!=='all'&&(l?.mastery||'未学习')!==mastery||source!=='all'&&!(k.sources||[]).some(s=>s.resourceId===source||s.file===source||s.title===source))continue;
   if(func!=='all'&&!((k.functions||[]).includes(func)||ids.includes(func)))continue;
   if(feature!=='all'&&!ids.includes(feature))continue;
   let primary='';if(terms.length){const fx=ids.map(id=>featureById.get(id)).filter(Boolean),aliases=fx.flatMap(f=>[f.id,f.label,...f.aliases]);primary=fold([k.title,k.text,k.meaning].join(' '));const hay=fold([primary,k.condition,k.kind,k.priority,...(k.functions||[]),...(k.keywords||[]),...(k.examples||[]),...aliases,...(k.sources||[]).map(s=>s.title+' '+s.file)].join(' '));if(!terms.every(t=>hay.includes(t))&&!intentMatch(k,intent,ids))continue;}
-  const score=(intent&&intentMatch(k,intent,ids)?(ids.includes(intent)?70:45):0)+(k.priority==='必背'?2:0)+(query&&primary.includes(fold(query))?100:0)+terms.filter(t=>primary.includes(t)).length*10+(logic!=='all'&&k.logic?.includes(logic)?8:0)+(form!=='all'&&k.forms?.includes(form)?8:0);
+  const score=(intent&&intentMatch(k,intent,ids)?(featureIds(k.functions||[]).includes(intent)?70:45):0)+(k.priority==='必背'?2:0)+(query&&primary.includes(fold(query))?100:0)+terms.filter(t=>primary.includes(t)).length*10+(logic!=='all'&&k.logic?.includes(logic)?8:0)+(form!=='all'&&k.forms?.includes(form)?8:0);
   ranked.push({k,score});
  }
  return ranked.sort((a,b)=>b.score-a.score).map(x=>x.k)
@@ -95,3 +95,4 @@ export function exportCorpus2(state,records,batchExternalId){
  }
  const obj={format:'writing-lab-corpus-2',schemaVersion:'2.0',taxonomyVersion,batchExternalId,documents:[...documents.values()],items,groups:(state.knowledgeGroups||[]).map(g=>({groupId:g.id,title:g.title,type:g.type,memberIds:g.memberIds.filter(id=>ids.has(id))})).filter(g=>g.memberIds.length),relations:(state.knowledgeRelations||[]).filter(r=>ids.has(r.from)&&ids.has(r.to)).map(r=>({relationId:r.id,from:r.from,to:r.to,type:r.type}))};parseCorpus2(obj);return obj;
 }
+export {dataFeatures};
