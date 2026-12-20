@@ -1,0 +1,281 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wrrrrr030-hub.github.io/ielts-writing-lab/resources/schemas/knowledge-system-4.0.schema.json",
+  "title": "IELTS Task 1 Knowledge System 4.0 Knowledge Record",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "moduleId",
+    "submoduleId",
+    "knowledgeType",
+    "chartTypes",
+    "logicTypes",
+    "writingStages",
+    "writingFunctions",
+    "difficulty",
+    "title",
+    "content",
+    "explanationZh",
+    "usageConditions",
+    "restrictions",
+    "examples",
+    "relatedKnowledgeIds",
+    "reviewStatus"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^t1-[a-z0-9-]+$"
+    },
+    "moduleId": {
+      "enum": [
+        "task_analysis",
+        "data_reasoning",
+        "overview",
+        "paragraph_logic",
+        "trend_data_language",
+        "lexis_grammar",
+        "chart_playbooks",
+        "models_diagnostics"
+      ]
+    },
+    "submoduleId": {
+      "type": "string"
+    },
+    "knowledgeType": {
+      "enum": [
+        "method",
+        "decision_rule",
+        "data_rule",
+        "sentence_pattern",
+        "phrase",
+        "word",
+        "grammar_rule",
+        "grammar_example",
+        "paragraph_model",
+        "essay_model",
+        "error_case",
+        "checklist"
+      ]
+    },
+    "chartTypes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "line",
+          "bar",
+          "pie",
+          "table",
+          "mixed",
+          "process",
+          "map",
+          "diagram",
+          "general"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "logicTypes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "dynamic",
+          "static",
+          "mixed",
+          "process",
+          "spatial",
+          "general"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "writingStages": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "planning",
+          "introduction",
+          "overview",
+          "body1",
+          "body2",
+          "checking",
+          "all"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "writingFunctions": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "identify",
+          "select",
+          "group",
+          "summarise",
+          "compare",
+          "rank",
+          "describe_increase",
+          "describe_decrease",
+          "describe_fluctuation",
+          "describe_stability",
+          "describe_peak",
+          "describe_reversal",
+          "report_value",
+          "report_change",
+          "report_proportion",
+          "sequence",
+          "locate",
+          "explain_grammar",
+          "correct_error",
+          "self_check"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "difficulty": {
+      "enum": [
+        "foundation",
+        "intermediate",
+        "advanced"
+      ]
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 180
+    },
+    "content": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 30000
+    },
+    "explanationZh": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 30000
+    },
+    "usageConditions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "restrictions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "grammarNotes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "dataLogic": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "slots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "key",
+          "type",
+          "required"
+        ],
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "type": {
+            "enum": [
+              "subject",
+              "value",
+              "year",
+              "unit",
+              "category",
+              "free_text"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    "examples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "en",
+          "zh",
+          "origin"
+        ],
+        "properties": {
+          "en": {
+            "type": "string"
+          },
+          "zh": {
+            "type": "string"
+          },
+          "origin": {
+            "enum": [
+              "source",
+              "editor",
+              "ai_suggestion"
+            ]
+          }
+        }
+      }
+    },
+    "relatedKnowledgeIds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "source": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "properties": {
+        "title": {
+          "type": "string"
+        },
+        "file": {
+          "type": "string"
+        },
+        "page": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "quote": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    },
+    "reviewStatus": {
+      "enum": [
+        "pending",
+        "needs_source",
+        "approved",
+        "rejected"
+      ]
+    }
+  }
+}

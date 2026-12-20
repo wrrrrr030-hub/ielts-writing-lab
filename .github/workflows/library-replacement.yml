@@ -1,7 +1,7 @@
 name: Library replacement regression
 on:
   push:
-    branches: [library-ui-rc, library-delete-rc, library-link-rc, architecture-141-rc, design-142-rc, knowledge-143-rc, iteration-145-rc, import-1451-rc]
+    branches: [library-ui-rc, library-delete-rc, library-link-rc, architecture-141-rc, design-142-rc, knowledge-143-rc, iteration-145-rc, import-1451-rc, knowledge-system-4.0-release]
 permissions:
   contents: read
 jobs:
