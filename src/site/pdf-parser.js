@@ -18,7 +18,7 @@ export function layoutLines(items){
  return rows.sort((a,b)=>b.y-a.y).flatMap(r=>{const cells=r.cells.sort((a,b)=>a.x-b.x);let chunks=[],chunk=[],end=-Infinity;for(const c of cells){if(chunk.length&&c.x-end>35){chunks.push(chunk.join(' ').trim());chunk=[]}chunk.push(c.text);end=Math.max(end,c.x+c.width)}if(chunk.length)chunks.push(chunk.join(' ').trim());return chunks});
 }
 async function openLocalPDF(blob){
- const lib=await import('./preview/v2/vendor/pdfjs/pdf.min.mjs');
+ const lib=await import('../../preview/v2/vendor/pdfjs/pdf.min.mjs');
  lib.GlobalWorkerOptions.workerSrc=new URL('./preview/v2/vendor/pdfjs/pdf.worker.min.mjs',import.meta.url).href;
  return lib.getDocument({data:new Uint8Array(await blob.arrayBuffer()),isEvalSupported:false,useSystemFonts:false,disableFontFace:true,useWasm:false});
 }

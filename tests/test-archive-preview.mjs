@@ -8,7 +8,7 @@ const context=await browser.newContext({viewport:{width:1440,height:900}});
 const page=await context.newPage(), errors=[];
 page.on('pageerror',e=>errors.push(e.message));
 try {
- const review=JSON.parse(await readFile('demo-review.json','utf8'));
+ const review=JSON.parse(await readFile('resources/examples/demo-review.json','utf8'));
  const essays=[0,1,2].map(i=>({id:randomUUID(),review:{...review,essay:{...review.essay,title:'测试档案 '+i+' | Synthetic chart '+i,written_at:'2026-01-0'+(i+1)}},versions:review.revisions.map(v=>({...v,localId:randomUUID()})),assets:[],status:'pending',position:'compare',goals:[],data:review.question.data,candidates:[],decisions:{},personalPlan:'',trash:false}));
  await page.goto(TEST_BASE); await page.locator('main h1').waitFor();
  await page.evaluate(async es=>{const png=await new Promise(resolve=>{let c=document.createElement('canvas');c.width=220;c.height=100;let g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,220,100);g.fillStyle='#31594b';g.fillRect(30,40,20,60);g.fillRect(80,20,20,80);c.toBlob(resolve,'image/png')});for(let i=0;i<2;i++)es[0].assets.push({id:crypto.randomUUID(),name:'synthetic-'+i+'.png',blob:png});const c=await import('./core.js');const db=await c.openDB();await new Promise((resolve,reject)=>{let tx=db.transaction('workspace','readwrite');tx.objectStore('workspace').put({format:'writing-lab-workspace-1',essays:es,notes:[],settings:{font:17,intervals:[1,3,7]},last:es[1].id},'state');tx.oncomplete=resolve;tx.onerror=reject});db.close()},essays);

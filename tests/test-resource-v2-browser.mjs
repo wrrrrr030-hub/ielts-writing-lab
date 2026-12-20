@@ -3,10 +3,10 @@ import {chromium} from 'playwright';
 import {readFile} from 'node:fs/promises';
 import {randomUUID,createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
-const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const c=await browser.newContext({viewport:{width:1440,height:900},acceptDownloads:true});const p=await c.newPage();p.setDefaultTimeout(12000);let errors=[];p.on('pageerror',e=>errors.push(e.message));
 const base=TEST_BASE;
-const review=JSON.parse(await readFile('demo-review.json','utf8'));
+const review=JSON.parse(await readFile('resources/examples/demo-review.json','utf8'));
 const id=randomUUID();
 const legacy={format:'writing-lab-workspace-1',essays:[{id,review,versions:review.revisions.map(v=>({...v,localId:randomUUID()})),assets:[],status:'pending',position:'compare',goals:[],data:review.question.data,candidates:[],decisions:{},personalPlan:'Legacy plan',trash:false}],notes:[],settings:{font:17,intervals:[1,3,7]},last:null};
 function pdf(){let b='%PDF-1.4\n',offset=[0];const stream='BT /F1 12 Tf 30 700 Td (The figure increased.) Tj ET';const objs=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Count 1 /Kids [3 0 R] >>','<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 5 0 R >> >> /Contents 4 0 R >>','<< /Length '+stream.length+' >>\nstream\n'+stream+'\nendstream','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>'];for(let i=0;i<objs.length;i++){offset.push(b.length);b+=(i+1)+' 0 obj\n'+objs[i]+'\nendobj\n'}const off=b.length;b+='xref\n0 6\n0000000000 65535 f \n'+offset.slice(1).map(x=>String(x).padStart(10,'0')+' 00000 n \n').join('')+'trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+off+'\n%%EOF\n';return Buffer.from(b)}

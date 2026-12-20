@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import {parseCorpus,mergeCorpus,normalizeWorkspace,filterKnowledge,archiveKnowledge} from '../knowledge.js';
-import {qualityFlags,calculateData,fillTemplate,featureIds} from '../resource-library.js';
-import {layoutLines,pageCandidates} from '../pdf-parser.js';
+import {parseCorpus,mergeCorpus,normalizeWorkspace,filterKnowledge,archiveKnowledge} from '../src/site/knowledge.js';
+import {qualityFlags,calculateData,fillTemplate,featureIds} from '../src/site/resource-library.js';
+import {layoutLines,pageCandidates} from '../src/site/pdf-parser.js';
 const s=normalizeWorkspace({essays:[{id:'essay',text:'unchanged'}],notes:[{id:'note'}]});
 const data={format:'writing-lab-corpus-1',items:[
  {id:'a',title:'Recovery',text:'A fell to X before recovering to Y.',meaning:'先降后升',logic:['dynamic'],forms:['line','table'],parts:['body'],functions:['先降后升'],kind:'功能句式'},
@@ -23,6 +23,6 @@ assert.deepEqual(layoutLines([{str:'English',width:10,transform:[1,0,0,1,50,20]}
 assert.equal(pageCandidates(['The figure rose steadily.','数值稳步上升。'],3,'demo.pdf')[0].reviewStatus,'pending');
 assert.throws(()=>parseCorpus({format:'writing-lab-corpus-2',schemaVersion:'2.0',taxonomyVersion:'2.0.0',items:[]}));
 console.log('PASS resource library: contextual search, quarantine, stable replacement, history, unit arithmetic, slots and PDF candidate layout.');
-const {exportCorpus2,parseCorpus2}=await import('../resource-library.js');
+const {exportCorpus2,parseCorpus2}=await import('../src/site/resource-library.js');
 const packet=exportCorpus2(s,s.knowledge.filter(k=>!k.deleted),'test-export');
 assert.equal(parseCorpus2(packet).length,packet.items.length);
