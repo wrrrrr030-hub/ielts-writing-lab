@@ -548,10 +548,35 @@ body.rl-dark #app .lib-row-tools button{color:#b2c3b8}
 body.rl-dark #app .lib-row-tools button:hover,body.rl-dark #app .lib-row-tools button[aria-pressed=true]{background:#2a4337;color:#b7e1c9}
 body.rl-dark #app .lib-example,body.rl-dark #app .lib-source{background:#263b30}
 
-/* Continuous writing-review navigation */
-#app .review-navigation{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0 14px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);}
-#app .review-navigation .review-nav-button{min-height:36px;padding:7px 13px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit;cursor:pointer;}
-#app .review-navigation .review-nav-button:disabled{opacity:.38;cursor:not-allowed;}
-#app .review-navigation .review-nav-count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;}
-#app .review-navigation .review-nav-count strong{color:var(--ink);}
-@media(max-width:600px){#app .review-navigation{justify-content:space-between;gap:8px}#app .review-navigation .review-nav-button{padding:7px 10px}}
+/* Review controls share one row with progress. */
+.review-line,.review-navigation,.review-tools{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.review-line{justify-content:space-between;padding:4px 0}
+.review-navigation,.review-tools{font-size:12px;color:var(--muted)}
+.review-nav-count{font-variant-numeric:tabular-nums;white-space:nowrap}
+.review-nav-count strong{color:var(--ink)}
+.review-navigation button,.review-tools button{font-size:13px;padding:5px 10px;min-height:32px;background:var(--paper);color:var(--green)}
+.review-navigation button:disabled{opacity:.45;cursor:not-allowed}
+.review-navigation button:enabled:hover,.review-tools button:hover{background:var(--pale)}
+.workspace-nav{margin-bottom:10px;padding-bottom:9px}
+.question-strip{padding:12px 16px;margin-bottom:12px}
+.question-strip-head{margin-bottom:8px}
+.compare-caption{flex-wrap:wrap;row-gap:7px}
+.reading-grid .pane-heading{padding-bottom:8px;margin-bottom:10px}
+.reading-grid .textpane{padding:18px 22px}
+.reading-grid .diff-del{ text-decoration-color:rgba(149,66,46,.62);text-decoration-thickness:1px }
+@media(min-width:901px){
+ .question-thumb img{width:218px;height:124px}
+ .question-content{gap:18px}
+}
+@media(max-width:760px){
+ .review-line{gap:2px}
+ .review-navigation{width:100%;justify-content:space-between;gap:4px}
+ .review-navigation button,.review-tools button,.paragraph-links button{min-height:38px}
+ .review-tools{gap:6px}
+ .review-tools span{flex-basis:100%}
+ .reading-grid .textpane{padding:16px}
+ .question-strip-head,.question-strip-head .toolbar{flex-wrap:wrap;gap:6px}
+ .question-thumb img{max-width:100%}
+}
+@media(max-width:480px){.review-line .detail-status{width:100%;justify-content:space-between;gap:4px}}
+@media print{.review-tools,.review-line{display:none}}
