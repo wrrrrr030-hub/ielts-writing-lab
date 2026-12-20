@@ -38,7 +38,7 @@ function dataTable(e){
 export function readerBar(l,e,a,b){
  const available=new Set([...markRanges(a),...markRanges(b)].map(p=>p.role));
  return '<div class="rw-bar"><div class="rw-parts">'+action('all','全文')+Object.entries(roles).filter(([r])=>available.has(r)).map(([r,t])=>action('jump',t,'data-role="'+r+'"')).join('')+action('read','逐段精读')+'</div><div class="rw-tools">'+
- button('mode',l.mode==='plain'?'纯净阅读':'轻量对比','data-mode="'+(l.mode==='plain'?'diff':'plain')+'" title="切换纯净与轻量阅读"')+
+ button('mode','纯净阅读','aria-pressed="'+(l.mode==='plain')+'" data-mode="'+(l.mode==='plain'?'diff':'plain')+'"')+action('light','轻量对比')+
  action('detail','详细批改')+'<details class="rw-key"><summary>标记说明</summary><div>淡红 · 原文改动<br>淡绿 · 新增表达<br>淡黄 / 紫 / 蓝 · 个人标注<br>绿色虚线 · 关联资料<br>红色波浪线 · 拼写错误</div></details></div></div><div class="rw-hint">选中文字可高亮、记笔记或关联资料'+(undo?.essay===e.id?action('undo','撤销高亮'):'')+'</div>';
 }
 export function selectionTools(l){
@@ -198,16 +198,16 @@ export function mountReader(l,env){
  const pos=position,compare=l.tab==='compare';
  applyPrefs(l,app);
  if(!compare&&l.focusMode){env.focus(false);document.body.classList.remove('focus-mode')}
- const scrollHeader=()=>document.body.classList.toggle('rw-scrolled',scrollY>95);
- scrollHeader();on(window,'scroll',scrollHeader);
+ 
  const grid=app.querySelector('.essaygrid.reading-grid'),vs=grid?l.versionPair(e):[];
  const panes=elements(app,'.textpane .essaytext'),jumps=elements(app,'[data-rw=jump]');
  const rolesHere=jumps.map(b=>b.dataset.role);
  const styleMode=()=>{
   const detailed=l.mode!=='plain'&&e.reviewUi?.detail===true;
   app.classList.toggle('rw-detailed',detailed);
-  const btn=app.querySelector('[data-rw=detail]'),mode=app.querySelector('[data-action=mode]');
-  if(btn){btn.setAttribute('aria-pressed',String(detailed));mode.textContent=detailed?'切换纯净':l.mode==='plain'?'纯净阅读':'轻量对比'}
+  const btn=app.querySelector('[data-rw=detail]');
+  app.classList.toggle('rw-plain',l.mode==='plain');
+  if(btn){btn.setAttribute('aria-pressed',String(detailed));app.querySelector('[data-rw=light]').setAttribute('aria-pressed',String(!detailed&&l.mode!=='plain'))}
  };
  styleMode();
  function activePart(){
@@ -229,7 +229,11 @@ export function mountReader(l,env){
    }
    const target=spans.find(s=>s.dataset.part===role);
    if(pos.solo&&!target)pane.insertAdjacentHTML('beforebegin','<p class="rw-absent">此版本没有对应段落。</p>');
-   if(scroll||pos.solo)pane.scrollTop=target&&!pos.solo?pane.scrollTop+target.getBoundingClientRect().top-pane.getBoundingClientRect().top:0;
+   if(scroll||pos.solo){
+    pane.dataset.aligning='true';
+    pane.scrollTop=target&&!pos.solo?pane.scrollTop+target.getBoundingClientRect().top-pane.getBoundingClientRect().top:0;
+    requestAnimationFrame(()=>requestAnimationFrame(()=>delete pane.dataset.aligning));
+   }
   }
   if(pos.solo)grid.insertAdjacentHTML('afterend','<section class="card rw-explain">'+explain(l,e,vs,role)+'</section>');
   if(scroll){
@@ -243,10 +247,16 @@ export function mountReader(l,env){
   const restore=pos.restore;pos.restore=false;
   if(!rolesHere.includes(pos.part)){pos.part=null;pos.solo=false}
   activePart();
-  requestAnimationFrame(()=>{if(!signal.aborted&&(restore||pos.solo))align(pos.part,restore)});
+  const anchor=pos.anchor;pos.anchor=null;
+  requestAnimationFrame(()=>{
+   if(signal.aborted)return;
+   if(restore||pos.solo)align(pos.part,restore);
+   if(Number.isFinite(anchor)&&anchor<0&&!restore)window.scrollBy(0,grid.getBoundingClientRect().top-anchor);
+  });
   let busy=false;
   for(const pane of panes)on(pane,'scroll',()=>{
-   if(pos.solo||busy||!pane.scrollTop)return;
+   if(pos.solo||busy||pane.dataset.aligning)return;
+   if(!pane.scrollTop){pos.part=null;activePart();return}
    busy=true;requestAnimationFrame(()=>{
     busy=false;if(signal.aborted||pos.solo)return;
     const top=pane.getBoundingClientRect().top;
@@ -279,6 +289,10 @@ export function mountReader(l,env){
   const b=ev.target.closest('button');if(!b)return;
   const {action:a,rw:k,role,color}=b.dataset;
   if(a==='tab'&&b.dataset.tab!=='compare'){env.focus(false);pos.solo=false}
+  if(a==='jumpEvidence'||a==='openSource'){pos.solo=false;pos.part=null}
+  if(a==='pair'||a==='focusMode'||a==='swapPair'||a==='defaultPair'||a==='toggleQuestion'){
+   pos.anchor=grid?.getBoundingClientRect().top;
+  }
   if(a==='pair'||a==='swapPair'||a==='defaultPair'||a==='focusMode'||a==='toggleQuestion'||a==='mode'){
    pos.restore=!!pos.part||pos.solo;
    if(a==='mode'&&e.reviewUi)e.reviewUi.detail=false;
@@ -296,8 +310,8 @@ export function mountReader(l,env){
    case 'jump':align(role);break;
    case 'read':pos.solo=!pos.solo;align(pos.part||rolesHere[0]);break;
    case 'all':pos.solo=false;align(null);break;
-   case 'detail':{
-    const on=l.mode!=='plain'&&e.reviewUi?.detail;l.mode='diff';env.rememberView();e.reviewUi.detail=!on;
+   case 'light':case 'detail':{
+    const on=l.mode!=='plain'&&e.reviewUi?.detail;l.mode='diff';env.rememberView();e.reviewUi.detail=k==='detail'&&!on;
     pos.restore=!!pos.part;l.render();l.save();break;
    }
    case 'pin':pos.pin=0;chart(l,e,0,false,env);break;
