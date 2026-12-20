@@ -1,0 +1,207 @@
+{
+  "id": "ielts-task1-knowledge-system",
+  "version": "4.0.0",
+  "language": [
+    "en",
+    "zh-CN"
+  ],
+  "scope": "IELTS Academic Writing Task 1",
+  "designPrinciples": [
+    "按写作决策而非资料来源组织",
+    "知识单元可独立检索且有明确使用条件",
+    "图表范围、写作阶段、写作功能分离",
+    "标准知识与个人Notebook分离",
+    "所有知识关联使用稳定ID"
+  ],
+  "dimensions": {
+    "module": [
+      {
+        "id": "task_analysis",
+        "name": "审题与图表识别",
+        "submodules": [
+          "chart_identification",
+          "axis_and_unit",
+          "time_scope",
+          "subject_scope",
+          "data_extraction",
+          "question_constraints"
+        ]
+      },
+      {
+        "id": "data_reasoning",
+        "name": "数据分析与比较逻辑",
+        "submodules": [
+          "key_feature_selection",
+          "grouping",
+          "ranking",
+          "gap_analysis",
+          "proportion_analysis",
+          "time_comparison",
+          "outlier_and_turning_point"
+        ]
+      },
+      {
+        "id": "overview",
+        "name": "Overview构建",
+        "submodules": [
+          "dynamic_overview",
+          "static_overview",
+          "mixed_overview",
+          "process_overview",
+          "map_overview",
+          "overview_quality_check"
+        ]
+      },
+      {
+        "id": "paragraph_logic",
+        "name": "正文组织与段落逻辑",
+        "submodules": [
+          "body_grouping",
+          "chronological_order",
+          "category_order",
+          "comparison_order",
+          "detail_selection",
+          "cohesion"
+        ]
+      },
+      {
+        "id": "trend_data_language",
+        "name": "趋势与数据表达",
+        "submodules": [
+          "increase",
+          "decrease",
+          "fluctuation",
+          "stability",
+          "peak_trough",
+          "reversal",
+          "value_and_change",
+          "proportion",
+          "approximation"
+        ]
+      },
+      {
+        "id": "lexis_grammar",
+        "name": "词汇、句式与语法",
+        "submodules": [
+          "collocation",
+          "sentence_patterns",
+          "tense",
+          "comparison_grammar",
+          "articles_prepositions",
+          "complex_sentences",
+          "accuracy"
+        ]
+      },
+      {
+        "id": "chart_playbooks",
+        "name": "题型专项知识",
+        "submodules": [
+          "line",
+          "bar",
+          "pie",
+          "table",
+          "mixed",
+          "process",
+          "map",
+          "static_dynamic"
+        ]
+      },
+      {
+        "id": "models_diagnostics",
+        "name": "范文与错误案例",
+        "submodules": [
+          "model_essay",
+          "model_paragraph",
+          "band_comparison",
+          "error_diagnosis",
+          "rewrite_examples",
+          "self_check"
+        ]
+      }
+    ],
+    "knowledgeType": [
+      "method",
+      "decision_rule",
+      "data_rule",
+      "sentence_pattern",
+      "phrase",
+      "word",
+      "grammar_rule",
+      "grammar_example",
+      "paragraph_model",
+      "essay_model",
+      "error_case",
+      "checklist"
+    ],
+    "chartType": [
+      "line",
+      "bar",
+      "pie",
+      "table",
+      "mixed",
+      "process",
+      "map",
+      "diagram",
+      "general"
+    ],
+    "logicType": [
+      "dynamic",
+      "static",
+      "mixed",
+      "process",
+      "spatial",
+      "general"
+    ],
+    "writingStage": [
+      "planning",
+      "introduction",
+      "overview",
+      "body1",
+      "body2",
+      "checking",
+      "all"
+    ],
+    "writingFunction": [
+      "identify",
+      "select",
+      "group",
+      "summarise",
+      "compare",
+      "rank",
+      "describe_increase",
+      "describe_decrease",
+      "describe_fluctuation",
+      "describe_stability",
+      "describe_peak",
+      "describe_reversal",
+      "report_value",
+      "report_change",
+      "report_proportion",
+      "sequence",
+      "locate",
+      "explain_grammar",
+      "correct_error",
+      "self_check"
+    ],
+    "difficulty": [
+      "foundation",
+      "intermediate",
+      "advanced"
+    ]
+  },
+  "qualityRules": [
+    "每条知识必须有明确标题、英文内容或方法说明、中文解释、适用条件与限制。",
+    "表达类知识必须包含语义功能、句法槽位、搭配限制和至少一个自然例句。",
+    "数据规则必须区分 value/to/by、percentage/percentage points、ratio/relative change。",
+    "方法类知识必须提供决策步骤和一个反例或易错点。",
+    "范文必须标注图表类型、数据事实、段落结构与原创/来源状态。",
+    "不允许将未经验证的AI建议标记为approved。",
+    "不允许把孤立句子或没有上下文的同义词列表当作完整知识。"
+  ],
+  "compatibility": {
+    "currentImportFormat": "writing-lab-corpus-2",
+    "schemaVersion": "2.0",
+    "taxonomyVersion": "2.0.0",
+    "note": "4.0 taxonomy is the target content model. The current importer may not expose every 4.0 dimension as a first-class filter. Do not claim full 4.0 integration until adapter, UI filters and round-trip tests are implemented."
+  }
+}
