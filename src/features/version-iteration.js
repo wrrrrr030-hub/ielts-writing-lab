@@ -53,9 +53,50 @@ export async function submitPersonalVersion(__lab,f,d){
  if(await __lab.save(next)){__lab.state=next;__lab.closeKnowledgePanel();__lab.dialog.close();__lab.sourceVersion=null;__lab.tab='compare';__lab.render();window.scrollTo(0,0);__lab.toast('修改稿已保存 · 原文不变')}
 }
 
-export function planLinkDialog(__lab,e,version){
+function draftDialog(l,e,v,mode){
+ const id=l.key(v),remove=mode==='remove',snapshot=l.state;
+ const linked=(e.iterationReviews||[]).filter(r=>r.type==='version_review'&&r.targetId===id);
+ const anchors=snapshot.notes.filter(n=>n.essayId===e.id&&n.versionLocal===id).concat((e.manualKnowledge||[]).filter(m=>m.version===id));
+ const copy=linked.length>0||anchors.length>0;
+ const title=l.esc(v.title);
+ l.showDialog('<div class="dialog-head"><h2>'+(remove?'删除修改稿':'编辑正文')+'</h2>'+l.button('close','取消')+'</div><h3>'+title+'</h3>'+
+ (remove?'<p>仅删除这份个人稿，不影响原文、范文、构思或其他修改稿。无法撤销。</p><p>此稿的 '+linked.length+' 份诊断及其错词结果、手动关联将一并移除。个人笔记保留，但无法跳回已删除的正文。</p>':
+ '<p class="muted">'+(copy?'此稿有关联笔记、高亮或诊断。保存时将另存一版，原稿和标注保持原样。':'保存后将更新这一稿的正文、字数和对比结果。')+'</p><textarea id="draft-body" aria-label="修改稿正文" rows="14" maxlength="30000">'+l.esc(v.text)+'</textarea>')+
+ '<p role="alert" id="draft-error"></p><button type="button" id="draft-commit" class="'+(remove?'danger':'primary')+'">'+(remove?'确认删除此稿':copy?'另存为修订版':'保存正文')+'</button>');
+ const commit=l.$('#draft-commit'),error=l.$('#draft-error');
+ commit.onclick=async()=>{
+  if(commit.disabled)return;
+  try{
+   if(snapshot!==l.state||l.active()!==e)throw Error('记录已更新，请重新打开修改稿。');
+   const next=structuredClone(snapshot),record=next.essays.find(x=>x.id===e.id);
+   const index=record.versions.findIndex(x=>x.kind==='personal'&&l.key(x)===id);
+   if(index<0)throw Error('未找到个人修改稿');
+   if(remove){
+    record.versions.splice(index,1);
+    if(record.iterationReviews)record.iterationReviews=record.iterationReviews.filter(r=>r.type!=='version_review'||r.targetId!==id);
+    if(record.manualKnowledge)record.manualKnowledge=record.manualKnowledge.filter(m=>m.version!==id);
+    const other=l.versionPair(e).find(x=>x&&l.key(x)!==id&&l.key(x)!=='original')||record.versions.at(-1);
+    if(other)record.comparePair=['original',l.key(other)];else delete record.comparePair;
+   }else{
+    const text=l.$('#draft-body').value;
+    if(text===v.text.replace(/\r\n?/g,'\n'))throw Error('正文没有变化。');
+    const fresh=l.makePersonalVersion(record,text,copy?v.title.slice(0,94)+' · 修订':v.title,v.planRef);
+    if(fresh.paragraphs.length===v.paragraphs.length)fresh.paragraphs.forEach((p,i)=>p.role=v.paragraphs[i].role);
+    if(copy){record.versions.push(fresh);record.comparePair=l.versionPair(e).map(x=>l.key(x)===id?fresh.localId:l.key(x))}
+    else Object.assign(record.versions[index],{text,paragraphs:fresh.paragraphs,status:'pending'});
+   }
+   commit.disabled=true;
+   if(!await l.save(next))throw Error('保存失败，请检查本地存储。');
+   l.state=next;l.dialog.close();l.closeKnowledgePanel();l.sourceVersion=null;l.render();
+   l.toast(remove?'已删除个人修改稿':copy?'已另存修订版，原标注保留':'正文已更新');
+  }catch(err){error.textContent=err.message;commit.disabled=false}
+ };
+}
+
+export function planLinkDialog(__lab,e,version,mode){
  const v=__lab.versionsOf(e).find(x=>__lab.key(x)===version),isOriginal=v===__lab.originals(e);
  if(!v||!isOriginal&&v.kind!=='personal')throw Error('仅支持本人文章关联构思');
+ if(mode&&v.kind==='personal')return draftDialog(__lab,e,v,mode);
  const ref=isOriginal?e.originalPlanRef:v.planRef;
  const meta=isOriginal?'':'<label>版本名称<input name="title" maxlength="100" required value="'+__lab.esc(v.title)+'"></label>';
  const roles=isOriginal?'':'<details class="version-more"><summary>段落位置（可选）</summary>'+v.paragraphs.map((p,i)=>'<label class="version-role">'+__lab.esc(p.text.slice(0,90))+(p.text.length>90?'…':'')+'<select name="role-'+i+'">'+['other',...__lab.PLAN_ROLES].map(k=>'<option value="'+k+'" '+(k===p.role?'selected':'')+'>'+__lab.esc(__lab.PLAN_LABELS[k]||'未标注')+'</option>').join('')+'</select></label>').join('')+'</details>';
@@ -79,7 +120,7 @@ export function diagnosticHtml(__lab,e,type,id){
 export function versionExtras(__lab,e,v){
  const id=__lab.key(v),ref=__lab.planRefInfo(e,v);
  if(v.kind!=='personal'&&!ref&&(v!==__lab.originals(e)||!__lab.planOptions(__lab.state,e).length))return '';
- return '<div class="version-extras"><div class="version-meta">'+ref+(v.kind==='personal'?__lab.button('planLink','编辑信息 / 关联构思','data-version="'+__lab.esc(id)+'" class="textbtn"')+__lab.button('versionDone',v.status==='done'?'重新复盘':'标记已复盘','data-version="'+__lab.esc(id)+'" class="textbtn"'):(v===__lab.originals(e)?__lab.button('planLink',ref?'更改构思':'关联构思','data-version="original" class="textbtn"'):'') )+'</div>'+(v.kind==='personal'?'<details class="version-more"><summary>诊断和版本记录</summary><small>个人修改稿 · '+__lab.esc(v.created?.slice(0,10))+' · 未继承评分</small><div class="toolbar">'+__lab.iterationActions('version_review',id)+'</div>'+__lab.diagnosticHtml(e,'version_review',id)+'</details>':'')+'</div>';
+ return '<div class="version-extras"><div class="version-meta">'+ref+(v.kind==='personal'?__lab.button('planLink','编辑正文','data-mode="edit" data-version="'+__lab.esc(id)+'" class="textbtn"')+__lab.button('planLink','删除此稿','data-mode="remove" data-version="'+__lab.esc(id)+'" class="textbtn"')+__lab.button('planLink','编辑信息 / 关联构思','data-version="'+__lab.esc(id)+'" class="textbtn"')+__lab.button('versionDone',v.status==='done'?'重新复盘':'标记已复盘','data-version="'+__lab.esc(id)+'" class="textbtn"'):(v===__lab.originals(e)?__lab.button('planLink',ref?'更改构思':'关联构思','data-version="original" class="textbtn"'):'') )+'</div>'+(v.kind==='personal'?'<details class="version-more"><summary>诊断和版本记录</summary><small>个人修改稿 · '+__lab.esc(v.created?.slice(0,10))+' · 未继承评分</small><div class="toolbar">'+__lab.iterationActions('version_review',id)+'</div>'+__lab.diagnosticHtml(e,'version_review',id)+'</details>':'')+'</div>';
 }
 
 export function iterationActions(__lab,type,id){

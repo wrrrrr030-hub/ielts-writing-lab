@@ -3,7 +3,7 @@ export async function run(__lab,a,d,e,el,ev){switch(a){case'personalVersion':__l
 case'pairPicker':__lab.pairPickerDialog(e);break;
 case'swapPair':if(e.comparePair){e.comparePair.reverse();await __lab.persistRender()}break;
 case'defaultPair':delete e.comparePair;__lab.pair=__lab.latest(e,7)?'o7':'o65';__lab.sourceVersion=null;await __lab.persistRender();break;
-case'planLink':__lab.planLinkDialog(e,d.version);break;
+case'planLink':__lab.planLinkDialog(e,d.version,d.mode);break;
 case'planSave':await __lab.submitPlan(e);break;
 case'planCopy':await __lab.copyPlanToDraft(e,d.id);break;
 case'planZoom':{const previous=__lab.dialog.open?__lab.dialog.innerHTML:null;__lab.planZoomReturn=previous;const a=__lab.allEssayAssets(e).find(a=>a.id===d.id&&!a.removedAt);if(!a)throw Error('截图不存在');__lab.showDialog('<div class="dialog-head"><h2>构思截图</h2>'+(previous?__lab.button('planZoomBack','返回对照'):__lab.button('close','关闭'))+'</div><img class="zoom-image" src="'+__lab.objUrl(a.blob)+'" alt="'+__lab.esc(a.name)+'">');break}

@@ -12,10 +12,24 @@ export const guideGroups=[
  ['static','静态图','rank',[['bar','静态柱状图'],['pie','静态饼图'],['table','静态表格']]],
  ['mixed','混合图','respectively',[['mixed','动 + 动','mixed_dd'],['mixed','静 + 静','mixed_ss'],['mixed','动 + 静','mixed_ds']]],
  ['process','流程图','step_order',[['process','人工生产','manufacturing'],['process','自然循环','natural_cycle'],['process','自然线性','natural_linear']]],
+ ['process','示意图','transform',[['diagram','构造与运作']]],
  ['spatial','地图题','location',[['map','前后变化','map_change'],['map','静态布局','map_layout']]]
 ];
 export function nav(view){return '<div class="rl-tabs" role="navigation" aria-label="资料库视图">'+[['guide','题型指南'],['search','语料检索'],['data','数据得分句'],['saved','我的语料'],['pending','待整理']].map(([v,label])=>btn('rlView',label,'data-view="'+v+'" aria-pressed="'+(v===view)+'" class="'+(v===view?'rl-current':'')+'"')).join('')+'</div>'}
 export function guideMarkup(){return '<div class="rl-section"><h2>选择写作题型</h2><div class="rl-guide-grid">'+guideGroups.map(([logic,label,icon,forms])=>'<article class="rl-guide-card">'+featureIcon(icon)+'<h3>'+label+'</h3><div class="rl-guide-forms">'+forms.map(([form,name,subtype])=>btn('rlGuide',name,'data-logic="'+logic+'" data-form="'+form+'"'+(subtype?' data-subtype="'+subtype+'"':''))).join('')+'</div></article>').join('')+'</div></div>'}
-export function dataMarkup(active,records){let counts=new Map();for(const k of records){for(const id of dataFeatures(k,featureIds(k.functions||[])))counts.set(id,(counts.get(id)||0)+1)}return '<div class="rl-section"><h2>按数据特征选择表达</h2><div class="ds-status">'+(active!=='all'?'已选 · '+esc(features.find(x=>x.id===active)?.label)+' · '+(counts.get(active)||0)+' 条语料':'选择一种特征，下方只显示符合条件的表达')+' <button data-action="rlFeature" data-feature="all">显示全部</button></div><div class="rl-data-grid">'+groups.filter(g=>['trend','number','compare','combined'].includes(g[0])).flatMap(g=>g[2]).map(([id,label])=>'<button type="button" class="rl-feature '+(id===active?'rl-feature-active':'')+'" data-action="rlFeature" data-feature="'+id+'" aria-pressed="'+(id===active)+'">'+featureIcon(id)+'<strong>'+esc(label)+'</strong><small>'+(counts.get(id)||0)+' 条语料</small></button>').join('')+'</div></div>'}
+export function dataMarkup(active,records){
+ const counts=new Map();
+ for(const k of records)for(const id of dataFeatures(k,featureIds(k.functions||[])))counts.set(id,(counts.get(id)||0)+1);
+ const selected=features.find(x=>x.id===active);
+ const rows=groups.filter(([id])=>['trend','number','compare','combined','process','map'].includes(id)).map(([group,name,list])=>{
+  const cards=list.map(([id,label])=>{
+   const n=counts.get(id)||0;
+   const icon=paths[id]?featureIcon(id):'';
+   return '<button type="button" class="rl-feature '+(id===active?'rl-feature-active':'')+'" data-action="rlFeature" data-feature="'+id+'" aria-pressed="'+(id===active)+'">'+icon+'<strong>'+esc(label)+'</strong><small>'+n+' 条语料</small></button>';
+  }).join('');
+  return '<section class="choice-line"><h3>'+esc(name)+'</h3><div>'+cards+'</div></section>';
+ }).join('');
+ return '<div class="rl-section choices"><div class="ds-status"><strong>按写作意图选句</strong> <span aria-live="polite">'+(selected?esc(selected.label)+' · '+(counts.get(active)||0):'全部 · '+records.length)+' 条语料</span> '+btn('rlFeature','全部表达','data-feature="all"')+'</div>'+rows+'</div>';
+}
 export function flagsMarkup(k){const flags=qualityFlags(k);return flags.length?'<p class="rl-warning">'+flags.map(esc).join(' · ')+'</p>':''}
 export function toolMarkup(k){const slots=k.slots||[];return '<section class="lib-detail-section"><h3>语料应用</h3>'+(slots.length?'<form id="rl-template-form" data-k="'+esc(k.id)+'">'+slots.map(s=>'<label>'+esc(s.key)+'<input name="'+esc(s.key)+'" '+(s.required?'required':'')+'></label>').join('')+'<button class="primary">生成句子</button><textarea id="rl-generated" readonly rows="3" aria-label="生成结果"></textarea></form>':'')+'<details class="rl-calculator"><summary>数据差值 / 倍数检查</summary><form id="rl-data-form"><label>起始或基准数值<input name="a" type="number" step="any" required></label><label>结束或比较数值<input name="b" type="number" step="any" required></label><label>单位<select name="mode"><option value="percent">百分比</option><option value="number">相同的数量单位</option></select></label><button>计算</button><output id="rl-calculated"></output></form></details></section>'}

@@ -55,13 +55,25 @@ try{
  };
  await install('replace');
  const rebuilt=await db();
- assert.ok(rebuilt.knowledge.length>=80);
+ assert.ok(rebuilt.knowledge.length===333);
  assert(!rebuilt.knowledge.some(k=>before.knowledge.some(old=>old.id===k.id)));
  for(const field of ['essays','notes','spellingNotes'])assert.deepEqual(rebuilt[field],after[field]);
  assert.deepEqual(rebuilt.knowledgeLinks,after.knowledgeLinks.map(l=>({...l,detached:true})));
  for(const f of ['resources','libraryEvents','knowledgeRelations','knowledgeGroups','importBatches'])assert.equal(rebuilt[f].length,0);
  const cards=await p.locator('.rl-feature').evaluateAll(nodes=>nodes.map(n=>[n.dataset.feature,parseInt(n.querySelector('small').innerText)]));
- assert.equal(cards.length,38);
+ assert.equal(cards.length,50);
+ assert.equal(await p.locator('.library-sources,#lib-function-group').count(),0);
+ assert.equal(rebuilt.knowledge.filter(k=>k.parts.includes('overview')).length,49);
+ assert.equal(rebuilt.knowledge.filter(k=>k.functions.includes('审题分组')).length,16);
+ for(const form of ['line','bar','pie','table','mixed','process','map','diagram']){
+  const entries=rebuilt.knowledge.filter(k=>k.forms.includes(form));
+  for(const part of ['intro','overview','body'])assert.ok(entries.filter(k=>k.parts.includes(part)).length>=2,form+' '+part);
+ }
+ for(const width of [1440,390]){
+  await p.setViewportSize({width,height:900});
+  assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
+ }
+ await p.setViewportSize({width:1440,height:900});
  for(const [feature,count] of cards){
   assert.ok(count>0,feature);
   await p.locator('.rl-feature[data-feature="'+feature+'"]').click();
@@ -73,5 +85,5 @@ try{
  await install('supplement');assert.deepEqual((await db()).knowledge,rebuilt.knowledge);
  await install('clear');assert.equal((await db()).knowledge.length,0);
  await p.reload();await p.locator('#lib-reset-options').waitFor();assert.equal((await db()).knowledge.length,0);
- assert.deepEqual(errors,[]);console.log('PASS scoped library purge, replacement, progress protection, 38 data filters, supplemental idempotence, reload');
+ assert.deepEqual(errors,[]);console.log('PASS scoped library purge, replacement, progress protection, 50 expression filters, supplemental idempotence, reload');
 }finally{await browser.close()}

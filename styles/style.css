@@ -757,3 +757,34 @@ dialog:has(#lib-reset-options){width:min(550px,94vw);max-height:92dvh;overflow:a
 .rl-feature.rl-feature-active{outline:2px solid var(--green);outline-offset:-3px}
 .library-list{scroll-margin-top:85px}
 
+
+/* Task 1 expression groups and compact study overview */
+.choices .choice-line{display:grid;grid-template-columns:128px 1fr;align-items:start;gap:10px;padding:9px 0;border-top:1px solid var(--line)}
+.choices h3{font-size:14px;margin:9px 0}
+.choice-line>div{display:flex;flex-wrap:wrap;gap:6px}
+.choices .rl-feature{display:inline-flex;flex-direction:row;padding:7px 10px;gap:7px;font-size:13px}
+.choices .rl-visual{width:25px;height:20px;margin:0}
+.choices .rl-feature small{font-size:11px}
+.choices .ds-status{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding-bottom:10px}
+.next-review{display:flex;align-items:center;justify-content:space-between;gap:14px;background:#e8f1eb;color:#234e40;padding:18px 22px;border-radius:14px;margin-bottom:14px}
+.next-review h2{font-size:20px;margin:4px 0 0;overflow-wrap:anywhere}
+.next-review button{flex:none}
+.dashboard .dashboard-metric{min-height:76px;padding:13px 18px;gap:3px}
+.dashboard .dashboard-metric strong{font-size:26px}
+.dashboard .dashboard-metrics{margin-bottom:8px}
+.coverage-line{color:var(--muted);font-size:13px;margin:10px 0 20px}
+.dashboard .essay-row{padding-block:12px;min-height:0}
+.dashboard .essay-row-meta,.dashboard .essay-row-sub{margin-block:3px}
+.dashboard-goals{counter-reset:done}
+.dashboard-goals label:has(:checked){counter-increment:done;color:var(--muted);text-decoration:line-through}
+.dashboard-goals:has(input)::after{content:"已完成 " counter(done) " 项";font-size:13px;color:var(--green)}
+#draft-body{display:block;width:100%;font:17px/1.7 Georgia,serif;max-height:55vh;resize:vertical}
+.version-meta [data-mode=remove]{color:#9b4131}
+@media(max-width:720px){
+ .choices .choice-line{display:block}
+ .choices .rl-feature{flex:1 1 132px;justify-content:space-between}
+ .choices .rl-visual{display:none}
+ .next-review{padding:14px;flex-wrap:wrap}
+ .dashboard .dashboard-metric{padding:10px 8px}
+ .dashboard .dashboard-metric strong{font-size:22px}
+}
