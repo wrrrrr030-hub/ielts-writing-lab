@@ -41,4 +41,37 @@ try{
  }
  await p.setViewportSize({width:1440,height:900});await p.locator('[data-action=rlTheme]').click();await p.locator('body.rl-dark').waitFor();await p.reload();await p.locator('nav [data-page=library]').click();await p.locator('[data-action=rlView][data-view=saved]').click();await p.getByText('1 条知识',{exact:true}).waitFor();assert.equal(await p.locator('.knowledge-row').getAttribute('data-k'),id);assert.deepEqual((await db()).knowledge,before.knowledge);assert.deepEqual(errors,[]);
  console.log('PASS Resource Library 3.0 browser: bilingual intent, category, source-preserving projection, scoped copy, saved link, scroll preservation, 5 widths, dark theme, reload/data integrity.');
+ // Local replacement must be explicit, scoped, idempotent and permanent in the active DB.
+ await p.goto(TEST_BASE+'#library-reset');
+ await p.locator('#lib-reset-options').waitFor();
+ assert.ok(await p.locator('#lib-install-confirm').isDisabled());
+ await p.locator('#dialog [data-action=close]').first().click();
+ assert.deepEqual((await db()).knowledge,before.knowledge);
+ const install=async mode=>{
+  await p.locator('[data-library-reset]').first().click();
+  await p.locator('#lib-reset-options input[value='+mode+']').check();
+  await p.locator('#lib-install-confirm').click();
+  await p.locator('#lib-reset-options').waitFor({state:'detached'});
+ };
+ await install('replace');
+ const rebuilt=await db();
+ assert.ok(rebuilt.knowledge.length>=80);
+ assert(!rebuilt.knowledge.some(k=>before.knowledge.some(old=>old.id===k.id)));
+ for(const field of ['essays','notes','spellingNotes'])assert.deepEqual(rebuilt[field],after[field]);
+ assert.deepEqual(rebuilt.knowledgeLinks,after.knowledgeLinks.map(l=>({...l,detached:true})));
+ for(const f of ['resources','libraryEvents','knowledgeRelations','knowledgeGroups','importBatches'])assert.equal(rebuilt[f].length,0);
+ const cards=await p.locator('.rl-feature').evaluateAll(nodes=>nodes.map(n=>[n.dataset.feature,parseInt(n.querySelector('small').innerText)]));
+ assert.equal(cards.length,38);
+ for(const [feature,count] of cards){
+  assert.ok(count>0,feature);
+  await p.locator('.rl-feature[data-feature="'+feature+'"]').click();
+  assert.equal(await p.locator('.knowledge-row').count(),count,feature);
+ }
+ await p.locator('[data-view=search]').click();
+ await p.locator('[data-intent=number]').click();
+ assert.equal(await p.locator('#lib-function-group').inputValue(),'intent:number');
+ await install('supplement');assert.deepEqual((await db()).knowledge,rebuilt.knowledge);
+ await install('clear');assert.equal((await db()).knowledge.length,0);
+ await p.reload();await p.locator('#lib-reset-options').waitFor();assert.equal((await db()).knowledge.length,0);
+ assert.deepEqual(errors,[]);console.log('PASS scoped library purge, replacement, progress protection, 38 data filters, supplemental idempotence, reload');
 }finally{await browser.close()}
