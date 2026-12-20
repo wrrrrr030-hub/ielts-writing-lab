@@ -547,3 +547,11 @@ body.rl-dark #app .rl-visual{color:#8fbaa4}
 body.rl-dark #app .lib-row-tools button{color:#b2c3b8}
 body.rl-dark #app .lib-row-tools button:hover,body.rl-dark #app .lib-row-tools button[aria-pressed=true]{background:#2a4337;color:#b7e1c9}
 body.rl-dark #app .lib-example,body.rl-dark #app .lib-source{background:#263b30}
+
+/* Continuous writing-review navigation */
+#app .review-navigation{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0 14px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:var(--paper);}
+#app .review-navigation .review-nav-button{min-height:36px;padding:7px 13px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font:inherit;cursor:pointer;}
+#app .review-navigation .review-nav-button:disabled{opacity:.38;cursor:not-allowed;}
+#app .review-navigation .review-nav-count{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;}
+#app .review-navigation .review-nav-count strong{color:var(--ink);}
+@media(max-width:600px){#app .review-navigation{justify-content:space-between;gap:8px}#app .review-navigation .review-nav-button{padding:7px 10px}}
