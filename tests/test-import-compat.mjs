@@ -1,8 +1,8 @@
-import {TEST_BASE} from './scripts/test-base.mjs';
+import {TEST_BASE} from '../scripts/test-base.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {normalizeReview,collectImportErrors} from './import-compat.js';
+import {normalizeReview,collectImportErrors} from '../import-compat.js';
 const schema=JSON.parse(await readFile('schema.json','utf8')),canonical=JSON.parse(await readFile('demo-review.json','utf8'));
 assert.deepEqual(normalizeReview(canonical).review,canonical);
 const alternate=structuredClone(canonical);

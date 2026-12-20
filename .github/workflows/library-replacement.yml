@@ -17,9 +17,9 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: |
           python3 -m http.server 8812 --bind 127.0.0.1 > /tmp/writing-lab-http.log 2>&1 &
-          node test-library-replacement.mjs
-          node test-iteration.mjs
-          node test-import-compat.mjs
+          node tests/test-library-replacement.mjs
+          node tests/test-iteration.mjs
+          node tests/test-import-compat.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import * as ui from './src/shared/ui.js';
-import * as notebook from './src/features/notebook.js';
-import * as notebookActions from './src/actions/notebook.js';
-import * as archive from './src/features/archive-dashboard.js';
+import * as ui from '../src/shared/ui.js';
+import * as notebook from '../src/features/notebook.js';
+import * as notebookActions from '../src/actions/notebook.js';
+import * as archive from '../src/features/archive-dashboard.js';
 const manifest=JSON.parse(fs.readFileSync('src/feature-manifest.json','utf8')),owners=new Set(),actions=new Set();
 for(const [name,entry] of Object.entries(manifest)){
- const mod=await import('./'+entry.file);
+ const mod=await import('../'+entry.file);
  for(const f of entry.functions||[]){assert.equal(typeof mod[f],'function');assert(!owners.has(f),'duplicate function '+f);owners.add(f)}
  for(const a of entry.actions||[]){assert.equal(typeof mod.run,'function');assert(!actions.has(a),'duplicate action '+a);actions.add(a)}
 }
