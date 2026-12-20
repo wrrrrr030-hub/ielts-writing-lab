@@ -32,8 +32,22 @@ try{
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+2),'Review overflow at '+width);
  }
  await page.setViewportSize({width:1440,height:900});
- await click('toggleQuestion');await waitSaved();assert.equal(await page.locator('.question-strip').count(),0);
+ assert.equal(await page.locator('.question-strip').count(),0);
  await click('toggleQuestion');await waitSaved();await page.locator('.question-strip').waitFor();
+ await click('toggleQuestion');await waitSaved();assert.equal(await page.locator('.question-strip').count(),0);
+ const rw=name=>page.locator('[data-rw="'+name+'"]').first().click({timeout:6000});
+ const reviewTab=name=>page.locator('.review-tabs [data-tab="'+name+'"]').click({timeout:6000});
+ const top=await page.locator('.essaytext').first().evaluate(n=>n.getBoundingClientRect().top);
+ console.log('Reading starts at',top);assert.ok(top<380);
+ await rw('jump');await rw('read');await page.locator('.rw-explain').waitFor({timeout:4000});
+ await page.locator('[data-pair="o65"]').click();await page.locator('.rw-solo').waitFor({timeout:5000});
+ assert.equal(await page.locator('.rw-solo .essaytext').first().textContent(),review.original.text);
+ await rw('all');await rw('detail');await page.locator('#app.rw-detailed').waitFor({timeout:4000});await rw('detail');
+ await click('focusMode');assert.equal(await page.locator('.review-tabs').isVisible(),false);
+ await click('toggleQuestion');await page.locator('.question-strip').waitFor({timeout:5000});await click('toggleQuestion');await click('focusMode');
+ await reviewTab('score');await page.locator('.rw-matrix, [data-action="append"]:visible').first().waitFor({timeout:5000});
+ await reviewTab('knowledge');await page.locator('.work-reading [data-offset]:not([data-note])').first().click();await page.locator('.rw-suggest').waitFor({timeout:4000});
+ await reviewTab('compare');
  await click('mode');await waitSaved();assert.equal(await page.locator('.reading-grid .diff-del').count(),0);
  await click('mode');await waitSaved();assert.ok(await page.locator('.reading-grid .diff-del,.reading-grid .diff-add').count());
  assert.ok(await page.locator('[data-action="reviewPrev"]').isDisabled());

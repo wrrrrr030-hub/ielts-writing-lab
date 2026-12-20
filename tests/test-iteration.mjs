@@ -68,4 +68,39 @@ try{
  const fresh=await browser.newContext();const q=await fresh.newPage();await q.goto(TEST_BASE);await q.locator('main h1').waitFor();await q.locator('.topright [data-page=settings]').click();await q.locator('#restore').setInputFiles({name:'backup.zip',mimeType:'application/zip',buffer:bytes});await q.getByRole('button',{name:'合并（保留已有记录）',exact:true}).click();await q.getByText('恢复完成',{exact:true}).waitFor();await q.locator('nav [data-page=archive]').click();await q.locator('.essay-row-copy').first().click();await q.getByRole('button',{name:'审题思路',exact:true}).click();await q.locator('#plan-history summary').first().click();await q.locator('#plan-'+first.id+' > summary').click();assert.equal(await q.locator('#plan-'+first.id+' img').count(),0);await q.locator('#plan-'+first.id+' .plan-image-trash summary').click();await q.getByRole('button',{name:'恢复截图 plan.png'}).click();await q.getByText('截图已恢复',{exact:true}).waitFor();assert.equal(await q.locator('#plan-'+first.id+' img').count(),1);await fresh.close();
  s=await db();assert.deepEqual(s.essays[0].review,old.essays[0].review);assert.deepEqual(s.notes.find(n=>n.id===noteId),old.notes[0]);assert.equal(s.essays[0].versions.length,old.essays[0].versions.length+1);assert.equal(s.knowledge.length,1);assert.equal(errors.length,0,errors.join('\n'));
  console.log('PASS V1.4.5: legacy draft + autosave + screenshot, immutable planning / personal revisions, explicit plan links, arbitrary pair & swap, highlight-only and notes, manual link reject/restore, exact review import and stale rejection, spelling source, plan/essay comparison, mobile and full ZIP restore.');
+ // Four actual paragraph roles, synthetic chart and anchored evidence in an isolated workspace.
+ await p.setViewportSize({width:1366,height:920});
+ const demo=structuredClone(old);demo.notes=[];const entry=demo.essays[0];
+ for(const item of [entry.review.original,...entry.versions]){
+  const paras=['The chart shows participation.','Overall, participation '+(item.target_band?'fell':'droped')+' over time.',item.text,'In contrast, the second group rose.'];
+  item.text=paras.join('\n\n');item.paragraphs=paras.map((text,i)=>({text,id:['intro','ov','p0','end'][i],role:['intro','overview','body1','body2'][i]}));
+ }
+ entry.review.revisions=entry.versions.map(({localId,...v})=>v);
+ entry.review.original.assessment.criteria.LR={band:5.5,evidence:['participation droped'],strengths:['Specific examples'],priority:['Spelling'],next_gap:[]};
+ await seed(demo);
+ await p.evaluate(async()=>{
+  const c=document.createElement('canvas');c.width=500;c.height=300;
+  const g=c.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,500,300);g.fillStyle='#325f50';g.fillRect(50,60,100,190);g.fillRect(200,190,100,60);g.fillText('1997',50,270);g.fillText('2007',200,270);
+  const blob=await new Promise(r=>c.toBlob(r));
+  await new Promise((resolve,reject)=>{const o=indexedDB.open('ielts-writing-lab-v12',1);o.onsuccess=()=>{const db=o.result,t=db.transaction('workspace','readwrite'),st=t.objectStore('workspace'),q=st.get('state');q.onsuccess=()=>{const s=q.result;s.essays[0].assets=[{name:'question.png',id:'chart',blob}];st.put(s,'state')};t.oncomplete=()=>{db.close();resolve()};t.onerror=()=>reject(t.error)}});
+ });
+ await p.reload();await p.locator('main h1').waitFor();await open();p.setDefaultTimeout(6500);
+ const rwClick=key=>p.locator('[data-rw="'+key+'"]').first().click();
+ await rwClick('pin');await p.locator('.rw-float img').evaluate(img=>img.decode());await rwClick('in');
+ assert.match(await p.locator('.rw-stage img').getAttribute('style'),/scale\(1.3\)/);
+ await rwClick('closePin');await btn('Overview').click();await rwClick('read');
+ assert.equal(await p.locator('.rw-solo [data-part=body1]:visible').count(),0);
+ await p.locator('[data-pair=o65]').click();await p.locator('.rw-solo').waitFor();
+ assert.ok(await p.locator('.rw-solo [data-part=overview]:visible').count()>1);
+ await rwClick('all');await selection('original','participation droped');await rwClick('color');await rwClick('undo');
+ assert.equal(await p.locator('.my-highlight').count(),0);
+ await selection('original','droped');await rwClick('more');await rwClick('word');
+ await p.locator('#rw-correct').fill('dropped');await rwClick('wordSave');
+ await p.locator('[data-spell]').filter({hasText:'droped'}).first().waitFor();
+ await p.locator('.display-menu summary').click();await p.locator('[data-pref=theme]').selectOption('dark');
+ assert.ok(await p.locator('body.rw-dark').count());await p.locator('.display-menu summary').click();
+ await btn('评分报告').click();await rwClick('criterion');await btn('定位证据').click();
+ await p.locator('.essaytext .focus-change').first().waitFor();
+ assert.equal((await getRecord()).review.original.text,entry.review.original.text);
+ assert.deepEqual(errors,[]);console.log('PASS: chart, four roles, pair retention, undo, manual spelling, dark mode, score evidence');
 }finally{await browser.close()}

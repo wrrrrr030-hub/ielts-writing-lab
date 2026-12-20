@@ -46,6 +46,13 @@ export function spellingRecords(e, includeHidden = false, version = 'original') 
   }
   // External targeted diagnosis of the original shares the old offset ID.
   if(version==='original'||version==='all')for(const r of e.iterationReviews||[])if(r.type==='version_review'&&r.targetId==='original')for(const x of r.spelling||[]){const id=String(x.start);if(original.text.slice(x.start,x.end)===x.wrong&&!result.has(id))result.set(id,{...x,id,paragraph:original.text,paragraphOffset:x.start});}
+  for(const x of Array.isArray(e.readerWords)?e.readerWords:[]){
+    if(version!=='all'&&x.version!==version)continue;
+    const v=x.version==='original'?original:e.versions.find(v=>v.localId===x.version);
+    if(!v||!word.test(x.correct)||v.text.slice(x.start,x.end)!==x.wrong)continue;
+    if([...result.values()].some(y=>(y.version||'original')===x.version&&y.start===x.start))continue;
+    result.set(x.id,{...x,paragraph:v.text,paragraphOffset:x.start,reason:'手动记录'});
+  }
   return [...result.values()].filter(x => includeHidden || !(e.spellingHidden || []).includes(x.id)).sort((a,b)=>a.start-b.start);
 }
 export function spellingGroups(essays) {
