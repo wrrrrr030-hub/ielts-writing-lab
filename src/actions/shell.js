@@ -1,5 +1,7 @@
 // Actions owned by this feature; context is explicit.
 export async function run(__lab,a,d,e,el,ev){switch(a){case'nav':if(d.page==='archive')__lab.resetArchive(d.pending==='true');__lab.go(d.page,d.pending==='true');break;
+case'reviewPrev':await __lab.navigateReview(-1);break;
+case'reviewNext':await __lab.navigateReview(1);break;
 case'syncScroll':__lab.state.settings.syncScroll=__lab.state.settings.syncScroll===false;await __lab.persistRender();break;
 case'jumpEvidence':__lab.jumpToEvidence(e,d.version,+d.start,+d.end);break;
 case'toggleKnowledge':__lab.closeKnowledgePanel();__lab.showKnowledge=!__lab.showKnowledge;__lab.rememberView();__lab.render();await __lab.save();break;
