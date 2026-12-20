@@ -13,7 +13,7 @@ const context=await browser.newContext({viewport:{width:1440,height:900},acceptD
 const page=await context.newPage(),errors=[];
 page.on('pageerror',error=>errors.push(error.message));
 page.on('dialog',dialog=>dialog.accept());
-const review=JSON.parse(await readFile('demo-review.json','utf8')),id=randomUUID();
+const review=JSON.parse(await readFile('resources/examples/demo-review.json','utf8')),id=randomUUID();
 const noteId=randomUUID();
 const legacy={format:'writing-lab-workspace-1',essays:[{id,review,versions:review.revisions.map(v=>({...v,localId:randomUUID()})),assets:[],status:'pending',position:'compare',goals:[],data:review.question.data,candidates:[],decisions:{},personalPlan:'',trash:false}],notes:[{id:noteId,essayId:id,versionLocal:'original',kind:'expression',title:'Synthetic note',category:'LR',rule:'Keep this exact note',condition:'Synthetic',quote:review.original.text.slice(0,12),start:0,end:12,color:'yellow',mastery:'已收藏',due:'2026-01-01'}],settings:{font:17,intervals:[1,3,7]},last:null};
 const dbState=()=>page.evaluate(async()=>{let db=await new Promise((resolve,reject)=>{let r=indexedDB.open('ielts-writing-lab-v12',1);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error)});return await new Promise((resolve,reject)=>{let r=db.transaction('workspace').objectStore('workspace').get('state');r.onsuccess=async()=>{try{let s=r.result;for(let x of s.resources||[]){if(x.blob)x.blob={size:x.blob.size,type:x.blob.type,bytes:Array.from(new Uint8Array(await x.blob.arrayBuffer()))}}for(let e of s.essays||[])for(let x of e.assets||[]){if(x.blob)x.blob={size:x.blob.size,type:x.blob.type}}resolve(s)}catch(e){reject(e)}finally{db.close()}};r.onerror=()=>reject(r.error)})});

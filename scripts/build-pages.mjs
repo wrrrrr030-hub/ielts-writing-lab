@@ -16,9 +16,45 @@ const assets=[
  ...['index.html','style.css','app.js','core.js','knowledge.js','learning.js','pdf-parser.js','spelling.js','AI-prompt.txt','corpus-prompt.txt','corpus-schema.json','schema.json','match-schema.json','demo-review.json','demo-import.zip','vendor/pdfjs/pdf.min.mjs','vendor/pdfjs/pdf.worker.min.mjs','vendor/pdfjs/LICENSE'].map(f=>'preview/v2/'+f)
 ];
 assert(!assets.includes(out),'Output must be a new directory');
+const sourcePaths = {
+  "app.js": "src/site/app.js",
+  "backup-parts.js": "src/site/backup-parts.js",
+  "core.js": "src/site/core.js",
+  "import-compat.js": "src/site/import-compat.js",
+  "iteration.js": "src/site/iteration.js",
+  "knowledge.js": "src/site/knowledge.js",
+  "library-history.js": "src/site/library-history.js",
+  "library-ui.js": "src/site/library-ui.js",
+  "matching.js": "src/site/matching.js",
+  "notebook-ui.js": "src/site/notebook-ui.js",
+  "notebook.js": "src/site/notebook.js",
+  "pdf-parser.js": "src/site/pdf-parser.js",
+  "resource-library.js": "src/site/resource-library.js",
+  "spelling.js": "src/site/spelling.js",
+  "notebook-ui.css": "styles/notebook-ui.css",
+  "style.css": "styles/style.css",
+  "AI-prompt.txt": "resources/prompts/AI-prompt.txt",
+  "corpus-prompt-v2.txt": "resources/prompts/corpus-prompt-v2.txt",
+  "corpus-prompt.txt": "resources/prompts/corpus-prompt.txt",
+  "iteration-prompt.txt": "resources/prompts/iteration-prompt.txt",
+  "schema.json": "resources/schemas/schema.json",
+  "corpus-schema.json": "resources/schemas/corpus-schema.json",
+  "corpus-schema-v2.json": "resources/schemas/corpus-schema-v2.json",
+  "iteration-schema.json": "resources/schemas/iteration-schema.json",
+  "taxonomy-v2.json": "resources/schemas/taxonomy-v2.json",
+  "demo-review.json": "resources/examples/demo-review.json",
+  "demo-import.zip": "resources/examples/demo-import.zip"
+};
+const sourcePath = file => sourcePaths[file] || file;
+// Emit the old public URLs and the exact previous module specifiers; source imports remain valid in src/site/.
+function publicBytes(file,input){
+ if(file==='app.js')return Buffer.from(input.toString('utf8').replace(/from '\.\.\/(shared|features|actions)\//g,"from './src/$1/"));
+ if(file==='pdf-parser.js')return Buffer.from(input.toString('utf8').replace("import('../../preview/","import('./preview/"));
+ return input;
+}
 const raw=new Map();
 for(const file of assets){
- const src=join(root,file);const stat=await lstat(src);assert(stat.isFile()&&!stat.isSymbolicLink(),'Invalid asset '+file);raw.set(file,await readFile(src));
+ const src=join(root,sourcePath(file));const stat=await lstat(src);assert(stat.isFile()&&!stat.isSymbolicLink(),'Invalid asset '+file);raw.set(file,publicBytes(file,await readFile(src)));
 }
 const digest=hash(Buffer.from(assets.map(p=>p+':'+hash(raw.get(p))).join('\n')));
 const version=sha==='local'?digest.slice(0,16):sha.slice(0,16);

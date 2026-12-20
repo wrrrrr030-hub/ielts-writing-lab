@@ -30,8 +30,8 @@ Writing Lab is a personal workspace for understanding how an essay can improve, 
 
 ## Quick start | 快速上手
 
-1. 打开 [Writing Lab](https://wrrrrr030-hub.github.io/ielts-writing-lab/)。先下载 [原创演示 ZIP](demo-import.zip) 或 [示例 JSON](demo-review.json)，在「导入作文」预览并验证。
-2. 提供自己的题目图表、作文原文和 [AI 复盘提示词](AI-prompt.txt)，请外部 AI 生成符合 [复盘 Schema](schema.json) 的 JSON；也可手动录入。对照原题核查数字、趋势与修改建议。
+1. 打开 [Writing Lab](https://wrrrrr030-hub.github.io/ielts-writing-lab/)。先下载 [原创演示 ZIP](resources/examples/demo-import.zip) 或 [示例 JSON](resources/examples/demo-review.json)，在「导入作文」预览并验证。
+2. 提供自己的题目图表、作文原文和 [AI 复盘提示词](resources/prompts/AI-prompt.txt)，请外部 AI 生成符合 [复盘 Schema](resources/schemas/schema.json) 的 JSON；也可手动录入。对照原题核查数字、趋势与修改建议。
 3. 比较版本、标注句段、保存知识；候选表达由你确认后应用到个人草稿，原作文不覆盖。
 4. 将知识用于下一次独立练习并回顾；在设置中定期导出 ZIP 备份。
 
@@ -39,10 +39,10 @@ Writing Lab is a personal workspace for understanding how an essay can improve, 
 
 | Task | Resources |
 | --- | --- |
-| Review import / 作文复盘 | [Prompt](AI-prompt.txt) · [Schema](schema.json) · [Demo](demo-review.json) |
-| Corpus / 语料整理 | [Corpus V2 prompt](corpus-prompt-v2.txt) · [Schema](corpus-schema-v2.json) · [Taxonomy](taxonomy-v2.json) |
-| Legacy corpus / 旧版语料 | [Prompt](corpus-prompt.txt) · [Schema](corpus-schema.json) |
-| Iteration / 作文迭代 | [Prompt](iteration-prompt.txt) · [Schema](iteration-schema.json) |
+| Review import / 作文复盘 | [Prompt](resources/prompts/AI-prompt.txt) · [Schema](resources/schemas/schema.json) · [Demo](resources/examples/demo-review.json) |
+| Corpus / 语料整理 | [Corpus V2 prompt](resources/prompts/corpus-prompt-v2.txt) · [Schema](resources/schemas/corpus-schema-v2.json) · [Taxonomy](resources/schemas/taxonomy-v2.json) |
+| Legacy corpus / 旧版语料 | [Prompt](resources/prompts/corpus-prompt.txt) · [Schema](resources/schemas/corpus-schema.json) |
+| Iteration / 作文迭代 | [Prompt](resources/prompts/iteration-prompt.txt) · [Schema](resources/schemas/iteration-schema.json) |
 
 PDF 本地解析仅生成待核对候选，不保证 OCR、页结构、语义或数据识别准确。校对原文、页码和适用条件后再使用。AI 评估是学习参考，非官方评分；网站本身不调用 AI。
 
@@ -53,15 +53,14 @@ PDF 本地解析仅生成待核对候选，不保证 OCR、页结构、语义或
 - **Local-first data:** IndexedDB; existing storage names, IDs, schemas and backup contracts preserved in the modular architecture.
 - **Delivery:** GitHub Pages, allowlisted static package and versioned assets; no runtime paid dependencies.
 
-[Architecture](ARCHITECTURE.md) · [Feature ownership](src/feature-manifest.json) · [Maintenance rules](AGENTS.md) · [Detailed release history and prior acceptance boundaries](https://github.com/wrrrrr030-hub/ielts-writing-lab/blob/93247498ef4837c867b721f102b5345468c6cac4/README.md)
+[Architecture](docs/ARCHITECTURE.md) · [Feature ownership](src/feature-manifest.json) · [Maintenance rules](AGENTS.md) · [Detailed release history and prior acceptance boundaries](https://github.com/wrrrrr030-hub/ielts-writing-lab/blob/93247498ef4837c867b721f102b5345468c6cac4/README.md)
 
 <details>
 <summary><strong>Local development & testing · 本地开发与测试</strong></summary>
 
-在仓库根目录使用 Node 22+ 与本地 HTTP：
+在仓库根目录使用 Node 22+。先运行单元测试；浏览器只访问构建产物，不直接从源码根目录提供服务：
 
 ```sh
-python3 -m http.server 8765
 npm test
 node tests/test-feature-contracts.mjs
 node tests/test-ui.mjs
@@ -74,9 +73,11 @@ node tests/test-library-release.mjs
 ```sh
 node scripts/build-pages.mjs dist
 node scripts/verify-pages.mjs dist
+node tests/test-public-paths.mjs dist
+python3 -m http.server 8765 --bind 127.0.0.1 --directory dist
 ```
 
-[CI / Pages release](.github/workflows/resource-library-rc.yml) 构建同一静态产物并运行隔离的 legacy 和 library Chromium 套件。浏览器测试依赖仅用于开发。普通提交或 PR 不会开启该工作流的手动 publish；需要完整验收和备份后，按原发布流程执行。真实设备、人工语料校对及完整用户验收不因 CI 通过而自动通过。
+[CI / Pages release](.github/workflows/resource-library-rc.yml) 构建同一静态产物并运行隔离的 legacy 和 library Chromium 套件。浏览器测试依赖仅用于开发。源码中的 `src/site/`、`styles/` 和 `resources/` 由构建脚本映射到原有的公开路径；旧版网页和应用内下载链接保持不变。普通提交或 PR 不会开启该工作流的手动 publish；需要完整验收和备份后，按原发布流程执行。真实设备、人工语料校对及完整用户验收不因 CI 通过而自动通过。
 
 </details>
 

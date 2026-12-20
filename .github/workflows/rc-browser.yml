@@ -19,7 +19,9 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Isolated browser regression
         run: |
-          python3 -m http.server 8765 > /tmp/writing-lab-http.log 2>&1 &
+          node scripts/build-pages.mjs dist
+          node scripts/verify-pages.mjs dist
+          python3 -m http.server 8765 --bind 127.0.0.1 --directory dist > /tmp/writing-lab-http.log 2>&1 &
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8765/ >/dev/null && break; sleep 1; done
           node tests/test-browser.mjs
       - uses: actions/upload-artifact@v4
