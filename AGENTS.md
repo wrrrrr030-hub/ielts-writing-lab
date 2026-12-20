@@ -4,5 +4,5 @@
 2. Keep V1.5.1 notebook and all public UI behavior compatible. No real learning records in tests/commits.
 3. Keep IndexedDB name/store/key, revision handling, schema and import/backup contracts unchanged unless a separate approved migration plan exists.
 4. Keep features independent of shell imports. Reuse src/shared/ui.js for common markup; never create circular dependencies.
-5. Update the manifest, build asset list and feature tests when moving/adding a module. Run npm test, node test-feature-contracts.mjs, node test-ui.mjs, resource-library tests and the CI browser suites.
+5. Update the manifest, build asset list and feature tests when moving/adding a module. Run npm test, node tests/test-feature-contracts.mjs, node tests/test-ui.mjs, resource-library tests and the CI browser suites.
 6. Use a draft branch/PR. Never publish or merge a change that fails checks or has not passed the manual data-safety gate. Avoid changing runtime URLs or deploying personal data.

@@ -63,10 +63,10 @@ PDF 本地解析仅生成待核对候选，不保证 OCR、页结构、语义或
 ```sh
 python3 -m http.server 8765
 npm test
-node test-feature-contracts.mjs
-node test-ui.mjs
-node test-resource-library.mjs
-node test-library-release.mjs
+node tests/test-feature-contracts.mjs
+node tests/test-ui.mjs
+node tests/test-resource-library.mjs
+node tests/test-library-release.mjs
 ```
 
 独立发布包（输出目录需为新目录）：

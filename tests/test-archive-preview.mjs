@@ -1,4 +1,4 @@
-import {TEST_BASE} from './scripts/test-base.mjs';
+import {TEST_BASE} from '../scripts/test-base.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';

@@ -1,6 +1,6 @@
-import {TEST_BASE} from './scripts/test-base.mjs';
+import {TEST_BASE} from '../scripts/test-base.mjs';
 // Optional release gate. Requires an actual Chromium installation and Playwright.
-// Start python -m http.server 8765 from this directory, then node test-browser.mjs.
+// Start python -m http.server 8765 from this directory, then node tests/test-browser.mjs.
 // Always runs in a new isolated browser context with synthetic records only.
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';

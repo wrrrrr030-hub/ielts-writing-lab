@@ -2,7 +2,7 @@ from pathlib import Path
 import json,zipfile,io
 from PIL import Image,ImageDraw
 from jsonschema import validate
-root=Path(__file__).parent
+root=Path(__file__).resolve().parent.parent
 def ass():
  return {'criteria':{k:{'band':None,'evidence':[],'strengths':[],'next_gap':[],'priority':[]} for k in ['TA','CC','LR','GRA']},'overall':None,'word_count':0,'limitations':['仅软件测试，不是正式评分']}
 orig='The share of sports decreased a lot from 19% to 6%.'

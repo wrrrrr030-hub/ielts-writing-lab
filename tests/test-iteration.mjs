@@ -1,10 +1,10 @@
-import {TEST_BASE} from './scripts/test-base.mjs';
+import {TEST_BASE} from '../scripts/test-base.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {randomUUID} from 'node:crypto';
-import {unzip} from './core.js';
-import {planText,validateReviewPayload,makePersonalVersion,savePlan} from './iteration.js';
+import {unzip} from '../core.js';
+import {planText,validateReviewPayload,makePersonalVersion,savePlan} from '../iteration.js';
 const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH?{executablePath:process.env.CHROMIUM_PATH}:{}),args:['--no-sandbox']});
 const context=await browser.newContext({acceptDownloads:true,viewport:{width:1440,height:900}}),p=await context.newPage(),errors=[];p.on('pageerror',e=>errors.push(e.message));p.on('dialog',d=>d.accept());
 const review=JSON.parse(await readFile('demo-review.json','utf8')),essayId=randomUUID(),knowledgeId=randomUUID(),noteId=randomUUID();

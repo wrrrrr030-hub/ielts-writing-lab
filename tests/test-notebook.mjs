@@ -1,9 +1,9 @@
-import {TEST_BASE} from './scripts/test-base.mjs';
+import {TEST_BASE} from '../scripts/test-base.mjs';
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {randomUUID as uid} from 'node:crypto';
-import {suggestPurpose,duplicateKey,setMastery} from './notebook.js';
+import {suggestPurpose,duplicateKey,setMastery} from '../notebook.js';
 assert.equal(suggestPurpose({category:'比较与排名'}),'comparison');
 assert.equal(suggestPurpose({quote:'a neutral item'}),null);
 assert.equal(duplicateKey(' Rose. '),duplicateKey('rose'));

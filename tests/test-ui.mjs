@@ -6,7 +6,7 @@ const els=new Map(),listeners={};
 const stub=()=>({innerHTML:'',textContent:'',style:{setProperty(){}},classList:{toggle(){},remove(){},add(){},contains(){return false}},dataset:{},querySelectorAll(){return []},querySelector(){return null},insertAdjacentHTML(){},addEventListener(){},remove(){},showModal(){this.open=true},close(){this.open=false},click(){},value:''});
 globalThis.document={querySelector(s){if(!els.has(s))els.set(s,stub());return els.get(s)},querySelectorAll(){return []},addEventListener(e,fn){(listeners[e]??=[]).push(fn)},body:stub(),documentElement:stub()};
 globalThis.window={addEventListener(){},scrollTo(){}};globalThis.confirm=()=>true;globalThis.requestAnimationFrame=()=>{};
-let code=fs.readFileSync('app.js','utf8').replace(/from '\.\/([^']+)'/g,(_,p)=>"from '"+new URL(p,import.meta.url).href+"'");code=code.slice(0,code.indexOf('try{schema=await fetch'));
+let code=fs.readFileSync('app.js','utf8').replace(/from '\.\/([^']+)'/g,(_,p)=>"from '"+new URL('../'+p,import.meta.url).href+"'");code=code.slice(0,code.indexOf('try{schema=await fetch'));
 code+=`
 export function setup(s,sc){state=normalizeWorkspace(s);schema=sc;init=true;render()}
 export function renderPage(p){go(p);return app.innerHTML}

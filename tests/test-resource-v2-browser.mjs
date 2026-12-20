@@ -1,4 +1,4 @@
-import {TEST_BASE} from './scripts/test-base.mjs';
+import {TEST_BASE} from '../scripts/test-base.mjs';
 import {chromium} from 'playwright';
 import {readFile} from 'node:fs/promises';
 import {randomUUID,createHash} from 'node:crypto';

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
-import {captureBatch,rollbackBatch,recordUsage,validateLibraryReferences} from './library-history.js';
-import {makeBackupParts,readBackupParts} from './backup-parts.js';
-import {zip} from './core.js';
+import {captureBatch,rollbackBatch,recordUsage,validateLibraryReferences} from '../library-history.js';
+import {makeBackupParts,readBackupParts} from '../backup-parts.js';
+import {zip} from '../core.js';
 const old={knowledge:[{id:'old',text:'old text'}],resources:[],knowledgeGroups:[],knowledgeRelations:[],importBatches:[],libraryEvents:[],essays:[{id:'e',review:{original:{text:'exact original'}}}],notes:[{id:'n',quote:'exact'}],knowledgeLinks:[{knowledgeId:'old',saved:true}]},next=structuredClone(old);
 next.knowledge[0].deleted=true;next.knowledge.push({id:'new',text:'new pattern'});next.knowledgeGroups.push({id:'g',memberIds:['new']});next.resources.push({id:'pdf',blob:new Blob(['%PDF-1.7'])});next.importBatches.push(captureBatch(old,next,'batch'));recordUsage(next,'new','apply_plan','new pattern',{essayId:'e'},()=> 'event');next.knowledgeLinks.push({knowledgeId:'new',saved:true});
 validateLibraryReferences(next);let conflict=structuredClone(next);conflict.knowledge[1].text='user changed';assert.throws(()=>rollbackBatch(conflict,'batch'),/后续编辑/);
