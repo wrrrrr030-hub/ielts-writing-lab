@@ -44,7 +44,7 @@ export function searchLibrary(records,{query='',form='all',logic='all',part='all
   if(func!=='all'&&!((k.functions||[]).includes(func)||ids.includes(func)))continue;
   if(feature!=='all'&&!ids.includes(feature))continue;
   let primary='';if(terms.length){const fx=ids.map(id=>featureById.get(id)).filter(Boolean),aliases=fx.flatMap(f=>[f.id,f.label,...f.aliases]);primary=fold([k.title,k.text,k.meaning].join(' '));const hay=fold([primary,k.condition,k.kind,k.priority,...(k.functions||[]),...(k.keywords||[]),...(k.examples||[]),...aliases,...(k.sources||[]).map(s=>s.title+' '+s.file)].join(' '));if(!terms.every(t=>hay.includes(t))&&!intentMatch(k,intent,ids))continue;}
-  const score=(intent&&intentMatch(k,intent,ids)?(ids.includes(intent)?70:45):0)+(k.priority==='必背'?2:0)+(query&&primary.includes(fold(query))?100:0)+terms.filter(t=>primary.includes(t)).length*10+(logic!=='all'&&k.logic?.includes(logic)?8:0)+(form!=='all'&&k.forms?.includes(form)?8:0);
+  const score=(intent&&intentMatch(k,intent,ids)?(featureIds(k.functions||[]).includes(intent)?70:45):0)+(k.priority==='必背'?2:0)+(query&&primary.includes(fold(query))?100:0)+terms.filter(t=>primary.includes(t)).length*10+(logic!=='all'&&k.logic?.includes(logic)?8:0)+(form!=='all'&&k.forms?.includes(form)?8:0);
   ranked.push({k,score});
  }
  return ranked.sort((a,b)=>b.score-a.score).map(x=>x.k)
