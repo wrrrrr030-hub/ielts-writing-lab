@@ -1,19 +1,44 @@
 import {projectCorpus} from '../shared/library-intent.js';
 // Actions owned by this feature; context is explicit.
 let mobileListScroll=0;
+const viewFields=['libQuery','libForm','libLogic','libPart','libKind','libPriority','libSaved','libFunction','rlFeature','rlSource','rlMastery','rlSubtype','libPage','libSelected','libSidebar'];
+const viewMemory=new Map();
+const scope=l=>l.libraryContext?'essay:'+l.libraryContext.id:'library';
+const defaults=view=>Object.fromEntries(viewFields.map(f=>[f,f==='libQuery'?'':f==='libPage'?0:f==='libSelected'?null:f==='libSidebar'?true:f==='libSaved'&&view==='saved'?'yes':'all']));
+function rememberLibraryView(l){viewMemory.set(scope(l)+'/'+l.rlView,Object.fromEntries(viewFields.map(f=>[f,l[f]])))}
+function restoreLibraryView(l,view){Object.assign(l,defaults(view),viewMemory.get(scope(l)+'/'+view)||{});l.rlView=view;l.libMobileDetail=false;l.libBatch=false;l.libChecked.clear();if(view==='saved')l.libSaved='yes'}
+let normalView='search';
+export function clearViewMemory(){viewMemory.clear();normalView='search'}
+export function leaveLibraryContext(l){if(!l.libraryContext)return;l.libraryContext=null;restoreLibraryView(l,normalView)}
+
 export async function run(__lab,a,d,e,el,ev){switch(a){case'manualLink':__lab.manualLinkDialog();break;
 case'manualLinkPick':await __lab.manualLinkPick(d.k);break;
 case'rejectMatch':{e.rejectedKnowledge=[...new Set([...(e.rejectedKnowledge||[]),d.matchKey])];__lab.workSelected=null;__lab.closeKnowledgePanel();await __lab.persistRender();__lab.toast('已隐藏这处关联');break}
 case'resetRejected':if(confirm('恢复本篇已隐藏的知识关联？')){e.rejectedKnowledge=[];await __lab.persistRender()}break;
-case'contextLibrary':__lab.rlView='search';__lab.rlFeature=__lab.rlSource=__lab.rlMastery=__lab.rlSubtype='all';__lab.libraryContext={id:e.id,tab:__lab.tab,scroll:scrollY};__lab.libLogic=e.review.question.logic[0]||'all';__lab.libForm=__lab.primaryForm(e)==='unknown'?'all':__lab.primaryForm(e);__lab.libQuery='';__lab.libPart=__lab.libKind=__lab.libSaved=__lab.libPriority=__lab.libFunction='all';__lab.libSelected=null;__lab.libPage=0;__lab.go('library');break;
-case'backToEssay':{let context=__lab.libraryContext;__lab.libraryContext=null;if(context){__lab.detail(context.id,context.tab);requestAnimationFrame(()=>window.scrollTo(0,context.scroll||0))}break}
+case'contextLibrary':{
+ if(!__lab.libraryContext){normalView=__lab.rlView;rememberLibraryView(__lab)}
+ __lab.libraryContext={id:e.id,tab:__lab.tab,scroll:scrollY};
+ for(const key of viewMemory.keys())if(key.startsWith(scope(__lab)+'/'))viewMemory.delete(key);
+ restoreLibraryView(__lab,'search');__lab.libLogic=e.review.question.logic[0]||'all';__lab.libForm=__lab.primaryForm(e)==='unknown'?'all':__lab.primaryForm(e);__lab.go('library',false,true);break;
+}
+case'backToEssay':{const context=__lab.libraryContext;if(context){leaveLibraryContext(__lab);__lab.detail(context.id,context.tab);requestAnimationFrame(()=>window.scrollTo(0,context.scroll||0))}break}
 case'knowledgeVersion':__lab.knowledgeVersion=d.version;__lab.render();break;
 case'knowledgeEvidence':{__lab.rememberOrigin();let ee=__lab.live().find(x=>x.id===d.id);if(!ee)break;if(__lab.dialog.open)__lab.dialog.close();if(__lab.page==='detail'&&__lab.tab==='knowledge'&&__lab.selected===ee.id){ee.knowledgeReviewVersion=d.version;__lab.workSelected={version:d.version,start:+d.start,end:+d.end,id:d.k||__lab.workSelected?.id||null};__lab.render();requestAnimationFrame(()=>__lab.locateKnowledgeRange(d.version,+d.start,+d.end));__lab.save();break}__lab.showKnowledge=true;if(__lab.page!=='detail'||__lab.selected!==ee.id)__lab.detail(ee.id,'compare');__lab.showKnowledge=true;__lab.rememberView();__lab.knowledgeVersion=d.version;__lab.jumpToEvidence(ee,d.version,+d.start,+d.end);break}
 case'libSelectAll':{for(let k of __lab.libraryResults())__lab.libChecked.add(k.id);__lab.render();break}
 case'libClearAll':__lab.libChecked.clear();__lab.render();break;
-case'rlView':{__lab.rlView=d.view;__lab.rlFeature=__lab.rlSubtype='all';__lab.libSaved=__lab.rlView==='saved'?'yes':'all';__lab.libSelected=null;__lab.libPage=0;__lab.libMobileDetail=false;__lab.libQuery='';__lab.libForm=__lab.libLogic=__lab.libPart=__lab.libKind=__lab.libPriority=__lab.libFunction=__lab.rlSource=__lab.rlMastery='all';__lab.render();break}
-case'rlGuide':{__lab.rlView='search';__lab.libLogic=d.logic;__lab.libForm=d.form;__lab.libPart=__lab.libKind=__lab.libPriority=__lab.libFunction=__lab.libSaved=__lab.rlFeature=__lab.rlSource=__lab.rlMastery='all';__lab.rlSubtype=d.subtype||'all';__lab.libQuery='';__lab.libPage=0;__lab.libSelected=null;__lab.render();break}
-case'rlFeature':{__lab.rlView='data';__lab.rlFeature=d.feature;__lab.libSelected=null;__lab.libPage=0;__lab.libMobileDetail=false;__lab.render();requestAnimationFrame(()=>document.querySelector('.library-list')?.scrollIntoView({block:'start'}));break}
+case'rlView':{
+ if(!['guide','search','data','saved','pending'].includes(d.view)||d.view===__lab.rlView)break;
+ rememberLibraryView(__lab);restoreLibraryView(__lab,d.view);
+ if(__lab.libraryContext&&!viewMemory.has(scope(__lab)+'/'+d.view)){
+  const essay=__lab.live().find(e=>e.id===__lab.libraryContext.id);
+  if(essay){__lab.libForm=__lab.primaryForm(essay)==='unknown'?'all':__lab.primaryForm(essay);__lab.libLogic=essay.review.question.logic[0]||'all'}
+ }
+ __lab.render();break;
+}
+case'rlGuide':{
+ __lab.rlView='guide';__lab.libLogic=d.logic;__lab.libForm=d.form;__lab.rlSubtype=d.subtype||'all';__lab.libPage=0;__lab.libSelected=null;__lab.libMobileDetail=false;__lab.render();break;
+}
+case'rlFeature':{__lab.rlView='data';__lab.rlFeature=d.feature;__lab.libSelected=null;__lab.libPage=0;__lab.libMobileDetail=false;__lab.render();break}
 case'rlClearSubtype':__lab.rlSubtype='all';__lab.libPage=0;__lab.render();break;
 case'rlTheme':{__lab.state.settings.libraryTheme=__lab.state.settings.libraryTheme==='dark'?'light':'dark';await __lab.persistRender();break}
 case'rlCopy':{const k=__lab.state.knowledge.find(k=>k.id===d.k);if(!k)break;const projected=projectCorpus(k),generated=!d.list&&__lab.$('#rl-template-form')?.dataset.k===k.id?__lab.$('#rl-generated')?.value:null;const value=d.sentence!==undefined?projected.sentences[Number(d.sentence)]:(generated||projected.english);if(!value)break;await navigator.clipboard.writeText(value);__lab.recordUsage(__lab.state,k.id,'copy',value);await __lab.save();__lab.toast('已复制英文语料');break}
@@ -29,7 +54,7 @@ case'rlApplyPlan':{const k=__lab.state.knowledge.find(x=>x.id===d.k);if(!k||!__l
 case'rlOpenDraft':{if(__lab.state.essays.some(e=>e.id===d.id&&!e.trash)){__lab.dialog.close();__lab.rememberOrigin();__lab.detail(d.id,'question')}break}
 case'libSearch':__lab.libQuery=__lab.$('#lib-search').value;__lab.libPage=0;__lab.libSelected=null;__lab.libMobileDetail=false;__lab.render();break;
 case'libPage':__lab.jumpLibraryPage(__lab.libPage+Number(d.step));break;
-case'libReset':__lab.rlFeature=__lab.rlSource=__lab.rlMastery=__lab.rlSubtype='all';__lab.libQuery='';__lab.libForm=__lab.libLogic=__lab.libPart=__lab.libKind=__lab.libSaved=__lab.libPriority=__lab.libFunction='all';__lab.libSelected=null;__lab.libPage=0;__lab.render();break;
+case'libReset':__lab.rlFeature=__lab.rlSource=__lab.rlMastery=__lab.rlSubtype='all';__lab.libQuery='';__lab.libForm=__lab.libLogic=__lab.libPart=__lab.libKind=__lab.libSaved=__lab.libPriority=__lab.libFunction='all';if(__lab.rlView==='saved')__lab.libSaved='yes';__lab.libSelected=null;__lab.libPage=0;__lab.libMobileDetail=false;__lab.render();break;
 case'libSelect':if(window.innerWidth<=900)mobileListScroll=scrollY;__lab.libSelected=d.k;__lab.libMobileDetail=window.innerWidth<=900;__lab.render();if(window.innerWidth<=900)document.getElementById('library-detail')?.scrollIntoView({block:'start'});else document.querySelector('.knowledge-row.selected')?.focus({preventScroll:true});break;
 case'libBack':__lab.libMobileDetail=false;__lab.render();requestAnimationFrame(()=>window.scrollTo(0,mobileListScroll));break;
 case'libSidebar':__lab.libSidebar=!__lab.libSidebar;__lab.render();break;

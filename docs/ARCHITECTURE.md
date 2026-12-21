@@ -24,3 +24,7 @@ The static build maps the relocated source files back to their previous public U
 - `src/site/resource-library.js`: retains exact query, strict explicit chart/paragraph/source scope, quality gates, data schema and storage contracts, adds known intent matching and ranking. Intent view and original taxonomy can be used independently.
 - `src/features/resource-library.js`, `src/actions/knowledge-library.js`, `styles/style.css`: compact list, optional independent detail, functional sidebar, quick copy/save, responsive mobile detail; copy and sentence copy log the existing parent knowledge ID. No automatic migration, new ID, modification of essay originals/links, overwrite or publication of learning records. User can inspect historical mixed text without a reimport.
 - Regression: `tests/test-resource-v3.mjs` and `tests/test-resource-v3-browser.mjs`, plus all existing unit/browser suites. Production publish remains gated by exact tested artifact and existing backup/revision gates.
+
+### Resource-library navigation (4.1 UX)
+
+The five entry points share the same corpus and saved/progress records. Each entry keeps its own search, chart/subtype, paragraph, category and selection state in session memory; an essay-scoped lookup has its own state and restores the normal library on exit. Batch selection does not survive entry switches. The expression sidebar counts unique matching entries in each of six groups; saved results always require the existing saved flag. No persistence schema or corpus content changes.

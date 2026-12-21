@@ -60,27 +60,56 @@ try{
  for(const field of ['essays','notes','spellingNotes'])assert.deepEqual(rebuilt[field],after[field]);
  assert.deepEqual(rebuilt.knowledgeLinks,after.knowledgeLinks.map(l=>({...l,detached:true})));
  for(const f of ['resources','libraryEvents','knowledgeRelations','knowledgeGroups','importBatches'])assert.equal(rebuilt[f].length,0);
- const cards=await p.locator('.rl-feature').evaluateAll(nodes=>nodes.map(n=>[n.dataset.feature,parseInt(n.querySelector('small').innerText)]));
- assert.equal(cards.length,50);
- assert.equal(await p.locator('.library-sources,#lib-function-group').count(),0);
+ assert.equal(await p.locator('.expression-nav [data-action=rlFeature]').count(),7);
+ assert.equal(await p.locator('.rl-feature').count(),0);
  assert.equal(rebuilt.knowledge.filter(k=>k.parts.includes('overview')).length,49);
  assert.equal(rebuilt.knowledge.filter(k=>k.functions.includes('审题分组')).length,16);
  for(const form of ['line','bar','pie','table','mixed','process','map','diagram']){
   const entries=rebuilt.knowledge.filter(k=>k.forms.includes(form));
   for(const part of ['intro','overview','body'])assert.ok(entries.filter(k=>k.parts.includes(part)).length>=2,form+' '+part);
  }
- for(const width of [1440,390]){
+ for(const width of [1440,1024,768,390,320]){
   await p.setViewportSize({width,height:900});
   assert.ok(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1));
  }
  await p.setViewportSize({width:1440,height:900});
- for(const [feature,count] of cards){
-  assert.ok(count>0,feature);
-  await p.locator('.rl-feature[data-feature="'+feature+'"]').click();
-  assert.equal(await p.locator('.knowledge-row').count(),count,feature);
+ let tested=0;
+ for(const group of ['trend','number','compare','combined','process','map']){
+  await p.locator('.expression-nav [data-feature="group:'+group+'"]').click();
+  const cards=await p.locator('.rl-feature').evaluateAll(nodes=>nodes.map(n=>[n.dataset.feature,parseInt(n.querySelector('small').innerText)]));
+  for(const [feature,count] of cards){
+   tested++;assert.ok(count>0,feature);
+   await p.locator('.rl-feature[data-feature="'+feature+'"]').click();
+   assert.equal(await p.locator('.knowledge-row').count(),count,feature);
+  }
  }
+ assert.equal(tested,50);
  await p.locator('[data-view=search]').click();
+ await p.getByRole('button',{name:'清除筛选'}).click();
  await p.locator('[data-intent=number]').click();
+ assert.equal(await p.locator('#lib-function-group').inputValue(),'intent:number');
+ await p.locator('[data-view=guide]').click();
+ await p.locator('[data-action=rlGuide][data-subtype=map_change]').click();
+ assert.equal(await p.locator('[data-view=guide]').getAttribute('aria-pressed'),'true');
+ await p.locator('#lib-part').selectOption('overview');
+ assert.equal(await p.locator('.knowledge-row').count(),3);
+ await p.locator('[data-view=data]').click();
+ assert.equal(await p.locator('.rl-feature-active').getAttribute('data-feature'),'relocation');
+ await p.locator('[data-feature="group:trend"]').click();
+ await p.locator('[data-feature=increase]').click();
+ const count=await p.locator('.knowledge-row').count();assert.ok(count>=4);
+ await p.locator('.lib-row-tools [data-action=knowledgeSave]').first().click();
+ await p.locator('#save-status').filter({hasText:'已保存'}).waitFor();
+ await p.locator('[data-view=saved]').click();
+ assert.equal(await p.locator('.knowledge-row').count(),1);
+ await p.getByRole('button',{name:'清除筛选'}).click();
+ assert.equal(await p.locator('.knowledge-row').count(),1);
+ await p.locator('.lib-row-tools [data-action=knowledgeSave]').click();
+ await p.getByText('0 条知识',{exact:true}).waitFor();
+ await p.locator('[data-view=guide]').click();
+ assert.equal(await p.locator('#lib-part').inputValue(),'overview');
+ assert.equal(await p.locator('[data-action=rlGuide][data-subtype=map_change]').getAttribute('aria-pressed'),'true');
+ await p.locator('[data-view=search]').click();
  assert.equal(await p.locator('#lib-function-group').inputValue(),'intent:number');
  await install('supplement');assert.deepEqual((await db()).knowledge,rebuilt.knowledge);
  await install('clear');assert.equal((await db()).knowledge.length,0);

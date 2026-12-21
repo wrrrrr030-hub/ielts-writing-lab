@@ -87,6 +87,15 @@ await p.getByRole('button',{name:'版本对比',exact:true}).click();await p.loc
 await openDisplay();await p.getByRole('button',{name:'隐藏知识关联'}).click();await p.locator('.knowledge-workbench').first().waitFor({state:'detached'});assert.equal(await p.locator('.knowledge-workbench').count(),0);await p.getByRole('button',{name:'显示知识关联'}).click();
 await p.getByRole('button',{name:'学习资料库'}).click();await p.getByRole('button',{name:'清除筛选'}).click();await p.locator('#lib-search').fill('Trend vocabulary');await p.locator('#lib-search').press('Enter');await p.locator('.knowledge-row').filter({hasText:'Trend vocabulary'}).first().click();await p.locator('#library-detail').getByRole('button',{name:'定位作文原句'}).first().click();await p.locator('.essaytext .focus-change').first().waitFor();
 await p.getByRole('button',{name:'返回资料库',exact:true}).click();assert.equal(await p.locator('#lib-search').inputValue(),'Trend vocabulary');await p.locator('#library-detail').getByRole('button',{name:'定位作文原句'}).first().click();
+await p.locator('[data-action=contextLibrary]').first().click();
+await p.locator('.library-context').waitFor();
+await p.locator('[data-view=data]').click();
+await p.locator('[data-action=backToEssay]').click();
+await p.locator('.compare-toolbar').waitFor();
+await p.getByRole('button',{name:'学习资料库'}).click();
+assert.equal(await p.locator('#lib-search').inputValue(),'Trend vocabulary');
+assert.equal(await p.locator('.library-context').count(),0);
+await p.locator('#library-detail').getByRole('button',{name:'定位作文原句'}).first().click();
 await p.locator('.actions-menu summary').click();assert.ok(await p.locator('.actions-menu > div').evaluate(e=>e.clientWidth>=200&&[...e.querySelectorAll('button')].every(b=>b.scrollWidth<=b.clientWidth+1)));
 await p.screenshot({path:'design-menu.png'});await p.keyboard.press('Escape');assert.equal(await p.locator('.actions-menu').evaluate(e=>e.open),false);
 // New architecture assertions: pane ownership, third version, independent status, persistent view settings.
