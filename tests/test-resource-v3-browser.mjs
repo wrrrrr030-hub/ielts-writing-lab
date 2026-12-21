@@ -10,7 +10,27 @@ const packet={format:'writing-lab-corpus-1',items:[row('mixed-template',legacy),
 const db=()=>p.evaluate(()=>new Promise((resolve,reject)=>{let r=indexedDB.open('ielts-writing-lab-v12',1);r.onsuccess=()=>{let d=r.result,q=d.transaction('workspace').objectStore('workspace').get('state');q.onsuccess=()=>{resolve(q.result);d.close()};q.onerror=()=>reject(q.error)};r.onerror=()=>reject(r.error)}));
 const query=async q=>{await p.locator('#lib-search').fill(q);await p.locator('#lib-search').press('Enter')};
 try{
- await p.goto(TEST_BASE);await p.locator('main h1').waitFor();await p.locator('nav [data-page=library]').click();
+ const second=await context.newPage();await Promise.all([p.goto(TEST_BASE),second.goto(TEST_BASE)]);await Promise.all([p.locator('main h1').waitFor(),second.locator('main h1').waitFor()]);await p.locator('nav [data-page=library]').click();
+ // New-user corpus is available immediately and durable, including two-tab startup.
+ const initial=await db();assert.equal(initial.knowledge.length,333);
+ assert.equal(initial.essays.length,0);assert.equal(initial.notes.length,0);
+ await p.getByText('333 条知识',{exact:true}).waitFor();
+ await second.locator('nav [data-page=library]').click();await second.getByText('333 条知识',{exact:true}).waitFor();
+ assert.deepEqual((await db()).knowledge,initial.knowledge);await second.close();
+ // Selective deletion must survive reload; all other entries and IDs stay intact.
+ await p.locator('[data-action=libBatch]').click();
+ const checks=p.locator('[data-lib-check]');await checks.nth(0).check();await checks.nth(1).check();
+ await p.locator('[data-action=libDeleteBatch]').click();await p.locator('[data-action=libDeleteNext]').click();
+ await p.locator('#lib-delete-phrase').fill('删除');await p.locator('[data-action=libDeleteCommit]').click();
+ await p.locator('#lib-delete-phrase').waitFor({state:'hidden'});
+ const removed=await db();assert.equal(removed.knowledge.filter(k=>k.deleted).length,2);
+ await p.reload();await p.locator('nav [data-page=library]').click();
+ assert.deepEqual((await db()).knowledge,removed.knowledge);
+ await p.getByRole('button',{name:'清空资料库',exact:true}).click();
+ await p.locator('#lib-install-confirm').click();await p.locator('#lib-reset-options').waitFor({state:'detached'});
+ assert.equal((await db()).knowledge.length,0);
+ await p.reload();await p.locator('nav [data-page=library]').click();assert.equal((await db()).knowledge.length,0);
+ // Regression fixtures below intentionally start from a user-cleared library.
  await p.locator('.lib-management summary').click();
  await p.locator('#library-import').setInputFiles({name:'synthetic-v3.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(packet))});
  await p.getByRole('heading',{name:'资料导入审核'}).waitFor();

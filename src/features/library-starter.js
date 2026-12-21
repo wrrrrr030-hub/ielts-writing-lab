@@ -80,11 +80,11 @@ export function prepareLibrary(state,mode,{parseCorpus,mergeCorpus,uid,validate}
 }
 export function resetMarkup(s){
  const n=s.knowledge.length,active=s.knowledge.filter(k=>!k.deleted).length;
- return '<div class="dialog-head"><h2>重建学习资料库</h2><button type="button" data-action="close">取消</button></div>'+
+ return '<div class="dialog-head"><h2>内置语料与清空</h2><button type="button" data-action="close">取消</button></div>'+
  '<p>当前浏览器共有 '+n+' 条资料，含 '+(n-active)+' 条归档，另有 '+s.resources.length+' 个来源文件。</p>'+
  '<p>清空会永久删除本地资料、归档、来源文件、导入快照和资料库使用记录，无法在站内撤销。保留作文、批改、错词、个人笔记和复习进度。旧收藏只保留个人备注和学习状态，原语料与来源将不可查看。</p>'+
- '<fieldset id="lib-reset-options"><legend>选择操作</legend><label><input type="radio" name="lib-install" value="supplement">只补充新版语料，保留现有资料</label><label><input type="radio" name="lib-install" value="replace">永久清空旧资料并安装新版语料</label><label><input type="radio" name="lib-install" value="clear">只永久清空，不安装语料</label></fieldset>'+
- '<p class="muted">新版含 '+starterPacket().items.length+' 条原创 Task 1 句型、短语和单词，覆盖 38 项数据特征、流程与地图表达及 16 种题型情境。例句数字用于练习。</p>'+
+ '<fieldset id="lib-reset-options"><legend>选择操作</legend><label><input type="radio" name="lib-install" value="supplement">恢复缺失内置语料，保留现有资料</label><label><input type="radio" name="lib-install" value="replace">永久清空旧资料并安装新版语料</label><label><input type="radio" name="lib-install" value="clear">只永久清空，不安装语料</label></fieldset>'+
+ '<p class="muted">网站内置 '+starterPacket().items.length+' 条原创 Task 1 句型、短语和单词，覆盖 38 项数据特征、流程与地图表达及 16 种题型情境。例句数字用于练习。首次使用自动加载；删除后不会自动恢复。只有主动恢复才会重新补充。</p>'+
  '<button type="button" class="primary" id="lib-install-confirm" disabled>请先选择操作</button><p id="lib-install-error" role="alert"></p>';
 }
 

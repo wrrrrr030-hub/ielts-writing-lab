@@ -310,13 +310,15 @@ document.addEventListener('paste',async ev=>{
 
 function libraryLogics(form){return ({line:['dynamic'],bar:['static','dynamic'],pie:['static','dynamic'],table:['static','dynamic'],mixed:['mixed'],process:['process'],diagram:['process'],map:['spatial']})[form]||LOGICS}
 function librarySubtype(subtype){if(subtype.startsWith('dynamic_')||subtype.startsWith('static_')){const [logic,form]=subtype.split('_');return [form,logic]}if(subtype.startsWith('mixed_'))return ['mixed','mixed'];if(subtype.startsWith('map_'))return ['map','spatial'];if(subtype==='manufacturing'||subtype.startsWith('natural_'))return ['process','process'];return null}
-function manageLocalLibrary(){
+function manageLocalLibrary(initialMode=null){
  if(libraryBusy||dialog.open||!init)return;
  const snapshot=state,revision=storedRevision;
  showDialog(resetMarkup(snapshot));
  const confirm=dialog.querySelector('#lib-install-confirm'),options=dialog.querySelector('#lib-reset-options');
- const names={replace:'永久清空并安装新版',clear:'永久清空学习资料库',supplement:'仅补充新版语料'};
- options.onchange=ev=>{confirm.disabled=false;confirm.textContent=names[ev.target.value];confirm.className=ev.target.value==='supplement'?'primary':'danger'};
+ const names={replace:'永久清空并安装新版',clear:'永久清空学习资料库',supplement:'恢复缺失内置语料'};
+ const selectMode=mode=>{confirm.disabled=false;confirm.textContent=names[mode];confirm.className=mode==='supplement'?'primary':'danger'};
+ options.onchange=ev=>selectMode(ev.target.value);
+ if(initialMode==='clear'){options.querySelector('input[value=clear]').checked=true;selectMode('clear')}
  confirm.onclick=async()=>{
   const mode=options.querySelector('input:checked')?.value;
   if(!mode||libraryBusy)return;
@@ -334,10 +336,18 @@ function manageLocalLibrary(){
   finally{libraryBusy=false}
  };
 }
-document.addEventListener('click',ev=>{if(page==='library'&&ev.target.closest('[data-library-reset]'))manageLocalLibrary()});
+document.addEventListener('click',ev=>{const target=ev.target.closest('[data-library-reset]');if(page==='library'&&target)manageLocalLibrary(target.dataset.libraryReset)});
 function libraryShortcut(){
  if(!init||location.hash!=='#library-reset'||dialog.open)return;
  go('library');manageLocalLibrary();
 }
 window.addEventListener('hashchange',libraryShortcut);
-try{schema=await fetch('./schema.json?v=1.4.5.1').then(r=>r.json());db=await openDB();state=normalizeWorkspace(await dbGet(db)||empty());storedRevision=state.workspaceRevision||0;init=true;render();libraryShortcut()}catch(e){app.textContent='无法启动本地存储：'+e.message}
+try{schema=await fetch('./schema.json?v=1.4.5.1').then(r=>r.json());db=await openDB();// Only a genuinely new workspace receives the public corpus. An existing empty or
+// archived library is an intentional user state; never infer first use from its count.
+let existing=await dbGet(db);
+if(existing===undefined){
+ const first=prepareLibrary(normalizeWorkspace(empty()),'supplement',{parseCorpus,mergeCorpus,uid,validate:validateKnowledgeWorkspace});
+ first.workspaceRevision=1;
+ try{await dbSave(db,first,0);existing=first}catch(err){existing=await dbGet(db);if(!existing)throw err}
+}
+state=normalizeWorkspace(existing||empty());storedRevision=state.workspaceRevision||0;init=true;render();libraryShortcut()}catch(e){app.textContent='无法启动本地存储：'+e.message}
