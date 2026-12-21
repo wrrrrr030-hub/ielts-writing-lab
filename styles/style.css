@@ -842,3 +842,47 @@ body.rl-dark #app .ux-library-filter .lib-advanced summary{color:#b3dcc4}
  #app:has(.ux-library.lib-mobile-detail) .ux-library-filter,#app:has(.ux-library.lib-mobile-detail) .ux-library-tools{display:none}
  .ux-library-filter{padding:10px}
 }
+
+/* Learning overview: one shared grid rhythm for metrics and content cards. */
+.dashboard{
+ --overview-gap:16px;
+ --overview-columns:repeat(3,minmax(0,1fr));
+}
+.dashboard .dashboard-metrics,.dashboard .dashboard-layout{
+ grid-template-columns:var(--overview-columns);
+ gap:var(--overview-gap);
+}
+.dashboard .dashboard-layout{align-items:stretch}
+.dashboard .dashboard-layout>div{
+ grid-column:span 2;
+ min-width:0;
+ display:flex;
+}
+.dashboard .dashboard-layout>div>.dashboard-panel{
+ flex:1;
+ display:flex;
+ flex-direction:column;
+}
+.dashboard .dashboard-empty{
+ flex:1;
+ display:flex;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+}
+.dashboard .dashboard-side{
+ min-width:0;
+ align-content:stretch;
+ grid-template-columns:minmax(0,1fr);
+ gap:var(--overview-gap);
+}
+@media(max-width:960px){
+ .dashboard .dashboard-layout{grid-template-columns:minmax(0,1fr)}
+ .dashboard .dashboard-layout>div{grid-column:1}
+ .dashboard .dashboard-side{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .dashboard .dashboard-side>.dashboard-panel:only-child{grid-column:1/-1}
+}
+@media(max-width:700px){.dashboard{--overview-gap:10px}}
+@media(max-width:600px){
+ .dashboard .dashboard-side{grid-template-columns:minmax(0,1fr)}
+}
