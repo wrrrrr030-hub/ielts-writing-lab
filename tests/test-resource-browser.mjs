@@ -12,7 +12,7 @@ const pick=async()=>{await p.locator('#library-import').setInputFiles({name:'syn
 try{
  await p.goto(TEST_BASE);await p.locator('main h1').waitFor();await nav();
  await p.locator('.lib-management summary').click();await pick();assert.equal((await getState()).knowledge.length,3);
- await p.locator('[data-action=rlView][data-view=data]').click();await p.locator('[data-feature=recovery]').click();await p.locator('.knowledge-row').filter({hasText:'先降后升'}).waitFor();assert.equal(await p.locator('.knowledge-row').count(),1);
+ await p.locator('[data-action=rlView][data-view=data]').click();await p.locator('[data-feature="group:trend"]').click();await p.locator('[data-feature=recovery]').click();await p.locator('.knowledge-row').filter({hasText:'先降后升'}).waitFor();assert.equal(await p.locator('.knowledge-row').count(),1);
  await p.locator('.knowledge-row').click();await p.locator('#library-detail').getByRole('button',{name:'收藏至笔记本'}).click();await p.locator('#save-status').filter({hasText:'已保存'}).waitFor();
  let before=await getState(),id=before.knowledge.find(k=>k.externalId==='recovery').id;assert(before.knowledgeLinks.some(l=>l.knowledgeId===id&&l.saved));
  await p.locator('[data-action=rlView][data-view=pending]').click();assert.equal(await p.locator('.knowledge-row').count(),1);
