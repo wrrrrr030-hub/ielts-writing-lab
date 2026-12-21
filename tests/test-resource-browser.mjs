@@ -11,6 +11,7 @@ const nav=()=>p.locator('nav [data-page=library]').click();
 const pick=async()=>{await p.locator('#library-import').setInputFiles({name:'synthetic.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(data))});await p.getByRole('heading',{name:'资料导入审核'}).waitFor();await p.locator('#rl-import-approve').check();await p.locator('[data-action=rlImportApply]').click();await p.locator('#toast').filter({hasText:'已导入'}).waitFor()};
 try{
  await p.goto(TEST_BASE);await p.locator('main h1').waitFor();await nav();
+ await p.getByRole('button',{name:'清空资料库',exact:true}).click();await p.locator('#lib-install-confirm').click();await p.locator('#lib-reset-options').waitFor({state:'detached'});
  await p.locator('.lib-management summary').click();await pick();assert.equal((await getState()).knowledge.length,3);
  await p.locator('[data-action=rlView][data-view=data]').click();await p.locator('[data-feature="group:trend"]').click();await p.locator('[data-feature=recovery]').click();await p.locator('.knowledge-row').filter({hasText:'先降后升'}).waitFor();assert.equal(await p.locator('.knowledge-row').count(),1);
  await p.locator('.knowledge-row').click();await p.locator('#library-detail').getByRole('button',{name:'收藏至笔记本'}).click();await p.locator('#save-status').filter({hasText:'已保存'}).waitFor();

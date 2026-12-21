@@ -28,3 +28,7 @@ The static build maps the relocated source files back to their previous public U
 ### Resource-library navigation (4.1 UX)
 
 The five entry points share the same corpus and saved/progress records. Each entry keeps its own search, chart/subtype, paragraph, category and selection state in session memory; an essay-scoped lookup has its own state and restores the normal library on exit. Batch selection does not survive entry switches. The expression sidebar counts unique matching entries in each of six groups; saved results always require the existing saved flag. No persistence schema or corpus content changes.
+
+### First-use starter corpus
+
+The bundled 333 original entries initialize only if the IndexedDB workspace record does not exist. The seeded workspace is saved with the existing revision guard before rendering. Existing workspace records (including deliberately empty and archived libraries) remain authoritative. Explicit clear retains the workspace record, preventing re-seeding on reload. No new datastore or marker is required.
