@@ -6,7 +6,7 @@
 
 <p align="center"><strong><a href="https://wrrrrr030-hub.github.io/ielts-writing-lab/">Open app ↗</a></strong> &nbsp;·&nbsp; <a href="#quick-start--快速上手">Quick start / 使用指南</a> &nbsp;·&nbsp; <a href="https://github.com/wrrrrr030-hub/">Developer profile</a></p>
 
-<p align="center"><sub>V1.5.1 (main) · Free · No account · Local-first · Cover: illustrative feature demo, not a live screenshot.</sub></p>
+<p align="center"><sub>V1.5.1 shell / package · Review Workspace 2.0 · Resource Library 4.1 (main) · Free · No account · Local-first · Cover: illustrative feature demo, not a live screenshot.</sub></p>
 
 ---
 
@@ -21,12 +21,16 @@ Writing Lab is a personal workspace for understanding how an essay can improve, 
 | Workspace | 解决的问题 |
 | --- | --- |
 | Dashboard · 学习总览 | 浏览已有练习和下一步学习任务 |
-| Essay archive · 写作档案 | 按题型整理作文与图表，比较原文、目标版本和独立重写 |
-| Resource library · 学习资料库 | 按图表类型、逻辑、写作功能筛选表达、模板与知识条目；核对来源 |
+| Essay archive · 写作档案 | Review Workspace 2.0：按题型整理作文与图表，查看复盘证据，比较原文、目标版本和独立重写 |
+| Resource library · 学习资料库 | 4.1：题型指南、语料检索、得分表达、我的语料与待整理；按图表类型、逻辑、写作功能和段落筛选，核对来源 |
 | Knowledge notebook · 知识笔记本 | 从复盘收集表达及笔记，按用途、掌握状态组织、主动回忆 |
 | Spelling notebook · 错词本 | 整理写作中出现的拼写问题 |
 | Review centre · 回顾中心 | 复习到期知识、作文笔记及写作目的 |
 | Learning statistics · 学习统计 | 回顾学习证据与实际记录，不将 AI 估分等同于官方成绩 |
+
+## Design case study | 设计案例
+
+[IELTS Learning Ecosystem — Writing Lab](https://github.com/wrrrrr030-hub/wrrrrr030-hub/blob/main/ielts-learning-ecosystem.md#writing-lab--feedback-into-reusable-knowledge) · [Verified release snapshot](https://github.com/wrrrrr030-hub/wrrrrr030-hub/blob/main/docs/release-audit-2026-12-26.md) — real review-import preview, information architecture, version iteration and source-aware knowledge rationale. The app's V1.5.1 shell label coexists with newer feature-specific versions; the online release inspected on 2026-12-26 used the `752657097a473be5` script stamp. [Release CI / Pages](https://github.com/wrrrrr030-hub/ielts-writing-lab/actions/runs/50731877455).
 
 ## Quick start | 快速上手
 
